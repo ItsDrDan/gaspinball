@@ -2,7 +2,7 @@
 
 Arcade gas-law game for CHEM 3A (Ch 8) and CHEM 1A (OpenStax Ch 9). Original design. Live at https://itsdrdan.github.io/gaspinball/ (once it is published).
 
-Current version: 1.0
+Current version: 1.1
 
 The ball is a gas sample. Its size shows V, its color T, its dots n and its rim P, and the gauge above the table reads P, V, T and n. Lit bumpers change one thing about the gas (🔥 heat lamp, 🧊 ice bath, 🗜️ compressor, 📦 expansion chamber, ⛽ pump, 🚰 valve, 🎈 gas mixer, 🎯 gauge). Hit one and the game pauses for a question: predict ▲ / ▼ / ＝ on early tables, type a number with sig figs on later ones. Then a particle view zooms into the gas and shows the change.
 
@@ -16,4 +16,5 @@ The ball is a gas sample. Its size shows V, its color T, its dots n and its rim 
 chemparse.v2, tour.v2, calc.v1, mathfmt.v1, track.js, present.js, icons, embed.js (ddView), party.v1, methods.v1 (gas.* cards), loaded from their live URLs. Gas constants, molar masses, the water vapor table and the problem patterns come from gaslaws (Under Pressure).
 
 ## Versions
+- v1.1 (2026-12-16): cast portraits (Gus and Gauge) on table intros, right answers at the heat lamp and ice bath, the Tilt Test and the win screen.
 - v1.0 (2026-12-16): first release.

@@ -93,6 +93,8 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .ov p{margin:6px 0;font-size:15px}
 .zc{display:block;width:100%;height:150px;border-radius:12px;background:#121a30;margin:0 0 8px}@media(max-width:700px){.zc{height:118px}}
 .ov .ovk{margin:0;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#a0785a}
+.ov .por{float:right;width:92px;height:92px;object-fit:contain;margin:-6px -6px 6px 8px}.ov .por.sm{float:left;width:58px;height:58px;margin:-4px 8px 0 -4px}#nfb>div{display:flow-root}
+@media(max-width:700px){.ov .por{width:70px;height:70px}}
 .ov .ovgoal{background:#f2f8ff;border:2px solid #cfe2f3;border-radius:12px;padding:8px 12px;font-weight:800}
 .ov .stars{font-size:34px;letter-spacing:4px;color:#f0b429;margin:2px 0;text-align:center}
 .ov .dd-btn{margin-top:8px;width:100%}.ov .row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
@@ -570,6 +572,7 @@ ui.lv=ui.lv||{};
 const S={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'learn',course:COURSES.includes(ui.course)?ui.course:COURSES[0],lv:0,def:null,st:'intro',
  score:0,combo:0,mult:1,answered:0,first:0,drains:0,q:null,qi:-1,missed:false,shown:false,hintN:0,lit:-1,litT:0,allLit:false,lanes:[0,0,0,0],log:[],res:[],
  safety:ui.safety!==false,t0:Date.now(),gas:null,stuck:0,gate:false};
+function por(n,c){return `<img class="por${c?' '+c:''}" src="assets/por-${n}.webp" alt="" aria-hidden="true" width="92" height="92" onerror="this.remove()">`}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 function confetti(){if(RM)return;if(window.ddParty&&ddParty.celebrate())return;const c=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6'];for(let i=0;i<50;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[i%5];p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3600)}}
 function sr(t){const e=$('sr');e.textContent='';setTimeout(()=>e.textContent=String(t).replace(/<[^>]+>/g,''),30)}
@@ -843,7 +846,7 @@ function finishQ(shown,wrongFinal,why){const q=S.q;S.done=true;S.shown=shown;
  xp(firstTry?10:shown?2:wrongFinal?1:4);S.res.push({topic:q.topic,law:q.lawKey,ok:firstTry});
  S.log.unshift({ok:firstTry,t:`${STN[q.station].ic} ${q.kind==='predict'?esc(q.topic)+': '+DIRW[q.answer]:esc(q.topic)+': '+fmtN(q.answer,q.sf)+' '+q.unit}`});renderLog();
  let h='';
- if(firstTry){sfx('right');h=`✅ <b>Right! +${pts}</b>${S.combo>1?` · 🔥 ${S.combo} in a row`:''}<br>${q.kind==='predict'?q.why:''}`}
+ if(firstTry){sfx('right');h=(q.station==='heat'?por('gus-hot','sm'):q.station==='ice'?por('gus-cold','sm'):'')+`✅ <b>Right! +${pts}</b>${S.combo>1?` · 🔥 ${S.combo} in a row`:''}<br>${q.kind==='predict'?q.why:''}`}
  else if(shown)h=`👀 Here’s the answer${q.kind==='calc'?`: <b>${fmtN(q.answer,q.sf)} ${q.unit}</b>`:`: it <b>${DIRW[q.answer]}</b>`}. No points this time.<br>${q.kind==='predict'?q.why:''}`;
  else if(wrongFinal)h=`${why==='sf'?'✏️ Right math, but it needs <b>'+q.sf+' sig figs</b>.':'❌ Not this time.'} The answer: <b>${q.kind==='calc'?fmtN(q.answer,q.sf)+' '+q.unit:DIRW[q.answer]}</b>.<br>${q.kind==='predict'?q.why:''}`;
  else h=`✅ <b>Got it! +${pts}</b><br>${q.kind==='predict'?q.why:''}`;
@@ -870,7 +873,7 @@ function setup(){ovHide();const L=levelList();if(L)S.lv=Math.max(0,Math.min(L.le
  const m=MODES.find(x=>x.id===S.mode);$('modeTitle').innerHTML=S.mode==='test'?'Tilt Test<small>10 mixed questions · no hints · one try each</small>':`${S.mode==='learn'?'Table':'Table'} ${S.lv+1}: ${esc(S.def.t)}<small>${m.title}</small>`;
  lvRow();legend();hud();gauge();renderLog();padState();intro();draw();
  $('safeBtn').setAttribute('aria-pressed',S.safety);$('sndBtn').setAttribute('aria-pressed',SND)}
-function intro(){const d=S.def;let h=`<p class="ovk">${S.mode==='learn'?'Gas School · Table '+(S.lv+1):S.mode==='tables'?'Pinball Tables · Table '+(S.lv+1):'Test yourself'}</p><h3 id="ovT">${esc(d.t)}</h3>`;
+function intro(){const d=S.def;let h=por(S.mode==='test'?'gauge':'gus')+`<p class="ovk">${S.mode==='learn'?'Gas School · Table '+(S.lv+1):S.mode==='tables'?'Pinball Tables · Table '+(S.lv+1):'Test yourself'}</p><h3 id="ovT">${esc(d.t)}</h3>`;
  if(d.intro)h+=`<p>${d.intro}</p>`;
  if(S.mode==='test')h+='<p>10 bumper questions from every gas law. <b>No hints and one try each.</b> Drains only cost points. You get a report at the end.</p>';
  h+=`<div class="ovgoal">🎯 Answer ${d.goal} bumper questions${S.mode==='tables'?' · ⭐ stars for first-try answers':''}</div>`;
@@ -880,7 +883,7 @@ function intro(){const d=S.def;let h=`<p class="ovk">${S.mode==='learn'?'Gas Sch
  $('goBtn').onclick=()=>{ac();ovHide();S.st='lane';S.t0=Date.now();lightNext();padState();wake();if(window.ddView)ddView.reveal($('pads'),{block:'nearest',keep:$('gauge'),behavior:'auto'});cv.focus({preventScroll:true})}}
 function endTable(){const d=S.def;S.st='done';padState();gauge();sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti();
  const acc=S.first/d.goal,stars=acc>=.85?3:acc>=.6?2:1;J.big=Math.max(J.big,S.score);
- let h=`<p class="ovk">${S.mode==='test'?'Tilt Test report':'Table cleared!'}</p><h3 id="ovT">${esc(d.t)}</h3>`;
+ let h=por(S.mode!=='test'||S.first>=8?'gauge-cheer':'gauge')+`<p class="ovk">${S.mode==='test'?'Tilt Test report':'Table cleared!'}</p><h3 id="ovT">${esc(d.t)}</h3>`;
  if(S.mode==='test'){J.test=Math.max(J.test,S.first);const by={};for(const r of S.res){const k=r.topic;by[k]=by[k]||[0,0];by[k][1]++;if(r.ok)by[k][0]++}
   h+=`<p style="text-align:center;font-size:30px;font-weight:900;margin:4px 0">${S.first} / ${d.goal}</p><table class="rep">${Object.entries(by).map(([k,[a,b]])=>`<tr><td>${a===b?'✅':'📌'} ${esc(k)}</td><td>${a} / ${b}</td></tr>`).join('')}</table>`;
   const weak=Object.entries(by).filter(([,[a,b]])=>a<b).map(([k])=>k);h+=weak.length?`<p>📌 Practice next: <b>${weak.map(esc).join(', ')}</b>. The matching Pinball Table or <a href="https://itsdrdan.github.io/gaslaws/" target="_blank" rel="noopener">Under Pressure</a> has worked examples.</p>`:'<p>🏆 Every topic right on the first try!</p>';

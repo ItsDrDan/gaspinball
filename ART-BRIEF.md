@@ -45,6 +45,8 @@
 
 ## B. The cast (5 pictures)
 
+**Done 2026-12-16:** all 5 are in `assets/` as 256 × 256 WebP (made in ChatGPT, prompts in ART-PROMPTS-CAST.md; original 512 px PNGs in `Study Games/Art source zips/gaspinball-cast-portraits.zip`). Gus shows on table intros, hot or cold Gus on a right answer at the heat lamp or ice bath, Gauge on the Tilt Test intro, Gauge cheering on the win screen.
+
 Each one has a transparent background and is 512 × 512. These are the talking portraits for table intros, the win screen and the Tilt Test report.
 
 | File | Picture |
