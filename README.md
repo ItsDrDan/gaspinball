@@ -1,0 +1,19 @@
+# Gas Law Pinball
+
+Arcade gas-law game for CHEM 3A (Ch 8) and CHEM 1A (OpenStax Ch 9). Original design. Live at https://itsdrdan.github.io/gaspinball/ (once it is published).
+
+Current version: 1.0
+
+The ball is a gas sample. Its size shows V, its color T, its dots n and its rim P, and the gauge above the table reads P, V, T and n. Lit bumpers change one thing about the gas (🔥 heat lamp, 🧊 ice bath, 🗜️ compressor, 📦 expansion chamber, ⛽ pump, 🚰 valve, 🎈 gas mixer, 🎯 gauge). Hit one and the game pauses for a question: predict ▲ / ▼ / ＝ on early tables, type a number with sig figs on later ones. Then a particle view zooms into the gas and shows the change.
+
+- Modes: 🎓 Gas School (6 tables) → 🎱 Pinball Tables (12 tables, goals, 3 stars) → 🏆 Tilt Test (10 questions, one try, report by topic).
+- CHEM 1A gets Dalton's law (Gas Mixer bumper, Dalton Depot table). CHEM 3A gets a Valve bumper instead.
+- Controls: tap the left or right half of the table, or the Flip buttons; Z / ← and / / → on a keyboard; Space, ↓ or Enter launches.
+- Deep links: `?course=1A|3A`, `?mode=learn|tables|test`, `&level=N`, `?lite=1` (forces the light mode for slow devices), `?mute=1`.
+- Check: `node tools/check.js index.html [runs]` (needs the `games` clone next to this repo for chemparse.v2.js and methods.v1.js). It loads the CORE block and checks every generated question on every table and station for both courses: prediction direction against the before/after gas, PV = nRT for every state, an independent second calculation of every answer, sig figs of the shown answer, that givens are clear (no °C ending in 0), that no trap is within 3% of the answer, and that every method card exists.
+
+## Shared pieces
+chemparse.v2, tour.v2, calc.v1, mathfmt.v1, track.js, present.js, icons, embed.js (ddView), party.v1, methods.v1 (gas.* cards), loaded from their live URLs. Gas constants, molar masses, the water vapor table and the problem patterns come from gaslaws (Under Pressure).
+
+## Versions
+- v1.0 (2026-12-16): first release.

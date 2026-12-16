@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- ============================================================================
+ GAS LAW PINBALL  ·  ItsDrDan  ·  CHEM 1A • 3A  ·  arcade gas-law game (original design)
+ The ball is a gas sample with P, V, T and n. Lit bumpers change one variable (heat lamp,
+ ice bath, compressor, expansion chamber, pump, valve, gas mixer, gauge). When the ball hits
+ a lit bumper the game pauses: the student predicts ↑ / ↓ / same (later tables: types a
+ number with sig figs), then watches the particle picture change.
+ Modes: 🎓 Gas School (6 tables) → 🎱 Pinball Tables (12, goals + stars) → 🏆 Tilt Test.
+ Built from game-template.html (2026-12-16). Shared pieces: chemparse.v2, tour.v2, track,
+ present, icons, embed (ddView, ?mute=1), party.v1, methods.v1 (gas.* cards), calc.v1,
+ mathfmt.v1. Gas data (R, 273.15, pressure units, molar masses, water vapor table) and the
+ problem patterns + trap messages come from gaslaws (Under Pressure).
+ tools/check.js loads the CORE block in Node and checks every generated problem.
+ Deep links: ?course=1A|3A&mode=learn|tables|test&level=N   ·  ?lite=1 forces the light mode
+============================================================================ -->
+<title>Gas Law Pinball • ItsDrDan • CHEM 3A • 1A</title>
+<script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/calc.v1.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script>
+<script src="https://itsdrdan.github.io/games/track.js" defer></script>
+<script src="../finalexam/assets/present.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script>
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+ background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#fff3f1);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}.hidden{display:none!important}
+html{touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#2f8fd0,#43b6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:96px;flex:0 0 96px}.logo svg{display:block;width:100%;height:auto}
+.course{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.course button{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #cfdbe6;background:#fff;font-weight:900;cursor:pointer}
+.course button.on{background:#263840;color:#fff;border-color:#263840}
+/* modes */
+.modes>.dd-group,.modes>.dd-mgroup>.dd-group{grid-column:1/-1;margin:6px 0 0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover{transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
+.mode.on{outline:3px solid var(--ma);outline-offset:3px}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
+.mode b{font-size:17px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+/* layout */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card jour" "card vid";gap:14px;align-items:start;margin-top:10px}
+#practice{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#journey{grid-area:jour}#videoPanel{grid-area:vid}
+#practice:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
+.toprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:25px;font-weight:900;flex:1 1 auto;line-height:1.15}.toprow h2 small{display:block;font-size:13.5px;color:var(--muted);font-weight:700}
+.dd-btn-quiet[aria-pressed=false]{opacity:.6}
+.stat{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:5px 10px;border-radius:14px;line-height:1.05}
+.stat b{font-size:21px;font-weight:900}.stat small{font-size:11.5px;font-weight:800;color:#4c5a65}
+.s1{background:#e5f6ea}.s2{background:#fff1d1}.s3{background:#efe8fb}.pop b{animation:pop .45s}@keyframes pop{40%{transform:scale(1.35)}}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:10px 0 8px}
+.goal{flex:1 1 200px;display:flex;align-items:center;gap:8px;background:#f2f8ff;border:2px solid #cfe2f3;border-radius:14px;padding:6px 12px;font-weight:800;font-size:15px;min-height:48px}
+.goal .gp{margin-left:auto;background:#fff;border-radius:999px;padding:2px 10px;border:1px solid #cfe2f3;white-space:nowrap}
+.goal.done{background:#e9f7ee;border-color:#8fcf9f}
+.lvrow{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;margin:6px 0 0;scrollbar-width:thin}
+.lv{flex:0 0 auto;min-width:46px;min-height:46px;border-radius:12px;border:2px solid #d8d1c2;background:#fff;font-weight:900;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:3px 6px}
+.lv small{font-size:10.5px;color:#c9962b;letter-spacing:-.5px}
+.lv.on{background:#263840;color:#fff;border-color:#263840}.lv.on small{color:#f7c968}
+/* the gas gauge (what the ball is) */
+.gauge{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:4px;align-items:stretch;background:#18233a;color:#e9f1ff;border-radius:14px;padding:5px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.gauge .ct{display:flex;align-items:center;gap:5px;padding:0 8px;font-weight:800;font-size:13px;white-space:nowrap;color:#ffe9a8}
+.gauge .gv{background:#22304d;border-radius:10px;padding:3px 6px;text-align:center;line-height:1.1;min-width:0}
+.gauge .gv i{font-family:Georgia,'Times New Roman',serif;font-size:15px;font-weight:700;color:#9fd3ff}
+.gauge .gv b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gauge .gv small{display:block;font-size:10.5px;color:#9fb6d8;font-weight:700}
+.gauge .gv.lock{box-shadow:inset 0 0 0 2px #6b7a99}.gauge .gv.lock:after{content:'🔒';font-size:10px;display:block;line-height:1}
+.gauge .gv.ask{box-shadow:inset 0 0 0 2px #f7c968;animation:askglow 1s infinite alternate}@keyframes askglow{to{background:#3a3a28}}
+.gauge .gv .up{color:#ff9f8f}.gauge .gv .dn{color:#8fd0ff}
+/* play area */
+.play{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:1100px){.play{grid-template-columns:minmax(0,auto) minmax(220px,1fr);align-items:start}}
+.boardcol{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center}
+.boardwrap{position:relative;display:grid;width:var(--bw,360px);max-width:100%}
+.boardwrap>canvas,.boardwrap>.ov{grid-area:1/1}
+#table{display:block;width:var(--bw,360px);height:var(--bh,576px);border-radius:20px;background:#1a2438;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;align-self:start}
+#table:focus-visible{outline:4px solid #f7c968;outline-offset:2px}
+.ov{position:relative;z-index:6;align-self:end;width:100%;background:#fffefa;border-radius:18px 18px 20px 20px;padding:12px 14px 14px;box-shadow:0 -10px 30px #0006;max-height:none}
+.ov.mid{align-self:center;margin:0 auto;width:calc(100% - 20px);border-radius:18px;box-shadow:0 10px 30px #0006}
+.ov h3{margin:2px 0 6px;font-size:20px;font-weight:900;line-height:1.15}
+.ov p{margin:6px 0;font-size:15px}
+.zc{display:block;width:100%;height:150px;border-radius:12px;background:#121a30;margin:0 0 8px}@media(max-width:700px){.zc{height:118px}}
+.ov .ovk{margin:0;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#a0785a}
+.ov .ovgoal{background:#f2f8ff;border:2px solid #cfe2f3;border-radius:12px;padding:8px 12px;font-weight:800}
+.ov .stars{font-size:34px;letter-spacing:4px;color:#f0b429;margin:2px 0;text-align:center}
+.ov .dd-btn{margin-top:8px;width:100%}.ov .row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.ov .tag{display:inline-block;background:#eef2f8;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:800;margin:2px 2px 0 0}
+.ov .tag.lock{background:#e7ecf7;color:#33415e}
+.ov .ask{font-size:17px;font-weight:900;margin:8px 0 6px}
+.ov .think{background:#fff8e1;border-left:6px solid #efc94c;border-radius:10px;padding:6px 10px;font-size:14.5px;margin:6px 0}
+.stlist{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px;margin:6px 0}
+.nopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+.nopt{min-height:56px;border:2px solid #dcd6c8;border-bottom-width:4px;border-radius:14px;background:#fff;font-weight:800;font-size:15.5px;cursor:pointer;padding:6px 6px;line-height:1.15}
+.nopt span{display:block;font-size:22px;line-height:1}
+.nopt:hover:not(:disabled){border-color:var(--blue)}
+.nopt.right{border-color:#4fa36a;background:#e8f7ec}.nopt.wrong{border-color:#d9776f;background:#fdeeed;opacity:.8}
+.numrow{display:flex;gap:8px;align-items:center;margin:8px 0 2px}
+.num{flex:1;min-width:0;min-height:52px;font-size:20px;font-weight:700;border:2px solid #9fb6c8;border-radius:14px;padding:8px 12px}
+.unit{font-size:17px;font-weight:800;white-space:nowrap}
+.tip{font-size:13px;color:var(--muted);margin:4px 2px}
+.qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.qrow #checkBtn{grid-column:1/-1}.qrow.two{grid-template-columns:1fr}.qrow.one{grid-template-columns:1fr}
+.qrow .dd-btn-soft{padding:8px 6px;min-width:0}.ov .hintp{background:var(--amber,#fff3c9);border-color:var(--amber-line,#efd27a);color:var(--amber-ink,#6b4e00)}
+.qrow .dd-btn{margin-top:0}
+.hintbox{margin-top:8px;border-radius:12px;padding:8px 12px;border-left:6px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);font-weight:600;font-size:14.5px}
+.nfb{font-size:14.5px;line-height:1.45}.nfb:empty{display:none}
+.nfb .good,.nfb .bad{border-radius:12px;padding:8px 12px;margin-top:8px}
+.nfb .good{border-left:6px solid #4fa36a;background:#e6f6ea}.nfb .bad{border-left:6px solid #d9776f;background:#fdecea}
+.work{margin:6px 0 0;padding:0;list-style:none;font-size:15px}.work li{margin:4px 0}.work .m{text-align:center;margin:6px 0;overflow-x:auto}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}.frac>span{padding:0 3px}
+.ddm details,.ov details{margin-top:6px}
+/* controls under the table */
+.pads{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;width:var(--bw,360px);max-width:100%;margin-top:8px}
+.pad{min-height:58px;border-radius:16px;border:2px solid #b9c8dc;border-bottom-width:5px;background:linear-gradient(180deg,#fff,#eef3fa);font-weight:900;font-size:17px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pad.on{background:#dcebff;transform:translateY(2px);border-bottom-width:3px}
+.pad.launch{padding:0 14px;background:linear-gradient(180deg,#fff7e0,#ffe7a8);border-color:#e0bd55}
+.pad:disabled{opacity:.45}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.keys{font-size:12.5px;color:var(--muted);text-align:center;margin:6px 0 0}
+.sidecol h3{margin:0 0 8px;font-size:18px;font-weight:900}
+.legend{display:grid;gap:6px;margin-bottom:12px}
+.legend div{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #e6e0d2;border-radius:12px;padding:5px 10px;font-size:14px}
+.legend div b{min-width:24px;font-size:20px;text-align:center}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log li{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #8fd8c8;border-radius:12px;padding:6px 10px;font-size:14px}
+.log li.x{border-left-color:#e6a49d}.log .empty{border-left-color:#e6e0d2;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rep{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.rep td{padding:4px 6px;border-bottom:1px solid #eee}.rep td:last-child{text-align:right;font-weight:800}
+/* side panels */
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#journey>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #82afd2;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+.xprow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:800;font-size:14px}
+.track{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.bdg{border:2px dashed #d5dce2;border-radius:12px;padding:7px 9px;font-size:12.5px;opacity:.55;background:#fff}.bdg.got{opacity:1;border:2px solid #f0cf86;background:#fff8e6}.bdg b{display:block;font-size:13.5px}
+.vidcard{background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;margin-bottom:10px}
+.vidcard small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:8px 14px;max-width:min(92vw,420px);text-align:center;font-size:.95rem;font-weight:800;pointer-events:none;transition:.3s;z-index:50}.toast.on{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards;z-index:40;pointer-events:none}@keyframes fall{to{transform:translateY(calc(var(--ddVh,1vh)*105)) rotate(720deg)}}
+.linkbtn{border:0;background:none;padding:0;color:#2f7fbf;font-weight:800;cursor:pointer;text-decoration:underline}
+@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
+@media(max-width:700px){.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}
+ #practice{padding:12px 8px}.toprow h2{font-size:21px}.stat{min-width:56px;padding:4px 6px}.stat b{font-size:18px}.hud{gap:6px;margin:8px 0 6px}
+ .goal{font-size:14px;min-height:42px}.gauge .gv b{font-size:13px}.gauge .ct{padding:0 4px;font-size:12px}.ov{padding:10px 11px 12px}.ov h3{font-size:18px}.nopt{font-size:14px}}
+@media(max-width:380px){.gauge{grid-template-columns:repeat(4,minmax(0,1fr))}.gauge .ct{grid-column:1/-1;justify-content:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
+</head><body>
+<div class="toast" id="toast" role="status"></div>
+<div class="app">
+<section class="hero"><div>
+ <span class="badge">🎱 Gas Laws • ItsDrDan • CHEM 3A • 1A</span>
+ <h1><span class="a">Gas Law</span> <span class="b">Pinball!</span></h1>
+ <p class="subtitle">The ball is a gas. Predict what each bumper does to P, V, T and n.</p>
+ <div class="course" id="coursePick"></div>
+</div>
+<div class="logo" aria-hidden="true"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46" fill="#1a2438" stroke="#9fd3ff" stroke-width="3"/>
+ <path d="M14 62 38 78M82 62 58 78" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+ <circle cx="30" cy="34" r="9" fill="#ff7a59"/><circle cx="66" cy="34" r="9" fill="#6ec6ff"/>
+ <circle cx="50" cy="56" r="14" fill="#ff9f6e" stroke="#ffe9a8" stroke-width="3"/>
+ <g fill="#fff"><circle cx="45" cy="52" r="2.4"/><circle cx="55" cy="54" r="2.4"/><circle cx="49" cy="61" r="2.4"/><circle cx="56" cy="61" r="1.8"/></g></svg></div>
+</section>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Flip the ball into a lit bumper</span></li><li><i>2</i><span>Predict: <b>up, down or same?</b></span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+<div class="dd-help"><span id="tourSlot"></span><details class="dd-tips"><summary>More tips</summary><ul>
+ <li>New here? Go in order: <b>Gas School → Pinball Tables → Tilt Test</b>.</li>
+ <li>Flippers: tap the left or right half of the table, or use the buttons under it. Keys: <b>Z</b>/<b>←</b> and <b>/</b>/<b>→</b>, <b>Space</b> to launch.</li>
+ <li>The ball shows the gas: <b>size = V</b>, <b>color = T</b> (blue cold, red hot), <b>dots = n</b>, <b>rim = P</b>.</li>
+ <li>Look at the <b>🔒</b> tags first: they tell you what can't change.</li>
+ <li>The 🛟 Safety bar stops the ball from draining. Turn it off for a challenge.</li></ul></details></div>
+<nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
+<div class="main">
+<section class="card" id="practice">
+ <div class="toprow"><h2 id="modeTitle">Gas School</h2><div class="opts"><button type="button" class="dd-btn-quiet" id="safeBtn" aria-pressed="true">🛟 Safety bar</button><button type="button" class="dd-btn-quiet" id="sndBtn" aria-pressed="true">🔊 Sound</button></div></div>
+ <div class="lvrow" id="lvRow" role="group" aria-label="Tables"></div>
+ <div class="hud" id="hud"><span class="stat s1"><b id="hScore">0</b><small>⭐ Score</small></span><span class="stat s2"><b id="hCombo">0</b><small>🔥 Combo</small></span><span class="stat s3"><b id="hMult">×1</b><small>🎯 Bonus</small></span><div class="goal" id="goal"></div></div>
+ <div class="play">
+  <div class="boardcol">
+   <div class="gauge" id="gauge" aria-live="off" style="width:var(--bw,360px);max-width:100%"></div>
+   <div class="boardwrap" id="boardwrap"><canvas id="table" tabindex="0" aria-label="Pinball table. Tap the left or right half to flip. The ball is a gas sample."></canvas>
+    <div class="ov mid hidden" id="ov" role="region" aria-labelledby="ovT"></div></div>
+   <div class="pads" id="pads"><button type="button" class="pad" id="padL" aria-label="Left flipper">◀ Flip</button><button type="button" class="pad launch" id="padGo">Launch ⤒</button><button type="button" class="pad" id="padR" aria-label="Right flipper">Flip ▶</button></div>
+   <p class="keys" id="keys">Keys: Z or ← left · / or → right · Space launch</p>
+   <div class="sr" id="sr" role="status" aria-live="polite"></div>
+  </div>
+  <div class="sidecol"><h3>🎱 Bumpers on this table</h3><div class="legend" id="legend"></div><h3>📓 Lab notebook</h3><ol class="log" id="log"></ol><p class="tip">Every prediction and answer goes here.</p></div>
+ </div>
+</section>
+<details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
+<details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
+ <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
+ <div class="badges" id="badges"></div><button class="dd-btn-quiet" id="resetBtn" style="margin-top:10px">Reset progress</button></div></details>
+<details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
+</div></div>
+<script>
+/* =====================================================================
+   CORE: gas data + question generators (no DOM). tools/check.js loads the text between
+   CORE-START and CORE-END in Node and checks every table and station.
+   Data from gaslaws (Under Pressure): R, 273.15, pressure units, Yellow Sheet masses, water vapor table.
+   ===================================================================== */
+/*CORE-START*/
+const R=0.08206,KOFF=273.15;
+const PU={atm:1,mmHg:760,kPa:101.325};
+const MASS={H:'1.008',He:'4.003',C:'12.011',N:'14.007',O:'15.999',Ne:'20.180',Ar:'39.95',Cl:'35.45',Kr:'83.80'};
+function parseFormula(f){const o={};for(const [,el,n] of f.matchAll(/([A-Z][a-z]?)(\d*)/g))o[el]=(o[el]||0)+(+n||1);return o;}
+function molarMass(f){const a=parseFormula(f),dp=Math.min(...Object.keys(a).map(e=>(MASS[e].split('.')[1]||'').length));return Number(Object.entries(a).reduce((s,[e,n])=>s+Number(MASS[e])*n,0).toFixed(dp));}
+const GASES=[['He','helium'],['Ne','neon'],['Ar','argon'],['N2','nitrogen'],['O2','oxygen'],['H2','hydrogen'],['Cl2','chlorine'],['CO2','carbon dioxide'],['CH4','methane'],['NH3','ammonia'],['C3H8','propane']];
+const VP={20:17.5,22:19.8,24:22.4,25:23.8,26:25.2,28:28.3,30:31.8};   /* water vapor pressure, mmHg (Yellow Sheet) */
+const VIDEO_FOR={kmt:['qcuMu3m77Yw',0,'Introduction to Gases and Kinetic Molecular Theory'],boyle:['uexlvfNkuhs',64,'Gas Laws (Part 1): Boyle’s, Charles’s, Gay-Lussac’s'],
+ temp:['uexlvfNkuhs',421,'Gas Laws (Part 1): Charles’s and Gay-Lussac’s laws'],avog:['_8sGFdLBhRk',769,'Gas Laws (Part II): Avogadro’s law'],
+ combined:['_8sGFdLBhRk',199,'Gas Laws (Part II): Combined gas law'],ideal:['T0fOuTmNY6g',0,'Introduction to the Ideal Gas Law'],dalton:['gpjC3C_zkoE',0,'Dalton’s Law of Partial Pressure']};
+/* random numbers: check.js swaps in a seeded generator */
+let RNG=Math.random;
+const rand=()=>RNG(),pick=a=>a[Math.floor(rand()*a.length)],rint=(lo,hi)=>lo+Math.floor(rand()*(hi-lo+1));
+/* display helpers (the page swaps in ddMath's italic variables and stacked fractions from mathfmt.v1.js) */
+const MF={v:x=>'<i>'+x+'</i>',fr:(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>'};
+const vs=(x,i)=>MF.v(x)+(i!=null&&i!==''?'<sub>'+i+'</sub>':'');
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>SUP[d]);
+const neg=s=>String(s).replace(/^-/,'−');
+/* sig figs of a number written the way this game writes it (Dr. Dan's rule: trailing zeros count only with a decimal point) */
+function sfOf(s){s=String(s).replace(/^[-−]/,'');return s.includes('.')?s.replace('.','').replace(/^0+/,'').length:s.replace(/^0+/,'').replace(/0+$/,'').length}
+/* a measured value with s sig figs, written as a regular number that shows them (no "120", no "1.20e3"): null if it can't */
+function s3(x,s=3){if(!(x>0)||!isFinite(x))return null;const t=Number(x.toPrecision(s)).toPrecision(s);if(/e/i.test(t)||(t.indexOf('.')<0&&/0$/.test(t)))return null;return t}
+function mv(lo,hi,s=3){for(let k=0;k<80;k++){const t=s3(lo+rand()*(hi-lo),s);if(t)return t}return null}
+/* number display rule (Dr. Dan): a regular number whenever it can show the sig figs (0.0472, 380., 1230); otherwise scientific */
+function fmtN(x,s=3){if(!isFinite(x))return '—';if(x===0)return '0';const r=Number(x.toPrecision(s)),e=Math.floor(Math.log10(Math.abs(r)));
+ const sci=()=>{const [m,p]=r.toExponential(s-1).split('e');return m+' × 10'+sup(+p)};
+ if(e<-3||e>=5)return sci();let t=r.toFixed(Math.max(0,s-1-e));
+ if(t.indexOf('.')<0&&/0$/.test(t)){if(String(Math.abs(Math.round(r))).length===s)t+='.';else return sci()}return t}
+/* a given: {sym, i, s (as written), v, u}; temperatures are given in °C (temp:1) */
+const gv=(sym,i,s,u,extra)=>Object.assign({sym,i,s,v:+s,u},extra||{});
+const gt=(i,t)=>({sym:'T',i,s:String(t),v:t,u:'°C',temp:1});
+const gtxt=g=>vs(g.sym,g.i)+' = '+neg(g.s)+' '+g.u;
+const mtxt=g=>'<b>'+neg(g.s)+' '+g.u+'</b>';
+const Kof=g=>g.v+KOFF,Ks=g=>(g.v+KOFF).toFixed(2);
+const sfK=g=>String(Math.round(g.v+KOFF)).length;            /* °C + 273.15: adding keeps the ones place, so 25 °C → 298 K (3 sig figs) */
+const sfMul=gs=>Math.min(...gs.map(g=>g.temp?sfK(g):g.exact?99:sfOf(g.s)));
+const toAtm=(v,u)=>v/PU[u];
+const STN={heat:{ic:'🔥',name:'Heat lamp',lab:'HEAT',col:'#ff7a59',does:'T goes up',dir:1,v:'T'},ice:{ic:'🧊',name:'Ice bath',lab:'ICE',col:'#6ec6ff',does:'T goes down',dir:-1,v:'T'},
+ squeeze:{ic:'🗜️',name:'Compressor',lab:'SQUEEZE',col:'#b48cff',does:'V goes down',dir:-1,v:'V'},expand:{ic:'📦',name:'Expansion chamber',lab:'EXPAND',col:'#56d6a0',does:'V goes up',dir:1,v:'V'},
+ pump:{ic:'⛽',name:'Gas pump',lab:'PUMP',col:'#ffc857',does:'n goes up',dir:1,v:'n'},valve:{ic:'🚰',name:'Valve',lab:'VALVE',col:'#9fb0c8',does:'n goes down',dir:-1,v:'n'},
+ mixer:{ic:'🎈',name:'Gas mixer',lab:'MIX',col:'#ff8fc8',does:'adds a 2nd gas',dir:1,v:'n'},gauge:{ic:'🎯',name:'Gauge',lab:'GAUGE',col:'#f7d36b',does:'PV = nRT: find the missing one',dir:0,v:''}};
+const CONT={rigid:{ic:'🔒',name:'rigid steel tank',short:'Rigid tank',fixed:'V'},balloon:{ic:'🎈',name:'stretchy balloon',short:'Balloon',fixed:'P'},
+ syringe:{ic:'💉',name:'sealed syringe in a water bath',short:'Syringe',fixed:'T'},piston:{ic:'🧰',name:'sealed cylinder with a piston',short:'Piston',fixed:''}};
+const ASKW={P:'the pressure '+'<i>P</i>',V:'the volume <i>V</i>',u:'the average speed of the particles',Ptot:'the total pressure',Pa:'the partial pressure of N₂',chi:'the mole fraction of N₂'};
+const DIRW={up:'goes up',down:'goes down',same:'stays the same'};
+/* a gas sample with P (atm), V (L), T (K), n (mol) that obeys PV = nRT */
+function randState(){const P=0.8+rand()*1.7,V=1+rand()*19,T=250+rand()*130;return {P,V,T,n:P*V/(R*T)}}
+const dirOf=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(Math.abs(a),Math.abs(b))?'same':a>b?'up':'down';
+/* ---------- predict questions: the particle picture ---------- */
+const CHANGE={heat:'🔥 The heat lamp warms the gas.',ice:'🧊 The ice bath cools the gas.',squeeze:'🗜️ The compressor pushes the plunger in: less space.',expand:'📦 The plunger is pulled out: more space.',
+ pump:'⛽ The pump adds more gas particles.',valve:'🚰 The valve lets some gas particles out.',mixer:'🎈 The mixer adds helium to the tank of N₂.'};
+const CUE={'T.rigid.P':'Think of a spray-paint can in a hot car: <i>P</i> and <i>T</i> are <b>direct</b>.','T.rigid.V':'A steel tank can’t stretch or shrink.',
+ 'T.balloon.V':'Think of a balloon put in the freezer (it shrinks): <i>V</i> and <i>T</i> are <b>direct</b>.','T.balloon.P':'A balloon grows or shrinks until its pressure matches the air outside.',
+ 'T.u':'Temperature measures the average kinetic energy of the particles.','V.syringe.P':'Think of squeezing a sealed bag of chips: <i>P</i> and <i>V</i> are <b>inverse</b>.',
+ 'V.syringe.u':'The water bath holds <i>T</i> steady. What sets the particles’ speed?','n.balloon.V':'Think of blowing up a balloon: <i>V</i> and <i>n</i> are <b>direct</b>.',
+ 'n.balloon.P':'A balloon grows or shrinks until its pressure matches the air outside.','n.rigid.P':'Same space, same temperature, more or fewer particles hitting the walls.',
+ 'mix.Ptot':'Helium particles hit the walls too.','mix.Pa':'Did anything change for the N₂ particles themselves?','mix.chi':'Mole fraction = <i>n</i><sub>N₂</sub> / <i>n</i><sub>total</sub>.',
+ 'combo':'Do the two changes one at a time, then multiply.'};
+/* why it happens (right answer) and why each wrong answer is wrong, by scenario and direction d (+1 up / −1 down) */
+function story(key,d){const hot=d>0,f=hot?'faster':'slower',m=hot?'more':'fewer',bg=hot?'bigger':'smaller',up=hot?'up':'down';
+ const T={
+ 'T.rigid.P':{why:`${hot?'Heating':'Cooling'} makes the particles move <b>${f}</b>, so they hit the walls ${hot?'harder and more often':'more gently and less often'}. The steel tank can’t stretch, so the pressure goes <b>${up}</b>. <i>P</i> and <i>T</i> are direct (Gay-Lussac’s law: <i>P</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>P</i><sub>2</sub>/<i>T</i><sub>2</sub>).`,
+  opp:hot?'Hotter gas pushes <b>harder</b>, not softer: faster particles hit the walls harder and more often.':'Cooling slows the particles down, so they push <b>more gently</b> on the walls, not harder.',
+  same:`The 🔒 locks <i>V</i>, not <i>P</i>. The particles are moving ${f} now, so their hits on the walls change, and so does the pressure.`},
+ 'T.rigid.V':{why:'A rigid steel tank can’t stretch or shrink, so <i>V</i> <b>stays the same</b>. (It’s the pressure that changes.)',
+  any:'Check the 🔒 tags: <i>V</i> is locked. A steel tank can’t change size, so the pressure changes instead.'},
+ 'T.balloon.V':{why:`${hot?'Heating':'Cooling'} makes the particles move <b>${f}</b>, so they push on the rubber ${hot?'harder':'more gently'}. The balloon ${hot?'stretches':'shrinks'} until its pressure matches the air outside again, so it ends up <b>${bg}</b>. <i>V</i> and <i>T</i> are direct (Charles’s law: <i>V</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>V</i><sub>2</sub>/<i>T</i><sub>2</sub>).`,
+  opp:hot?'Hot gas takes up <b>more</b> room: a warm balloon grows. <i>V</i> and <i>T</i> are direct.':'Cold gas takes up <b>less</b> room: a balloon in the freezer shrinks. <i>V</i> and <i>T</i> are direct.',
+  same:'The balloon is stretchy, so its size can change. Only <i>P</i> is locked (it matches the air outside).'},
+ 'T.balloon.P':{why:'A stretchy balloon grows or shrinks until its pressure matches the air outside. So <i>P</i> <b>stays the same</b>, and the volume changes instead.',
+  any:`The balloon ${hot?'grows':'shrinks'} instead. It stops when its pressure matches the outside air again, so <i>P</i> ends where it started.`},
+ 'T.u':{why:`Temperature is a measure of the particles’ average kinetic energy. ${hot?'Hotter':'Colder'} gas means <b>${f}</b> particles, whatever the container.`,
+  opp:hot?'Heating gives the particles more kinetic energy, so they speed <b>up</b>.':'Cooling takes kinetic energy away, so the particles slow <b>down</b>.',
+  same:'The average speed is set by the temperature. A temperature change always changes it.'},
+ 'V.syringe.P':{why:`${hot?'More':'Less'} space for the same particles: each one travels ${hot?'farther':'less far'} between hits, so there are <b>${hot?'fewer':'more'} wall hits per second</b>. The pressure goes <b>${hot?'down':'up'}</b>. <i>P</i> and <i>V</i> are inverse (Boyle’s law: <i>P</i><sub>1</sub><i>V</i><sub>1</sub> = <i>P</i><sub>2</sub><i>V</i><sub>2</sub>).`,
+  opp:hot?'<i>P</i> and <i>V</i> are <b>inverse</b>: a bigger volume means a lower pressure (fewer hits per second).':'<i>P</i> and <i>V</i> are <b>inverse</b>: squeeze a sealed bag of chips and the pressure inside goes up.',
+  same:'<i>T</i> is locked, so each hit is just as hard. But the number of hits per second changes with the space, so <i>P</i> changes.'},
+ 'V.syringe.u':{why:'The water bath keeps <i>T</i> the same, so the particles keep the same average speed. Changing the space changes how <b>often</b> they hit the walls, not how fast they move. The speed <b>stays the same</b>.',
+  any:'The particles’ speed depends on the temperature, and <i>T</i> is locked 🔒. More hits per second come from less space, not from faster particles.'},
+ 'n.balloon.V':{why:`${hot?'More':'Fewer'} particles hit the inside of the balloon, so it ${hot?'stretches':'shrinks'} until its pressure matches the air outside again. <i>V</i> goes <b>${up}</b>. <i>V</i> and <i>n</i> are direct (Avogadro’s law: <i>V</i><sub>1</sub>/<i>n</i><sub>1</sub> = <i>V</i><sub>2</sub>/<i>n</i><sub>2</sub>).`,
+  opp:hot?'Blowing more air into a balloon makes it <b>bigger</b>: <i>V</i> and <i>n</i> are direct.':'Letting gas out of a balloon makes it <b>smaller</b>: <i>V</i> and <i>n</i> are direct.',
+  same:`The balloon is stretchy, so ${m} particles change its size. Only <i>P</i> is locked (it matches the air outside).`},
+ 'n.balloon.P':{why:'The balloon grows or shrinks until its pressure matches the air outside, so <i>P</i> <b>stays the same</b>. The volume changes instead.',
+  any:`The balloon ${hot?'grows':'shrinks'} instead of changing its pressure. It stops when its pressure matches the outside air again.`},
+ 'n.rigid.P':{why:`${hot?'More':'Fewer'} particles in the same space at the same temperature means <b>${m} wall hits per second</b>, so the pressure goes <b>${up}</b>. <i>P</i> and <i>n</i> are direct when <i>V</i> and <i>T</i> are locked.`,
+  opp:hot?'Adding particles can’t lower the pressure: more particles means more hits on the walls.':'Taking particles out can’t raise the pressure: fewer particles means fewer hits on the walls.',
+  same:`The tank can’t stretch, so ${m} particles means ${m} hits per second on the same walls: <i>P</i> changes.`},
+ 'mix.Ptot':{why:'Adding helium adds particles. More particles in the same rigid tank means more wall hits, so the <b>total pressure goes up</b>. Dalton’s law: <i>P</i><sub>total</sub> = <i>P</i><sub>N₂</sub> + <i>P</i><sub>He</sub>.',
+  opp:'Adding particles can’t lower the total pressure: the helium adds its own hits on the walls.',same:'Helium particles hit the walls too, so they add their own pressure to the total.'},
+ 'mix.Pa':{why:'The N₂ particles still have the same space and the same temperature, so they hit the walls just as often as before. The partial pressure of N₂ <b>stays the same</b>; the helium adds its own pressure on top.',
+  any:'Gas particles don’t interact (KMT): the helium doesn’t make the N₂ particles hit harder or softer. Same N₂ particles, same space, same <i>T</i>: same partial pressure.'},
+ 'mix.chi':{why:'Mole fraction = <i>n</i><sub>N₂</sub> / <i>n</i><sub>total</sub>. The total moles grew and the N₂ moles didn’t, so N₂’s share <b>goes down</b>.',
+  opp:'N₂’s moles stayed the same while the total went up, so its share went <b>down</b>, not up.',same:'The moles of N₂ stayed the same, but the total moles grew, so N₂’s share of the total changed.'}}[key];
+ return T}
+const FR={'2/1':'×2','3/1':'×3','3/2':'×1.5','1/2':'×½','1/3':'×⅓','2/3':'×⅔','1/1':'×1'};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const frw=([a,b])=>{const g=gcd(a,b);a/=g;b/=g;return FR[a+'/'+b]||('×'+a+(b>1?'/'+b:''))};
+function predictQ(st,cont,ask){const s=STN[st],d=s.dir,b=randState(),a={...b};let key,lock=[];
+ if(st==='mixer'){const add=b.n*(0.3+rand()*0.7);Object.assign(b,{Pa:b.P,chi:1});a.n=b.n+add;a.P=a.n*R*a.T/a.V;a.Pa=b.P;a.chi=b.n/a.n;a.he=add;key='mix.'+ask;lock=['V','T'];a.Ptot=a.P;b.Ptot=b.P}
+ else{const f=d>0?1.25+rand()*0.35:0.6+rand()*0.2;
+  if(s.v==='T'){a.T=b.T*f;if(cont==='rigid'){a.P=a.n*R*a.T/a.V;lock=['V','n']}else{a.V=a.n*R*a.T/a.P;lock=['P','n']}}
+  else if(s.v==='V'){a.V=b.V*f;a.P=a.n*R*a.T/a.V;lock=['T','n']}
+  else{a.n=b.n*f;if(cont==='rigid'){a.P=a.n*R*a.T/a.V;lock=['V','T']}else{a.V=a.n*R*a.T/a.P;lock=['P','T']}}
+  key=ask==='u'?s.v+'.u':s.v+'.'+cont+'.'+ask;if(key==='V.u')key='V.syringe.u'}
+ b.u=Math.sqrt(b.T);a.u=Math.sqrt(a.T);
+ const ans=dirOf(a[ask],b[ask]),sty=story(key,d),not={};
+ for(const o of ['up','down','same'])if(o!==ans)not[o]=sty.any||(o==='same'?sty.same:sty.opp);
+ const LM={T:{rigid:'gay',balloon:'charles'},V:{syringe:'boyle'},n:{balloon:'avog',rigid:'pn'}},law=st==='mixer'?'dalton':ask==='u'?'kmt':(LM[s.v]&&LM[s.v][cont])||'kmt';
+ const topic=ask==='u'?'Kinetic molecular theory':st==='mixer'?'Dalton’s law':{gay:'Gay-Lussac’s law',charles:'Charles’s law',boyle:'Boyle’s law',avog:'Avogadro’s law',pn:'Pressure and moles'}[law]||'Kinetic molecular theory';
+ const C=CONT[cont];
+ return {kind:'predict',law,topic,station:st,cont,ask,answer:ans,lock,before:b,after:a,
+  prompt:`${CHANGE[st]} The gas is in a <b>${C.ic} ${C.name}</b>.`,question:`What happens to ${ASKW[ask]}?`,
+  hints:[`🔒 Stays the same: <b>${lock.map(x=>'<i>'+x+'</i>').join(' and ')}</b>. The ${s.name.toLowerCase()} changes <i>${s.v==='n'?'n':s.v}</i>. Ask: what do the particles do?`,CUE[key]||CUE[s.v+'.u']],
+  why:sty.why,not,method:st==='mixer'?'gas.dalton':ask==='u'?'gas.kmt':'gas.relationship',
+  video:ask==='u'?'kmt':st==='mixer'?'dalton':{gay:'temp',charles:'temp',boyle:'boyle',avog:'avog',pn:'avog'}[law]||'kmt'}}
+/* two changes at once (combined gas law, with friendly factors) */
+function comboQ(st){const s=STN[st],b=randState(),a={...b};
+ const TU=[[2,1],[3,2]],TD=[[1,2],[2,3]],VS=[[2,1],[1,2],[3,2],[2,3],[3,1],[1,3]];
+ let tF,vF;if(s.v==='T'){tF=pick(s.dir>0?TU:TD);vF=rand()<.35?tF:pick(VS)}else{vF=pick(s.dir>0?[[2,1],[3,2],[3,1]]:[[1,2],[2,3],[1,3]]);tF=rand()<.35?vF:pick([...TU,...TD])}
+ a.T=b.T*tF[0]/tF[1];a.V=b.V*vF[0]/vF[1];a.P=a.n*R*a.T/a.V;const pF=[tF[0]*vF[1],tF[1]*vF[0]],ans=dirOf(a.P,b.P);
+ const tl=`<i>T</i> ${frw(tF)} (in kelvins) → <i>P</i> ${frw(tF)} (direct)`,vl=`<i>V</i> ${frw(vF)} → <i>P</i> ${frw([vF[1],vF[0]])} (inverse)`;
+ const tot=ans==='same'?'The two changes cancel: <i>P</i> <b>stays the same</b>.':`Together: <i>P</i> ${frw(pF)}, so the pressure <b>${DIRW[ans]}</b>.`;
+ const not={};for(const o of ['up','down','same'])if(o!==ans)not[o]=`Do the changes one at a time: ${tl}; ${vl}. ${tot}`;
+ const Tt=Math.round(b.T),Tt2=Math.round(b.T*tF[0]/tF[1]);
+ return {kind:'predict',law:'combo',topic:'Combined gas law',station:st,cont:'piston',ask:'P',answer:ans,lock:['n'],before:b,after:a,
+  prompt:`Two changes at once in a <b>🧰 sealed cylinder with a piston</b>: the gas goes from ${Tt} K to ${Tt2} K (<i>T</i> ${frw(tF)}) and the piston moves so <i>V</i> ${frw(vF)}.`,
+  question:`What happens to ${ASKW.P}?`,hints:['🔒 Only <i>n</i> is locked (sealed). Use <i>P</i><sub>1</sub><i>V</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>P</i><sub>2</sub><i>V</i><sub>2</sub>/<i>T</i><sub>2</sub>.',CUE.combo+' <i>P</i> ∝ <i>T</i>/<i>V</i>.'],
+  why:`${tl}<br>${vl}<br>${tot}`,not,method:'gas.combined',video:'combined'}}
+/* ---------- calculation questions ---------- */
+const PR={atm:[0.500,3.00],mmHg:[400,999],kPa:[60.0,300]};
+const pickPU=o=>o.units?(o.course==='1A'?pick(['atm','mmHg','kPa']):pick(['atm','mmHg'])):'atm';
+const pickVU=o=>o.units&&rand()<.5?'mL':'L';
+const toL=(v,u)=>u==='mL'?v/1000:v;
+function trapsOK(ts,ans){return ts.filter(t=>isFinite(t.v)&&t.v>0&&Math.abs(t.v-ans)/Math.max(t.v,ans)>0.03)}
+function cq(o){/* finish a calc question: sig figs from the givens, clean traps */
+ o.kind='calc';o.sf=o.sf||sfMul(o.given);o.traps=trapsOK(o.traps||[],o.answer);return o}
+function stOf(P,V,T,n){if(n==null)n=P*V/(R*T);if(P==null)P=n*R*T/V;if(V==null)V=n*R*T/P;if(T==null)T=P*V/(n*R);return {P,V,T,n}}
+const unitLine=(g,to)=>{/* a conversion line for a given */
+ if(g.temp)return `${vs('T',g.i)} = ${neg(g.s)} °C + 273.15 = ${Ks(g)} K`;
+ if(g.u==='mL')return `${vs(g.sym,g.i)} = ${g.s} mL × ${MF.fr('1 L','1000 mL')} = ${fmtN(g.v/1000,4)} L`;
+ if(PU[g.u]&&g.u!==to)return `${vs(g.sym,g.i)} = ${g.s} ${g.u} × ${MF.fr('1 atm',PU[g.u]+' '+g.u)} = ${fmtN(g.v/PU[g.u],4)} atm`;return ''};
+function gBoyle(st,o){const d=STN[st].dir,pu=pickPU(o),vu=pickVU(o);const P1=mv(...PR[pu]),V1=vu==='mL'?mv(150,900):mv(1.20,9.50);if(!P1||!V1)return null;
+ const f=d<0?0.35+rand()*0.45:1.3+rand()*1.2;const ctx=pick(['sealed syringe','air pump cylinder','sealed piston']);
+ if(rand()<.5){const V2=s3(+V1*f);if(!V2||+V2>=1000)return null;const g=[gv('P',1,P1,pu),gv('V',1,V1,vu),gv('V',2,V2,vu)],ans=+P1*+V1/+V2;
+  const s1=stOf(toAtm(+P1,pu),toL(+V1,vu),298.15),s2=stOf(toAtm(ans,pu),toL(+V2,vu),298.15,s1.n);
+  return cq({law:'boyle',solve:'P2',topic:'Boyle’s law',station:st,cont:'syringe',given:g,ask:['P',2],unit:pu,answer:ans,before:s1,after:s2,show:{P:pu,V:vu},hide:'P',
+   prompt:`A ${ctx} holds ${mtxt(g[1])} of gas at ${mtxt(g[0])}. ${d<0?'The compressor pushes it in':'The plunger is pulled out'} to ${mtxt(g[2])} at constant temperature. What is the new pressure?`,
+   hints:['Pressure and volume are <b>inverse</b> (Boyle’s law, <i>T</i> and <i>n</i> stay the same).',`Solve ${vs('P',1)}${vs('V',1)} = ${vs('P',2)}${vs('V',2)} for ${vs('P',2)}: ${vs('P',2)} = ${vs('P',1)}${vs('V',1)} / ${vs('V',2)}.`],
+   steps:[`Changing: <i>P</i> and <i>V</i> (inverse). Equation: ${vs('P',1)}${vs('V',1)} = ${vs('P',2)}${vs('V',2)}`,{m:`${vs('P',2)} = ${MF.fr(`(${P1} ${pu})(${V1} ${vu})`,`${V2} ${vu}`)}`},`Check: the volume went ${d<0?'down, so the pressure goes up':'up, so the pressure goes down'}.`],
+   traps:[{v:+P1*+V2/+V1,slip:'direct',msg:'That is a direct setup. Pressure and volume are <b>inverse</b>: smaller volume, higher pressure.'}],method:'gas.relationship',video:'boyle'})}
+ let pu2=pu;const mixed=o.course==='1A'&&o.units&&pu!=='kPa'&&rand()<.45;if(mixed)pu2=pu==='atm'?'mmHg':'atm';
+ const P2=s3(+P1/f/PU[pu]*PU[pu2]);if(!P2)return null;const P2s=+P2/PU[pu2]*PU[pu],ans=+P1*+V1/P2s;if(ans>=1e4)return null;
+ const g=[gv('P',1,P1,pu),gv('V',1,V1,vu),gv('P',2,P2,pu2)];
+ const s1=stOf(toAtm(+P1,pu),toL(+V1,vu),298.15),s2=stOf(toAtm(P2s,pu),toL(ans,vu),298.15,s1.n);
+ const steps=[`Changing: <i>P</i> and <i>V</i> (inverse). Equation: ${vs('P',1)}${vs('V',1)} = ${vs('P',2)}${vs('V',2)}`];
+ if(mixed)steps.push(`Make the pressure units match: ${vs('P',2)} = ${P2} ${pu2} × ${MF.fr(PU[pu]+' '+pu,PU[pu2]+' '+pu2)} = ${fmtN(P2s,4)} ${pu}`);
+ steps.push({m:`${vs('V',2)} = ${MF.fr(`(${P1} ${pu})(${V1} ${vu})`,`${fmtN(P2s,mixed?4:3)} ${pu}`)}`},`Check: the pressure went ${d<0?'up, so the volume goes down':'down, so the volume goes up'}.`);
+ return cq({law:'boyle',solve:'V2',topic:'Boyle’s law',station:st,cont:'syringe',given:g,ask:['V',2],unit:vu,answer:ans,before:s1,after:s2,show:{P:pu,V:vu},hide:'V',mixed,
+  prompt:`A ${ctx} holds ${mtxt(g[1])} of gas at ${mtxt(g[0])}. ${d<0?'The compressor raises':'The plunger is pulled out and lowers'} the pressure to ${mtxt(g[2])} at constant temperature. What is the new volume in <b>${vu}</b>?`,
+  hints:[(mixed?'First make both pressures the same unit. ':'')+'Pressure and volume are <b>inverse</b> (Boyle’s law).',`${vs('V',2)} = ${vs('P',1)}${vs('V',1)} / ${vs('P',2)}`],steps,
+  traps:[{v:+V1*P2s/+P1,slip:'direct',msg:'That is a direct setup. Pressure and volume are <b>inverse</b>.'},...(mixed?[{v:+P1*+V1/+P2,slip:'units',msg:'Check your units: both pressures must be in the same unit before they cancel.'}]:[])],method:'gas.relationship',video:'boyle'})}
+/* no °C given ends in 0 (40 °C, −100 °C): with the trailing-zero rule its place value is unclear */
+function nz(t){return t%10===0&&t!==0?t+(rand()<.5?-1:1)*rint(1,4):t}
+function pickT(d){const t1=nz(rint(-30,60));let t2;if(d>0)t2=nz(t1+rint(25,130));else t2=rand()<.15?-196:nz(t1-rint(25,90));if(t2===0||t1===0||t2===t1)return null;return [t1,t2]}
+function gTemp(st,o,law,findT){const d=STN[st].dir,tt=pickT(d);if(!tt)return null;const [t1,t2]=tt,ch=law==='charles';
+ const X=ch?'V':'P',xu=ch?pickVU(o):(o.units?pickPU(o):pick(['atm','atm','kPa'].filter(u=>o.course==='1A'||u!=='kPa'))),X1=ch?(xu==='mL'?mv(120,900):mv(1.00,12.0)):mv(...PR[xu]);if(!X1)return null;
+ const T1=gt(1,t1),T2=gt(2,t2),eq=`${MF.fr(vs(X,1),vs('T',1))} = ${MF.fr(vs(X,2),vs('T',2))}`,name=ch?'Charles’s law':'Gay-Lussac’s law',cont=ch?'balloon':'rigid';
+ const thing=ch?pick(['A balloon','A weather balloon','A party balloon']):pick(['A rigid steel tank','An aerosol can','A sealed gas cylinder']);
+ const act=d>0?`The heat lamp warms it to ${mtxt(T2)}`:t2===-196?`It is dipped into liquid nitrogen at ${mtxt(T2)}`:`The ice bath cools it to ${mtxt(T2)}`;
+ const keep=ch?'at constant pressure':'with no change in volume';
+ const mk=(xs,x2)=>ch?{P:1,V:toL(xs,xu)}:{P:toAtm(xs,xu),V:10};
+ if(findT){const X2=s3(+X1*Kof(T2)/Kof(T1));if(!X2||+X2>=1000)return null;const g=[gv(X,1,X1,xu),T1,gv(X,2,X2,xu)],ans=Kof(T1)*+X2/+X1;
+  const a=mk(+X1),b2=mk(+X2),s1=stOf(a.P,a.V,Kof(T1)),s2=stOf(b2.P,b2.V,ans,s1.n);
+  return cq({law:'kelvin',solve:'T2',topic:name+' (find T)',station:st,cont,given:g,ask:['T',2],unit:'K',answer:ans,before:s1,after:s2,show:{[X]:xu},hide:'T',
+   prompt:`${thing} is at ${mtxt(g[0])} and ${mtxt(T1)}. At what temperature, in <b>kelvins</b>, will it reach ${mtxt(g[2])} ${keep}?`,
+   hints:[`<i>${X}</i> and <i>T</i> are <b>direct</b> (${name}). Convert ${vs('T',1)} to kelvins first.`,`${vs('T',2)} = ${vs('T',1)}${vs(X,2)} / ${vs(X,1)} (in K)`],
+   steps:[`Changing: <i>${X}</i> and <i>T</i> (direct). Equation: ${eq}`,unitLine(T1),{m:`${vs('T',2)} = ${MF.fr(`(${Ks(T1)} K)(${X2} ${xu})`,`${X1} ${xu}`)}`}],
+   traps:[{v:t1*+X2/+X1,slip:'273',msg:'You used °C. Gas-law temperatures must be in <b>kelvins</b>: add 273.15 first.'},{v:ans-KOFF,slip:'unitsK',msg:'That’s in °C. The question asks for <b>kelvins</b>.'},{v:Kof(T1)*+X1/+X2,slip:'inverted',msg:`Your ratio is upside down. <i>${X}</i> and <i>T</i> are <b>direct</b>.`}],method:'gas.relationship',video:'temp'})}
+ const g=[gv(X,1,X1,xu),T1,T2],ans=+X1*Kof(T2)/Kof(T1);if(ans>=1e4)return null;const a=mk(+X1),b2=mk(ans),s1=stOf(a.P,a.V,Kof(T1)),s2=stOf(b2.P,b2.V,Kof(T2),s1.n);
+ return cq({law,solve:X+'2',topic:name,station:st,cont,given:g,ask:[X,2],unit:xu,answer:ans,before:s1,after:s2,show:{[X]:xu},hide:X,
+  prompt:`${thing} ${ch?'holds':'is at'} ${mtxt(g[0])} at ${mtxt(T1)}. ${act} ${keep}. What is the new ${ch?'volume':'pressure'}?`,
+  hints:[`<i>${X}</i> and <i>T</i> are <b>direct</b> (${name}).`,`Convert <b>both</b> temperatures to kelvins, then ${vs(X,2)} = ${vs(X,1)}${vs('T',2)} / ${vs('T',1)}.`],
+  steps:[`Changing: <i>${X}</i> and <i>T</i> (direct). Equation: ${eq}`,unitLine(T1),unitLine(T2),{m:`${vs(X,2)} = ${MF.fr(`(${X1} ${xu})(${Ks(T2)} K)`,`${Ks(T1)} K`)}`}],
+  traps:[{v:+X1*t2/t1,slip:'273',msg:'You used °C. Gas-law temperatures must be in <b>kelvins</b>: add 273.15 to both.'},{v:+X1*Kof(T1)/Kof(T2),slip:'inverted',msg:`Your ratio is upside down. <i>${X}</i> and <i>T</i> are <b>direct</b>: ${d>0?'hotter gas, bigger':'colder gas, smaller'} ${ch?'volume':'pressure'}.`}],method:'gas.relationship',video:'temp'})}
+function gCombined(st,o){const s=STN[st],pu=o.units?pickPU(o):'atm',vu=pickVU(o);let t1=nz(rint(-20,60)),t2;
+ if(s.v==='T'){t2=nz(s.dir>0?t1+rint(20,120):t1-rint(20,70))}else t2=nz(rint(-40,150));if(t1===0||t2===0||Math.abs(t2-t1)<12)return null;
+ const P1=mv(...PR[pu]),V1=vu==='mL'?mv(150,900):mv(1.00,25.0);if(!P1||!V1)return null;const T1=gt(1,t1),T2=gt(2,t2);const eq=`${MF.fr(vs('P',1)+vs('V',1),vs('T',1))} = ${MF.fr(vs('P',2)+vs('V',2),vs('T',2))}`;
+ const steps=[`Changing: <i>P</i>, <i>V</i> and <i>T</i>. Equation: ${eq}`,unitLine(T1),unitLine(T2)];
+ if(s.v==='T'){const P2=mv(PR[pu][0],PR[pu][1]);if(!P2)return null;const g=[gv('P',1,P1,pu),gv('V',1,V1,vu),T1,gv('P',2,P2,pu),T2],ans=+P1*+V1*Kof(T2)/(Kof(T1)*+P2);if(ans>=1e4||!s3(ans))return null;
+  const s1=stOf(toAtm(+P1,pu),toL(+V1,vu),Kof(T1)),s2=stOf(toAtm(+P2,pu),toL(ans,vu),Kof(T2),s1.n);
+  steps.push({m:`${vs('V',2)} = ${MF.fr(`(${P1} ${pu})(${V1} ${vu})(${Ks(T2)} K)`,`(${Ks(T1)} K)(${P2} ${pu})`)}`});
+  return cq({law:'combined',solve:'V2',topic:'Combined gas law',station:st,cont:'piston',given:g,ask:['V',2],unit:vu,answer:ans,before:s1,after:s2,show:{P:pu,V:vu},hide:'V',
+   prompt:`A gas sample in a piston occupies ${mtxt(g[1])} at ${mtxt(g[0])} and ${mtxt(T1)}. ${s.dir>0?'The heat lamp warms it':'The ice bath cools it'} to ${mtxt(T2)} while the pressure changes to ${mtxt(g[3])}. What is the new volume?`,
+   hints:['<i>P</i>, <i>V</i> and <i>T</i> all change: use the combined gas law.',`Temperatures in kelvins. ${vs('V',2)} = ${vs('P',1)}${vs('V',1)}${vs('T',2)} / (${vs('T',1)}${vs('P',2)})`],steps,
+   traps:[{v:+P1*+V1*t2/(t1*+P2),slip:'273',msg:'You used °C. Convert both temperatures to <b>kelvins</b> first.'},{v:+P1*+V1*Kof(T1)/(Kof(T2)*+P2),slip:'inverted',msg:'The temperature ratio is upside down: hotter gas takes up <b>more</b> room.'},{v:+P2*+V1*Kof(T2)/(Kof(T1)*+P1),slip:'inverted',msg:'The pressure ratio is upside down: higher pressure means <b>less</b> volume.'}],method:'gas.combined',video:'combined'})}
+ const V2=s3(+V1*(s.dir>0?1.3+rand()*0.9:0.35+rand()*0.45));if(!V2||+V2>=1000)return null;const g=[gv('P',1,P1,pu),gv('V',1,V1,vu),T1,gv('V',2,V2,vu),T2],ans=+P1*+V1*Kof(T2)/(Kof(T1)*+V2);if(ans>=1e4)return null;
+ const s1=stOf(toAtm(+P1,pu),toL(+V1,vu),Kof(T1)),s2=stOf(toAtm(ans,pu),toL(+V2,vu),Kof(T2),s1.n);
+ steps.push({m:`${vs('P',2)} = ${MF.fr(`(${P1} ${pu})(${V1} ${vu})(${Ks(T2)} K)`,`(${Ks(T1)} K)(${V2} ${vu})`)}`});
+ return cq({law:'combined',solve:'P2',topic:'Combined gas law',station:st,cont:'piston',given:g,ask:['P',2],unit:pu,answer:ans,before:s1,after:s2,show:{P:pu,V:vu},hide:'P',
+  prompt:`A gas sample in a piston occupies ${mtxt(g[1])} at ${mtxt(g[0])} and ${mtxt(T1)}. ${s.dir>0?'The plunger is pulled out':'The compressor pushes it'} to ${mtxt(g[3])} and the temperature becomes ${mtxt(T2)}. What is the new pressure in <b>${pu}</b>?`,
+  hints:['<i>P</i>, <i>V</i> and <i>T</i> all change: use the combined gas law.',`Temperatures in kelvins. ${vs('P',2)} = ${vs('P',1)}${vs('V',1)}${vs('T',2)} / (${vs('T',1)}${vs('V',2)})`],steps,
+  traps:[{v:+P1*+V1*t2/(t1*+V2),slip:'273',msg:'You used °C. Convert both temperatures to <b>kelvins</b> first.'},{v:+P1*+V2*Kof(T2)/(Kof(T1)*+V1),slip:'inverted',msg:'The volume ratio is upside down: less volume means <b>more</b> pressure.'}],method:'gas.combined',video:'combined'})}
+function gAvog(st,o){const d=STN[st].dir,gas=pick(['He','Ar','N2','Ne']),nm=GASES.find(x=>x[0]===gas)[1];const n1=mv(0.200,2.50),V1=n1&&s3(+n1*(20+rand()*6));if(!n1||!V1)return null;
+ const n2=s3(+n1*(d>0?1.25+rand()*1.2:0.3+rand()*0.5));if(!n2)return null;const s1=stOf(null,+V1,298.15,+n1);
+ if(rand()<.6){const g=[gv('V',1,V1,'L'),gv('n',1,n1,'mol'),gv('n',2,n2,'mol')],ans=+V1*+n2/+n1;const s2=stOf(null,ans,298.15,+n2);
+  return cq({law:'avog',solve:'V2',topic:'Avogadro’s law',station:st,cont:'balloon',given:g,ask:['V',2],unit:'L',answer:ans,before:s1,after:s2,show:{},hide:'V',
+   prompt:`A balloon holds ${mtxt(g[1])} of ${nm} and has a volume of ${mtxt(g[0])}. ${d>0?'The pump adds':'The valve lets out'} ${nm} until there ${d>0?'are':'are only'} ${mtxt(g[2])} in the balloon. What is the new volume at the same temperature and pressure?`,
+   hints:['Volume and moles are <b>direct</b> (Avogadro’s law).',`${vs('V',2)} = ${vs('V',1)}${vs('n',2)} / ${vs('n',1)}`],
+   steps:[`Changing: <i>V</i> and <i>n</i> (direct). Equation: ${MF.fr(vs('V',1),vs('n',1))} = ${MF.fr(vs('V',2),vs('n',2))}`,{m:`${vs('V',2)} = ${MF.fr(`(${V1} L)(${n2} mol)`,`${n1} mol`)}`}],
+   traps:[{v:+V1*+n1/+n2,slip:'inverted',msg:`Your ratio is upside down. ${d>0?'More':'Fewer'} moles means ${d>0?'<b>more</b>':'<b>less</b>'} volume.`}],method:'gas.relationship',video:'avog'})}
+ const V2=s3(+V1*+n2/+n1);if(!V2)return null;const g=[gv('V',1,V1,'L'),gv('n',1,n1,'mol'),gv('V',2,V2,'L')],ans=+n1*+V2/+V1,s2=stOf(null,+V2,298.15,ans);
+ return cq({law:'avog',solve:'n2',topic:'Avogadro’s law',station:st,cont:'balloon',given:g,ask:['n',2],unit:'mol',answer:ans,before:s1,after:s2,show:{},hide:'n',
+  prompt:`A balloon holds ${mtxt(g[1])} of ${nm} at a volume of ${mtxt(g[0])}. After the ${d>0?'pump':'valve'} works, the balloon’s volume is ${mtxt(g[2])} at the same temperature and pressure. How many moles of ${nm} are in it now?`,
+  hints:['Volume and moles are <b>direct</b> (Avogadro’s law).',`${vs('n',2)} = ${vs('n',1)}${vs('V',2)} / ${vs('V',1)}`],
+  steps:[`Changing: <i>V</i> and <i>n</i> (direct). Equation: ${MF.fr(vs('V',1),vs('n',1))} = ${MF.fr(vs('V',2),vs('n',2))}`,{m:`${vs('n',2)} = ${MF.fr(`(${n1} mol)(${V2} L)`,`${V1} L`)}`}],
+  traps:[{v:+n1*+V1/+V2,slip:'inverted',msg:'Your ratio is upside down. More volume holds <b>more</b> moles.'}],method:'gas.relationship',video:'avog'})}
+function gIdeal(st,o){const c=o.course,mass=o.law==='idealm';const unk=mass?pick(['m','m','Tm','Pm']):pick(['P','V','n','T']);
+ const gf=pick(GASES),f=gf[0],M=molarMass(f),pu=o.units?pickPU(o):(c==='3A'?pick(['atm','atm','mmHg']):pick(['atm','mmHg','kPa'])),vu=o.units&&rand()<.4?'mL':'L';
+ let n0=0.150+rand()*4.35,V0=vu==='mL'?0.150+rand()*0.80:1+rand()*40;const t=nz(rint(-30,150));if(t===0)return null;if(vu==='mL')n0=0.003+rand()*0.035;
+ const P0=n0*R*(t+KOFF)/V0;if(P0<0.3||P0>12)return null;
+ const Ps=s3(P0*PU[pu]),Vs=s3(vu==='mL'?V0*1000:V0),ns=s3(n0),ms=s3(n0*M);if(!Ps||!Vs||!ns||!ms)return null;
+ const Tg=gt('',t),Pg=gv('P','',Ps,pu),Vg=gv('V','',Vs,vu),ng=gv('n','',ns,'mol'),mg=gv('m','',ms,'g'),P=+Ps/PU[pu],V=toL(+Vs,vu),K=t+KOFF;
+ const RS='0.08206 L·atm/(mol·K)',RR={v:R,s:'0.08206'};const steps=[],traps=[];let given,ans,unit,ask,prompt,solve,hide,law='ideal',topic='Ideal gas law';
+ const conv=gs=>gs.forEach(g=>{const l=unitLine(g,'atm');if(l)steps.push(l)});const nm=`${gf[1]} (${f.replace(/(\d+)/g,'<sub>$1</sub>')})`;
+ const nOfM=()=>{steps.push(`Moles from grams: <i>n</i> = ${ms} g × ${MF.fr('1 mol',M+' g')} = ${fmtN(+ms/M,4)} mol`)};
+ if(unk==='P'||unk==='Pm'){const n=unk==='Pm'?+ms/M:+ns,au=c==='1A'&&pu!=='atm'&&rand()<.5?pu:'atm';given=unk==='Pm'?[mg,Vg,Tg]:[ng,Vg,Tg];ans=n*R*K/V*PU[au];unit=au;ask=['P',''];solve='P';hide='P';
+  steps.push(`Rearrange: <i>P</i> = <i>nRT</i> / <i>V</i>`);conv([Vg,Tg]);if(unk==='Pm')nOfM();
+  steps.push({m:`<i>P</i> = ${MF.fr(`(${fmtN(n,4)} mol)(${RS})(${Ks(Tg)} K)`,`${fmtN(V,4)} L`)}`+(au!=='atm'?` = ${fmtN(n*R*K/V,4)} atm`:'')});if(au!=='atm')steps.push(`Convert: ${fmtN(n*R*K/V,4)} atm × ${MF.fr(PU[au]+' '+au,'1 atm')}`);
+  prompt=`The gauge reads a ${mtxt(Vg)} tank holding ${unk==='Pm'?mtxt(mg)+' of '+nm:mtxt(ng)+' of '+nm} at ${mtxt(Tg)}. What is the pressure in <b>${au}</b>?`;
+  traps.push({v:n*R*t/V*PU[au],slip:'273',msg:'You used °C. <i>T</i> must be in <b>kelvins</b>.'},{v:n*8.314*K/V*PU[au],slip:'R',msg:'Use <i>R</i> = 0.08206 L·atm/(mol·K) for liters and atm (8.314 is for joules and pascals).'});
+  if(vu==='mL')traps.push({v:n*R*K/+Vs*PU[au],slip:'mL',msg:'<i>R</i> uses <b>liters</b>: convert mL to L first.'});if(unk==='Pm')traps.push({v:+ms*R*K/V*PU[au],slip:'grams',msg:'Use <b>moles</b> in PV = nRT, not grams. Divide by the molar mass first.'})}
+ else if(unk==='V'){given=[ng,Pg,Tg];ans=+ns*R*K/P;unit='L';ask=['V',''];solve='V';hide='V';steps.push('Rearrange: <i>V</i> = <i>nRT</i> / <i>P</i>');conv([Pg,Tg]);
+  steps.push({m:`<i>V</i> = ${MF.fr(`(${ns} mol)(${RS})(${Ks(Tg)} K)`,`${fmtN(P,4)} atm`)}`});prompt=`What volume does ${mtxt(ng)} of ${nm} take up at ${mtxt(Pg)} and ${mtxt(Tg)}? (The gauge shows the conditions.)`;
+  traps.push({v:+ns*R*t/P,slip:'273',msg:'You used °C. <i>T</i> must be in <b>kelvins</b>.'},{v:+ns*8.314*K/P,slip:'R',msg:'Use <i>R</i> = 0.08206 L·atm/(mol·K) for liters and atm.'});if(pu!=='atm')traps.push({v:+ns*R*K/+Ps,slip:'units',msg:`Convert ${pu} to <b>atm</b> first, so the units match <i>R</i>.`})}
+ else if(unk==='n'||unk==='m'){given=[Pg,Vg,Tg];const nA=P*V/(R*K);steps.push('Rearrange: <i>n</i> = <i>PV</i> / <i>RT</i>');conv([Pg,Vg,Tg]);steps.push({m:`<i>n</i> = ${MF.fr(`(${fmtN(P,4)} atm)(${fmtN(V,4)} L)`,`(${RS})(${Ks(Tg)} K)`)}`+(unk==='m'?` = ${fmtN(nA,4)} mol`:'')});
+  traps.push({v:P*V/(R*t)*(unk==='m'?M:1),slip:'273',msg:'You used °C. <i>T</i> must be in <b>kelvins</b>.'},{v:P*V/(8.314*K)*(unk==='m'?M:1),slip:'R',msg:'Use <i>R</i> = 0.08206 L·atm/(mol·K) for liters and atm.'});
+  if(pu!=='atm')traps.push({v:+Ps*V/(R*K)*(unk==='m'?M:1),slip:'units',msg:`Convert ${pu} to <b>atm</b> first.`});if(vu==='mL')traps.push({v:P*+Vs/(R*K)*(unk==='m'?M:1),slip:'mL',msg:'<i>R</i> uses <b>liters</b>: convert mL to L first.'});
+  if(unk==='m'){steps.push(`Grams: ${fmtN(nA,4)} mol × ${MF.fr(M+' g','1 mol')} (molar mass of ${f.replace(/(\d+)/g,'<sub>$1</sub>')})`);ans=nA*M;unit='g';ask=['m',''];solve='m';hide='n';topic='Ideal gas law (mass)';traps.push({v:nA,slip:'moles',msg:'That is the number of <b>moles</b>. Multiply by the molar mass to get grams.'});
+   prompt=`The gauge reads a ${mtxt(Vg)} cylinder of ${nm} at ${mtxt(Pg)} and ${mtxt(Tg)}. What is the mass of gas in the cylinder?`}
+  else{ans=nA;unit='mol';ask=['n',''];solve='n';hide='n';prompt=`How many moles of gas are in a ${mtxt(Vg)} tank at ${mtxt(Pg)} and ${mtxt(Tg)}?`}}
+ else{const n=unk==='Tm'?+ms/M:+ns;given=unk==='Tm'?[Pg,Vg,mg]:[Pg,Vg,ng];ans=P*V/(n*R);unit='K';ask=['T',''];solve='T';hide='T';if(unk==='Tm')topic='Ideal gas law (mass)';
+  steps.push('Rearrange: <i>T</i> = <i>PV</i> / <i>nR</i>');conv([Pg,Vg]);if(unk==='Tm')nOfM();steps.push({m:`<i>T</i> = ${MF.fr(`(${fmtN(P,4)} atm)(${fmtN(V,4)} L)`,`(${fmtN(n,4)} mol)(${RS})`)}`});
+  prompt=`At what temperature, in <b>kelvins</b>, will ${unk==='Tm'?mtxt(mg):mtxt(ng)} of ${nm} read ${mtxt(Pg)} in a ${mtxt(Vg)} tank?`;
+  traps.push({v:ans-KOFF,slip:'unitsK',msg:'That’s °C. The question asks for <b>kelvins</b>.'},{v:P*V/(n*8.314),slip:'R',msg:'Use <i>R</i> = 0.08206 L·atm/(mol·K) for liters and atm.'});if(pu!=='atm')traps.push({v:+Ps*V/(n*R),slip:'units',msg:`Convert ${pu} to <b>atm</b> first.`});
+  if(unk==='Tm')traps.push({v:P*V/(+ms*R),slip:'grams',msg:'Use <b>moles</b>, not grams: divide by the molar mass first.'})}
+ if(!(ans>0)||ans>=1e5)return null;
+ const nG=unk==='Pm'||unk==='Tm'?+ms/M:+ns,st0=unk==='P'||unk==='Pm'?stOf(null,V,K,nG):unk==='V'?stOf(P,null,K,nG):unk==='T'||unk==='Tm'?stOf(P,V,null,nG):stOf(P,V,K,null);
+ return cq({law:mass?'idealm':'ideal',solve,topic,station:st,cont:'rigid',given:[...given,{sym:'R',i:'',s:'0.08206',v:R,u:'L·atm/(mol·K)',exact:1}],ask,unit,answer:ans,before:st0,after:st0,show:{P:pu,V:vu},hide,gas:f,M,
+  prompt,hints:['Nothing is changing and you have 3 of the 4 variables: use <b><i>PV</i> = <i>nRT</i></b>. Rearrange for the one you need first.','Units must match <i>R</i> = 0.08206 L·atm/(mol·K): <i>P</i> in atm, <i>V</i> in L, <i>T</i> in K, <i>n</i> in mol.'],steps,traps,method:'gas.ideal',video:'ideal'})}
+function gDalton(st,o){const ty=pick(['sum','chi','chi','water']);
+ if(ty==='sum'){const u=pick(['atm','mmHg']),gs=u==='atm'?[mv(0.100,0.900),mv(0.100,0.900),mv(0.100,0.900)]:[mv(101,450),mv(101,450),mv(101,450)];if(gs.some(x=>!x)||(u==='atm'&&gs.some(x=>x.split('.')[1].length!==3)))return null;
+  const nm=['N₂','O₂','Ar'],g=gs.map((s,i)=>gv('P',nm[i],s,u)),dp=u==='atm'?3:0,ans=gs.reduce((a,s)=>a+ +s,0),sf=dp?sfOf(ans.toFixed(dp)):String(Math.round(ans)).length;
+  const s0=stOf(ans/PU[u],10,298.15);
+  return cq({law:'dalton',solve:'Ptot',topic:'Dalton’s law',station:st,cont:'rigid',given:g,ask:['P','total'],unit:u,answer:ans,sf,before:s0,after:s0,show:{P:u},hide:'P',
+   prompt:`The mixer fills a tank with N₂ at ${mtxt(g[0])}, O₂ at ${mtxt(g[1])} and Ar at ${mtxt(g[2])}. What is the total pressure?`,
+   hints:['Dalton’s law: each gas adds its own pressure. <i>P</i><sub>total</sub> = <i>P</i><sub>N₂</sub> + <i>P</i><sub>O₂</sub> + <i>P</i><sub>Ar</sub>.',`Adding: round to the fewest <b>decimal places</b> (${dp} here).`],
+   steps:[{m:`<i>P</i><sub>total</sub> = ${gs.join(' + ')} ${u}`},`Adding: keep ${dp} decimal place${dp===1?'':'s'}, so the answer has ${sf} sig figs.`],traps:[],method:'gas.dalton',video:'dalton'})}
+ if(ty==='water'){const t=pick(Object.keys(VP).map(Number)),Pt=mv(735,780),vp=VP[t];if(!Pt)return null;const ans=+Pt-vp,sf=String(Math.round(ans)).length;
+  const g=[gv('P','total',Pt,'mmHg'),gv('P','H₂O',String(vp),'mmHg'),{sym:'T',i:'',s:String(t),v:t,u:'°C',temp:1,label:1}];const s0=stOf(ans/760,0.250,t+KOFF);
+  return cq({law:'dalton',solve:'Pdry',topic:'Gas collected over water',station:st,cont:'rigid',given:g,ask:['P','H₂'],unit:'mmHg',answer:ans,sf,before:stOf(+Pt/760,0.250,t+KOFF),after:s0,show:{P:'mmHg'},hide:'P',
+   prompt:`Hydrogen gas is collected over water at ${mtxt(g[2])}. The total pressure is ${mtxt(g[0])}, and the vapor pressure of water at ${t} °C is ${mtxt(g[1])}. What is the pressure of the dry H₂?`,
+   hints:['Gas collected over water is “wet”: <i>P</i><sub>total</sub> = <i>P</i><sub>H₂</sub> + <i>P</i><sub>H₂O</sub>.','Subtract, then round to the fewest <b>decimal places</b> (0 here).'],
+   steps:[{m:`<i>P</i><sub>H₂</sub> = <i>P</i><sub>total</sub> − <i>P</i><sub>H₂O</sub> = ${Pt} − ${vp} mmHg`},`Subtracting: keep 0 decimal places (${Pt} has none).`],
+   traps:[{v:+Pt+vp,slip:'sign',msg:'Subtract the water vapor: the dry gas has <b>less</b> pressure than the total.'}],method:'gas.overWater',video:'dalton'})}
+ const a=mv(0.100,0.900),b=mv(0.100,0.900),Pt=mv(1.00,4.00);if(!a||!b||!Pt||a.split('.')[1].length!==3||b.split('.')[1].length!==3)return null;
+ const nt=+a+ +b,ntS=nt.toFixed(3),ans=+a/nt*+Pt,sf=Math.min(sfOf(a),sfOf(ntS),sfOf(Pt));const g=[gv('n','He',a,'mol'),gv('n','N₂',b,'mol'),gv('P','total',Pt,'atm')];
+ const s0=stOf(+Pt,10,null,nt);
+ return cq({law:'dalton',solve:'Pa',topic:'Dalton’s law (mole fraction)',station:st,cont:'rigid',given:g,ask:['P','He'],unit:'atm',answer:ans,sf,before:s0,after:s0,show:{},hide:'P',
+  prompt:`The mixer puts ${mtxt(g[0])} of He and ${mtxt(g[1])} of N₂ in one tank. The total pressure is ${mtxt(g[2])}. What is the partial pressure of He?`,
+  hints:['A gas’s share of the pressure matches its share of the particles: <i>χ</i><sub>He</sub> = <i>n</i><sub>He</sub> / <i>n</i><sub>total</sub>.','<i>P</i><sub>He</sub> = <i>χ</i><sub>He</sub> × <i>P</i><sub>total</sub>'],
+  steps:[`<i>n</i><sub>total</sub> = ${a} + ${b} = ${ntS} mol`,{m:`<i>P</i><sub>He</sub> = ${MF.fr(`${a} mol`,`${ntS} mol`)} × ${Pt} atm`}],
+  traps:[{v:+b/nt*+Pt,slip:'other',msg:'That’s the partial pressure of <b>N₂</b>. Use the moles of He on top.'},{v:+a*+Pt,slip:'chi',msg:'Divide by the <b>total</b> moles first to get the mole fraction.'},{v:+a/+b*+Pt,slip:'chi',msg:'The mole fraction uses the <b>total</b> moles on the bottom, not the moles of N₂.'}],method:'gas.dalton',video:'dalton'})}
+/* the laws: which stations each one fits, and how it makes a predict and/or a calculation question */
+const ofSt=(st,map)=>map[st]||null;
+const LAW={
+ kmt:{name:'Kinetic molecular theory',st:['heat','ice'],pred:st=>predictQ(st,pick(['rigid','balloon']),'u')},
+ gay:{name:'Gay-Lussac’s law',st:['heat','ice'],pred:st=>predictQ(st,'rigid',rand()<.75?'P':'V'),calc:(st,o)=>gTemp(st,o,'gay',false)},
+ charles:{name:'Charles’s law',st:['heat','ice'],pred:st=>predictQ(st,'balloon',rand()<.75?'V':'P'),calc:(st,o)=>gTemp(st,o,'charles',false)},
+ boyle:{name:'Boyle’s law',st:['squeeze','expand'],pred:st=>predictQ(st,'syringe',rand()<.8?'P':'u'),calc:gBoyle},
+ avog:{name:'Avogadro’s law',st:['pump','valve'],pred:st=>predictQ(st,'balloon',rand()<.8?'V':'P'),calc:gAvog},
+ pn:{name:'Pressure and moles',st:['pump','valve'],pred:st=>predictQ(st,'rigid','P')},
+ combo:{name:'Two changes at once',st:['heat','ice','squeeze','expand'],pred:comboQ},
+ kelvin:{name:'Find the temperature',st:['heat','ice'],calc:(st,o)=>gTemp(st,o,pick(['charles','gay']),true)},
+ combined:{name:'Combined gas law',st:['heat','ice','squeeze','expand'],calc:gCombined},
+ ideal:{name:'Ideal gas law',st:['gauge'],calc:gIdeal},
+ idealm:{name:'Ideal gas law with grams',st:['gauge'],calc:gIdeal},
+ dalton:{name:'Dalton’s law',c:'1A',st:['mixer'],pred:st=>predictQ(st,'rigid',pick(['Ptot','Pa','chi'])),calc:gDalton}};
+/* tables: stations (4, or 5 on the big tables), laws, share of calculation questions, goal (questions), g (gravity) */
+const LEARN=[
+ {id:'heat',t:'Heat It Up',st:['heat','ice','ice','heat'],laws:['gay','kmt'],calc:0,goal:4,intro:'A <b>🔒 rigid tank</b> can’t change size. Heat it or cool it: what do the particles do, and what happens to <i>P</i>?'},
+ {id:'balloon',t:'Balloon Ride',st:['heat','ice','ice','heat'],laws:['charles'],calc:0,goal:4,intro:'A <b>🎈 balloon</b> keeps its pressure equal to the air outside. Heat it or cool it: what happens to <i>V</i>?'},
+ {id:'squeeze',t:'Squeeze Play',st:['squeeze','expand','expand','squeeze'],laws:['boyle'],calc:0,goal:4,intro:'A <b>💉 syringe</b> in a water bath keeps <i>T</i> the same. Squeeze it or pull it: what happens to <i>P</i>?'},
+ {id:'pump',t:'Pump Station',st:['pump','valve','valve','pump'],laws:['avog','pn'],calc:0,goal:4,intro:'Add particles or let them out. A balloon changes <i>V</i>; a rigid tank changes <i>P</i>.'},
+ {id:'two',t:'Two at Once',st:['heat','squeeze','expand','ice'],laws:['combo'],calc:0,goal:4,intro:'Two changes at once. Do them one at a time, then multiply.'},
+ {id:'numbers',t:'First Numbers',st:['squeeze','heat','ice','expand'],laws:['boyle','charles'],calc:1,goal:3,intro:'Now the bumpers ask for a <b>number</b>. Use the hints, the calculator and 3 sig figs.'}];
+const TABLES=[
+ {id:'boyle',t:'Boyle Bay',st:['squeeze','expand','expand','squeeze'],laws:['boyle'],calc:.5,goal:6},
+ {id:'charles',t:'Charles Chute',st:['heat','ice','ice','heat'],laws:['charles'],calc:.5,goal:6},
+ {id:'gay',t:'Gay-Lussac Grill',st:['heat','ice','ice','heat'],laws:['gay','kmt'],calc:.5,goal:6},
+ {id:'avog',t:'Avogadro Alley',st:['pump','valve','valve','pump'],laws:['avog','pn'],calc:.5,goal:6},
+ {id:'predict',t:'Predict-o-Rama',st:['heat','squeeze','pump','ice','expand'],laws:['gay','charles','boyle','avog','pn','kmt','combo'],calc:0,goal:8},
+ {id:'kelvin',t:'Kelvin Canyon',st:['heat','ice','ice','heat'],laws:['charles','gay','kelvin'],calc:1,goal:6},
+ {id:'combined',t:'Combined Carnival',st:['heat','squeeze','expand','ice'],laws:['combined','combo'],calc:.7,goal:6},
+ {id:'ideal',t:'PV = nRT Arcade',st:['gauge','gauge','gauge','gauge'],laws:['ideal'],calc:1,goal:6},
+ {id:'mass',t:'Mass Machine',st:['gauge','gauge','gauge','gauge'],laws:['idealm'],calc:1,goal:6},
+ {id:'units',t:'Unit Mixer',st:['squeeze','heat','gauge','expand','ice'],laws:['boyle','combined','ideal'],calc:1,goal:6,units:true},
+ {id:'dalton',t:'Dalton Depot',c:'1A',st:['mixer','mixer','mixer','mixer'],laws:['dalton'],calc:.6,goal:6},
+ {id:'finale',t:'Grand Finale',st:['heat','squeeze','pump','gauge','mixer'],laws:['gay','charles','boyle','avog','pn','combo','kelvin','combined','ideal','idealm','dalton'],calc:.6,goal:10,units:true}];
+const TEST={id:'test',t:'Tilt Test',st:['heat','squeeze','pump','gauge','mixer'],laws:['gay','charles','boyle','avog','pn','kmt','combo','kelvin','combined','ideal','idealm','dalton'],calc:.6,goal:10};
+/* a table as a course sees it (the mixer is CHEM 1A only: CHEM 3A gets a valve there) */
+function tableFor(def,course){const laws=def.laws.filter(l=>!LAW[l].c||LAW[l].c===course);return Object.assign({},def,{laws,st:def.st.map(s=>s==='mixer'&&course!=='1A'?'valve':s)})}
+const tablesFor=(list,course)=>list.filter(t=>!t.c||t.c===course).map(t=>tableFor(t,course));
+/* one question for a hit on station st */
+function makeQ(st,def,course){const o={course,units:!!def.units};
+ const fits=def.laws.filter(l=>LAW[l].st.includes(st));const pool=[];
+ for(const l of fits){if(LAW[l].calc)pool.push([l,'calc']);if(LAW[l].pred)pool.push([l,'pred'])}
+ let want=rand()<def.calc?'calc':'pred';let opts=pool.filter(p=>p[1]===want);if(!opts.length)opts=pool;
+ if(!opts.length){/* this station fits none of the table's laws: any law that fits the station */
+  for(const l of Object.keys(LAW))if(LAW[l].st.includes(st)&&(!LAW[l].c||LAW[l].c===course))opts.push([l,LAW[l].pred?'pred':'calc'])}
+ const [l,k]=pick(opts);
+ for(let t=0;t<200;t++){const q=k==='calc'?LAW[l].calc(st,Object.assign({law:l},o)):LAW[l].pred(st);if(q){q.lawKey=l;return q}}
+ throw new Error('no question for '+st+' '+l)}
+/*CORE-END*/
+
+/* ============================== GAME SETTINGS ============================== */
+const GAME_ID='gaspinball',GAME_NAME='Gas Law Pinball',GAME_ICON='🎱',GAME_KEY='itsdrdan-gaspinball';
+const COURSES=['1A','3A'];
+const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
+const MODES=[{id:'learn',title:'Gas School',short:'6 slow tables, one idea at a time',icon:'🎓',mb:'#e7f6e9',ma:'#7caf86',group:'Learn'},
+ {id:'tables',title:'Pinball Tables',short:'12 tables with goals and 3 stars',icon:'🎱',mb:'#e6f2ff',ma:'#82afd2',group:'Practice'},
+ {id:'test',title:'Tilt Test',short:'10 mixed questions, no hints',icon:'🏆',mb:'#fde8ec',ma:'#d97a8f',group:'Test yourself'}];
+const GROUPS=['Learn','Practice','Test yourself'];
+const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Gas School, then Pinball Tables, then the Tilt Test.'],['#lvRow','Tables. Each one has a goal and up to 3 stars.'],
+ ['#gauge','This is your ball: a gas sample. It shows P, V, T and n. 🔒 marks what can’t change.'],
+ ['#boardwrap','Tap the left or right half of the table to flip. Hit a glowing bumper to get a question. Ball size = V, color = T, dots = n, rim = P.'],
+ ['#pads','Or use these buttons. Launch sends the ball up the lane. Keys: Z or ←, / or →, Space.'],
+ ['#legend','What each bumper does to the gas.'],['#safeBtn','The safety bar stops the ball from draining. Turn it off for a challenge.'],['#journey','Your XP, level and badges.']];
+const REFERENCE=[['Kinetic molecular theory','Gas particles move fast in straight lines and bounce off the walls. Hits on the walls = pressure. Average kinetic energy ∝ <i>T</i> (in K).'],
+ ['Boyle’s law (T, n fixed)','<i>P</i><sub>1</sub><i>V</i><sub>1</sub> = <i>P</i><sub>2</sub><i>V</i><sub>2</sub> · inverse'],['Charles’s law (P, n fixed)','<i>V</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>V</i><sub>2</sub>/<i>T</i><sub>2</sub> · direct'],
+ ['Gay-Lussac’s law (V, n fixed)','<i>P</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>P</i><sub>2</sub>/<i>T</i><sub>2</sub> · direct'],['Avogadro’s law (P, T fixed)','<i>V</i><sub>1</sub>/<i>n</i><sub>1</sub> = <i>V</i><sub>2</sub>/<i>n</i><sub>2</sub> · direct'],
+ ['Combined gas law','<i>P</i><sub>1</sub><i>V</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>P</i><sub>2</sub><i>V</i><sub>2</sub>/<i>T</i><sub>2</sub>'],['Ideal gas law','<i>PV</i> = <i>nRT</i>, <i>R</i> = 0.08206 L·atm/(mol·K)'],
+ ['Units','K = °C + 273.15 · 1 atm = 760 mmHg = 101.325 kPa · 1 L = 1000 mL'],['Dalton’s law (CHEM 1A)','<i>P</i><sub>total</sub> = <i>P</i><sub>1</sub> + <i>P</i><sub>2</sub> + … · <i>P</i><sub>1</sub> = <i>χ</i><sub>1</sub><i>P</i><sub>total</sub>']];
+
+/* ================================ ENGINE ================================ */
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(pointer:fine)').matches;
+const params=new URLSearchParams(location.search);
+if(window.ddMath){ddMath.config({vars:['P','V','n','T','R','χ'],coef:['R','n']});MF.v=ddMath.v;MF.fr=ddMath.fr}
+const CP=window.ChemParse||null;
+const parseNum=t=>CP?CP.parseValue(t):Number(String(t).replace(/[^0-9eE.+-]/g,'')),sfCount=s=>CP?CP.sfCount(s):sfOf(s);
+let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
+ui.lv=ui.lv||{};
+const S={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'learn',course:COURSES.includes(ui.course)?ui.course:COURSES[0],lv:0,def:null,st:'intro',
+ score:0,combo:0,mult:1,answered:0,first:0,drains:0,q:null,qi:-1,missed:false,shown:false,hintN:0,lit:-1,litT:0,allLit:false,lanes:[0,0,0,0],log:[],res:[],
+ safety:ui.safety!==false,t0:Date.now(),gas:null,stuck:0,gate:false};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function confetti(){if(RM)return;if(window.ddParty&&ddParty.celebrate())return;const c=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6'];for(let i=0;i<50;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[i%5];p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3600)}}
+function sr(t){const e=$('sr');e.textContent='';setTimeout(()=>e.textContent=String(t).replace(/<[^>]+>/g,''),30)}
+/* ---------- sound (made in code; ?mute=1 silences it through embed.js) ---------- */
+let AC=null,SND=ui.snd!==false;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'&&!window.ddMuted)AC.resume().catch(()=>{});return AC}
+function tone(f,d,type,v,when){const a=ac();if(!a||!SND)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
+let lastBump=0;
+function sfx(k){if(!SND)return;try{
+ if(k==='bump'){const n=performance.now();if(n-lastBump<60)return;lastBump=n;tone(660+Math.random()*120,.09,'triangle',.05)}
+ else if(k==='flip')tone(180,.05,'square',.02);else if(k==='lane')tone(990,.08,'sine',.05);
+ else if(k==='lit'){tone(784,.12,'triangle',.06);tone(1175,.18,'triangle',.05,.07)}
+ else if(k==='right')[0,4,7,12].forEach((s,i)=>tone(523*Math.pow(2,s/12),.2,'triangle',.06,i*.06));
+ else if(k==='bad')tone(150,.2,'sawtooth',.025);else if(k==='drain'){tone(330,.2,'sine',.05);tone(220,.3,'sine',.05,.15)}
+ else if(k==='launch')tone(260,.25,'sawtooth',.03);else if(k==='win')[0,4,7,12,16,19].forEach((s,i)=>tone(523*Math.pow(2,s/12),.25,'triangle',.06,i*.09))}catch(e){}}
+/* ---------- journey (XP, badges) ---------- */
+const JK=GAME_KEY+'-journey',jBlank=()=>({v:1,xp:0,correct:0,best:0,pred:0,calc:0,kelvin:0,dalton:0,learn:{},tables:{},test:0,lanes:0,big:0,badges:{}});
+let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
+const BADGES=[['first','🎱 First Hit','Answer a bumper right',j=>j.correct>=1],['pred','🔮 Fortune Teller','15 predictions right first try',j=>j.pred>=15],['calc','🧮 Number Cruncher','10 calculations right first try',j=>j.calc>=10],
+ ['s5','🔥 Hot Streak','5 in a row',j=>j.best>=5],['s10','⚡ On Fire','10 in a row',j=>j.best>=10],['kelvin','🌡️ Kelvin Keeper','5 temperature problems right first try',j=>j.kelvin>=5],
+ ['lanes','🅿️ P-V-T-n','Light all four top lanes',j=>j.lanes>=1],['school','🎓 Graduate','Finish Gas School',j=>LEARN.every(l=>j.learn[l.id])],
+ ['stars','⭐ Three Stars','3 stars on a table',j=>Object.values(j.tables).some(s=>s>=3)],['all','🏟️ Arcade Champ','Clear every table',j=>TABLES.filter(t=>!t.c).every(t=>j.tables[t.id])],
+ ['dalton','🎈 Mixer Master','5 Dalton’s law questions right (1A)',j=>j.dalton>=5],['test','🏆 Tilt-Proof','8 or more on the Tilt Test',j=>j.test>=8],['big','💥 High Score','5,000 points on one table',j=>j.big>=5000]];
+function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
+function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
+ $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}"><b>${t}</b>${d}</div>`).join('')}
+function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ()}
+function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
+function track(o){try{if(window.ddTrack)ddTrack(Object.assign({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,sec:Math.round((Date.now()-S.t0)/1000)},o))}catch(e){}S.t0=Date.now()}
+
+/* ======================= PINBALL TABLE (logical 400 × 640) ======================= */
+const TW=400,TH=640,STEP=1/240,LANE_X=384,LANE_Y=606;
+const WALLS=[];const wall=(ax,ay,bx,by,e,kick,k)=>WALLS.push({ax,ay,bx,by,e:e==null?.45:e,kick:kick||0,k:k||''});
+{const cx=202,cy=110,rx=194,ry=100,N=30;let px=cx-rx,py=cy;for(let i=1;i<=N;i++){const a=Math.PI+Math.PI*i/N,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a);wall(px,py,x,y,.35,0,'arch');px=x;py=y}}
+wall(8,110,8,470);wall(396,110,396,640);wall(372,150,372,640,.3);wall(372,622,396,622,.05);
+wall(8,462,124,552,.3);wall(372,463,275,553,.3);wall(118,566,118,700,.2);wall(282,566,282,700,.2);
+wall(58,400,100,498,.5,300,'sling');wall(58,400,58,462,.4);wall(58,462,100,498,.4);
+wall(342,400,300,498,.5,300,'sling');wall(342,400,342,462,.4);wall(342,462,300,498,.4);
+const GATE={ax:372,ay:150,bx:372,by:60,e:.4,kick:0};const SAFE={ax:118,ay:630,bx:282,by:630,e:.2,kick:560};
+const SPOS=[[130,200],[270,200],[200,282],[200,126],[200,372]];
+const POSTS=[{x:92,y:300,r:9},{x:308,y:300,r:9}];
+const LANES=[{x:150,l:'P'},{x:184,l:'V'},{x:218,l:'T'},{x:252,l:'n'}],LANE_Y0=60;
+const FL=[{px:118,py:560,s:1,a:.52,prev:.52,L:66,on:false},{px:282,py:560,s:-1,a:.52,prev:.52,L:66,on:false}];
+const REST=.52,UPA=-.45;
+const ball={x:LANE_X,y:LANE_Y,vx:0,vy:0,r:10};
+let stations=[];
+function setStations(){stations=S.def.st.map((t,i)=>({t,x:SPOS[i][0],y:SPOS[i][1],r:i===4?21:26,flash:0}))}
+/* ---------- physics ---------- */
+function segHit(b,s){const dx=s.bx-s.ax,dy=s.by-s.ay,L2=dx*dx+dy*dy;let t=((b.x-s.ax)*dx+(b.y-s.ay)*dy)/L2;t=t<0?0:t>1?1:t;const cx=s.ax+t*dx,cy=s.ay+t*dy;let nx=b.x-cx,ny=b.y-cy;const d=Math.hypot(nx,ny);
+ if(d>=b.r||d===0)return false;nx/=d;ny/=d;b.x=cx+nx*b.r;b.y=cy+ny*b.r;const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=(1+s.e)*vn*nx;b.vy-=(1+s.e)*vn*ny;if(s.kick){b.vx+=nx*s.kick;b.vy+=ny*s.kick;return true}}return false}
+function circHit(b,c,kick,e){let nx=b.x-c.x,ny=b.y-c.y;const d=Math.hypot(nx,ny),rr=b.r+c.r;if(d>=rr||d===0)return false;nx/=d;ny/=d;b.x=c.x+nx*rr;b.y=c.y+ny*rr;const vn=b.vx*nx+b.vy*ny;if(vn>=0)return false;
+ b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;if(kick){const v2=b.vx*nx+b.vy*ny;if(v2<kick){b.vx+=(kick-v2)*nx;b.vy+=(kick-v2)*ny}}return true}
+function flipHit(b,f,dt){const ca=Math.cos(f.a),sa=Math.sin(f.a),dx=f.L*f.s*ca,dy=f.L*sa;let t=((b.x-f.px)*dx+(b.y-f.py)*dy)/(f.L*f.L);t=t<0?0:t>1?1:t;
+ const cx=f.px+t*dx,cy=f.py+t*dy,rad=10-4*t;let nx=b.x-cx,ny=b.y-cy;const d=Math.hypot(nx,ny);if(d>=b.r+rad||d===0)return;nx/=d;ny/=d;b.x=cx+nx*(b.r+rad);b.y=cy+ny*(b.r+rad);
+ const w=(f.a-f.prev)/dt,vsx=-w*t*f.L*f.s*sa,vsy=w*t*f.L*ca,rvx=b.vx-vsx,rvy=b.vy-vsy,vn=rvx*nx+rvy*ny;if(vn<0){b.vx-=1.28*vn*nx;b.vy-=1.28*vn*ny}}
+function grav(){return (S.mode==='learn'?700:860)*(RM?.85:1)}
+function physics(dt){
+ for(const f of FL){f.prev=f.a;const tg=f.on?UPA:REST,sp=f.on?22:13;f.a+=Math.max(-sp*dt,Math.min(sp*dt,tg-f.a))}
+ if(S.st!=='play'&&S.st!=='lane')return;
+ const b=ball;if(S.st==='lane'){b.x=LANE_X;b.y=LANE_Y;b.vx=b.vy=0;return}
+ b.vy+=grav()*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+ for(const w of WALLS)if(segHit(b,w)&&w.k==='sling'){sfx('bump');addScore(5)}
+ if(S.gate)segHit(b,GATE);else if(b.x<355&&b.y<300)S.gate=true;
+ if(S.safety&&b.y>SAFE.ay-b.r&&b.vy>0){b.x=200+(Math.random()-.5)*16;b.y=SAFE.ay-b.r-2;b.vx=(Math.random()-.5)*90;b.vy=-780;sfx('bump')}
+ for(const p of POSTS)if(circHit(b,p,0,.6))sfx('bump');
+ for(let i=0;i<stations.length;i++){const s=stations[i];if(circHit(b,s,430,.5)){s.flash=1;sfx('bump');addScore(10);if(S.allLit||i===S.lit){hitStation(i);return}}}
+ for(const f of FL)flipHit(b,f,dt);
+ for(let i=0;i<4;i++){const L=LANES[i];if(Math.abs(b.x-L.x)<11&&Math.abs(b.y-LANE_Y0)<12&&!S.lanes[i]){S.lanes[i]=1;sfx('lane');addScore(25);if(S.lanes.every(Boolean)){S.lanes=[0,0,0,0];S.mult=Math.min(4,S.mult+1);J.lanes++;badgeCheck();toast(`P-V-T-n! Bonus ×${S.mult} for answers`);hud()}}}
+ const sp=Math.hypot(b.vx,b.vy);if(sp>1500){b.vx*=1500/sp;b.vy*=1500/sp}
+ if(sp<18)S.stuck+=dt;else S.stuck=0;if(S.stuck>(b.y<530?2:4)&&!FL[0].on&&!FL[1].on){b.vx=(Math.random()-.5)*300;b.vy=-380;S.stuck=0}
+ if(b.x>372&&b.y>LANE_Y-6&&sp<40){S.st='lane';S.gate=false;padState()}
+ if(b.y>TH+30)drain()}
+function addScore(n){S.score=Math.max(0,S.score+n);hudScore()}
+function drain(){sfx('drain');S.drains++;S.combo=0;S.mult=1;addScore(-100);S.st='lane';S.gate=false;ball.x=LANE_X;ball.y=LANE_Y;ball.vx=ball.vy=0;sr('Ball drained. Launch again.');hud();padState()}
+function launch(){if(S.st!=='lane')return;ac();S.st='play';S.gate=false;ball.vx=0;ball.vy=-(1010+Math.random()*110);sfx('launch');padState()}
+/* ---------- lit bumpers ---------- */
+function lightNext(){const n=stations.length;let i;do{i=Math.floor(Math.random()*n)}while(n>1&&i===S.lit);S.lit=i;S.litT=0;S.allLit=false;sfx('lit')}
+function hitStation(i){S.st='q';S.qi=i;const s=stations[i];
+ let q;try{q=makeQ(s.t,S.def,S.course)}catch(e){console.error(e);S.st='play';return}
+ S.q=q;S.missed=false;S.shown=false;S.hintN=S.mode==='learn'?1:0;S.done=false;S.t0=Date.now();
+ zoomStart(q);gauge();showQ();sfx('lit')}
+/* ---------- rendering ---------- */
+const cv=$('table'),ctx=cv.getContext('2d');let SC=1,DPR=1,LITE=params.get('lite')==='1';
+try{if(sessionStorage.getItem('gaspinballLite'))LITE=true}catch(e){}
+let BG=null;
+function size(){const pr=$('practice'),cs=getComputedStyle(pr),wrap=(pr.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(innerWidth>=1100?254:0))||360,vh=(window.visualViewport?visualViewport.height:innerHeight)||700;
+ let w=Math.min(wrap,520,Math.max(250,(vh-200)/1.6));w=Math.floor(w);const h=Math.round(w*1.6);document.documentElement.style.setProperty('--bw',w+'px');document.documentElement.style.setProperty('--bh',h+'px');
+ DPR=LITE?1:Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);SC=w/TW;BG=null;draw()}
+function prerender(){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.setTransform(SC*DPR,0,0,SC*DPR,0,0);
+ const gr=g.createLinearGradient(0,0,0,TH);gr.addColorStop(0,'#1b2742');gr.addColorStop(1,'#141c30');g.fillStyle=gr;g.fillRect(0,0,TW,TH);
+ g.strokeStyle='#ffffff0d';g.lineWidth=1;for(let x=20;x<TW;x+=20){g.beginPath();g.moveTo(x,0);g.lineTo(x,TH);g.stroke()}for(let y=20;y<TH;y+=20){g.beginPath();g.moveTo(0,y);g.lineTo(TW,y);g.stroke()}
+ g.fillStyle='#0f1526';g.fillRect(372,150,24,490);
+ g.lineCap='round';g.strokeStyle='#6fd3ff';g.lineWidth=4;if(!LITE){g.shadowColor='#6fd3ff';g.shadowBlur=8}
+ for(const w of WALLS){if(w.k==='sling')continue;g.beginPath();g.moveTo(w.ax,w.ay);g.lineTo(w.bx,w.by);g.stroke()}g.shadowBlur=0;
+ for(const s of [[58,400,100,498,58,462],[342,400,300,498,342,462]]){g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3]);g.lineTo(s[4],s[5]);g.closePath();g.fillStyle='#ff8a73';g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}
+ for(const p of POSTS){g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fillStyle='#c9d6ea';g.fill()}
+ g.textAlign='center';g.textBaseline='middle';
+ for(const s of stations){const S0=STN[s.t];g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fillStyle=S0.col;g.fill();g.lineWidth=4;g.strokeStyle='#ffffffcc';g.stroke();
+  g.font=`${Math.round(s.r*.95)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;g.fillText(S0.ic,s.x,s.y+1);
+  g.font='800 10px system-ui,sans-serif';g.fillStyle='#e9f1ff';g.fillText(S0.lab,s.x,s.y+s.r+11)}
+ g.font='900 13px system-ui,sans-serif';g.fillStyle='#ffffff55';g.fillText('GAS LAW PINBALL',200,452);
+ g.font='700 10px system-ui,sans-serif';g.fillStyle='#ffffff66';g.save();g.translate(386,560);g.rotate(-Math.PI/2);g.fillText('LAUNCH',0,0);g.restore();
+ BG=c}
+function lerp(a,b,t){return a+(b-a)*t}
+function tColor(T){const t=Math.max(0,Math.min(1,(T-220)/260));const a=[74,163,255],b=[255,90,74];return `rgb(${a.map((x,i)=>Math.round(lerp(x,b[i],t))).join(',')})`}
+const REF={P:1.5,V:9,T:300,n:.55};
+function ballLook(){const g=S.gas||{P:1.5,V:9,T:300,n:.55};return {r:Math.max(7.5,Math.min(11.5,9.5*Math.cbrt(g.V/REF.V))),col:tColor(g.T),dots:Math.max(3,Math.min(9,Math.round(5*g.n/REF.n))),rim:Math.max(1.5,Math.min(5,2.5*g.P/REF.P)),sp:Math.sqrt(g.T/300)}}
+let TIME=0;
+function draw(){const w=cv.width,h=cv.height;if(!BG)prerender();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(BG,0,0);ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);
+ /* lanes */
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(let i=0;i<4;i++){const L=LANES[i];ctx.fillStyle=S.lanes[i]?'#f7c968':'#2a3858';ctx.beginPath();ctx.arc(L.x,LANE_Y0,11,0,7);ctx.fill();ctx.fillStyle=S.lanes[i]?'#1a2438':'#9fb6d8';ctx.font='italic 800 13px Georgia,serif';ctx.fillText(L.l,L.x,LANE_Y0+1)}
+ /* lit stations */
+ const pulse=.5+.5*Math.sin(TIME*6);
+ for(let i=0;i<stations.length;i++){const s=stations[i];const lit=(S.allLit||i===S.lit)&&(S.st==='play'||S.st==='lane');
+  if(lit){ctx.lineWidth=3+3*pulse;ctx.strokeStyle='#ffd84a';if(!LITE){ctx.shadowColor='#ffd84a';ctx.shadowBlur=14}ctx.beginPath();ctx.arc(s.x,s.y,s.r+5,0,7);ctx.stroke();ctx.shadowBlur=0;
+   ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.arc(s.x+s.r*.75,s.y-s.r*.75,9,0,7);ctx.fill();ctx.fillStyle='#1a2438';ctx.font='900 12px system-ui';ctx.fillText('?',s.x+s.r*.75,s.y-s.r*.75+1)}
+  if(s.flash>0){ctx.globalAlpha=s.flash;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();ctx.globalAlpha=1}}
+ /* safety bar */
+ if(S.safety){ctx.strokeStyle='#7be39a';ctx.lineWidth=4;ctx.setLineDash([10,7]);ctx.beginPath();ctx.moveTo(SAFE.ax,SAFE.ay);ctx.lineTo(SAFE.bx,SAFE.by);ctx.stroke();ctx.setLineDash([])}
+ if(S.gate){ctx.strokeStyle='#6fd3ff88';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(GATE.ax,GATE.ay);ctx.lineTo(GATE.bx,GATE.by);ctx.stroke()}
+ /* flippers */
+ for(const f of FL){const tx=f.px+f.L*f.s*Math.cos(f.a),ty=f.py+f.L*Math.sin(f.a);ctx.lineCap='round';ctx.strokeStyle='#fff';ctx.lineWidth=17;ctx.beginPath();ctx.moveTo(f.px,f.py);ctx.lineTo(tx,ty);ctx.stroke();
+  ctx.strokeStyle='#ff8a73';ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(f.px,f.py);ctx.lineTo(tx,ty);ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(f.px,f.py,4,0,7);ctx.fill()}
+ /* ball: size = V, color = T, dots = n, rim = P */
+ const bl=ballLook();ball.r=bl.r;
+ if(!LITE&&S.st==='play'){ctx.shadowColor=bl.col;ctx.shadowBlur=12}
+ ctx.fillStyle=bl.col;ctx.beginPath();ctx.arc(ball.x,ball.y,bl.r,0,7);ctx.fill();ctx.shadowBlur=0;
+ ctx.lineWidth=bl.rim;ctx.strokeStyle='#ffe9a8';ctx.beginPath();ctx.arc(ball.x,ball.y,bl.r-bl.rim/2,0,7);ctx.stroke();
+ ctx.fillStyle='#fff';for(let k=0;k<bl.dots;k++){const a=TIME*bl.sp*(2.2+k*.37)+k*2.4,rr=(bl.r-bl.rim-2)*(.35+.6*((k*37)%10)/10);ctx.beginPath();ctx.arc(ball.x+Math.cos(a)*rr,ball.y+Math.sin(a*1.3)*rr,1.6,0,7);ctx.fill()}
+ if(S.st==='lane'){ctx.fillStyle='#ffe9a8';ctx.font='800 15px system-ui';ctx.fillText(FINE?'Space or tap to launch':'Tap to launch',200,520);ctx.font='22px system-ui';ctx.fillText('⤒',LANE_X,LANE_Y-30-8*pulse)}
+ if(S.st==='q'||S.st==='done'||S.st==='intro'){ctx.fillStyle='#0b1120cc';ctx.fillRect(0,0,TW,TH)}
+ }
+/* ---------- particle view (the "zoom" into the ball) ---------- */
+const Z={on:false,k:0,anim:false,parts:[],hits:[],rate:0,cnt:0,tc:0};
+function zoomStart(q){Z.on=true;Z.k=0;Z.anim=false;Z.q=q;Z.parts=[];Z.hits=[];Z.rate=0;Z.cnt=0;Z.tc=0;const n=nParts(q.before);for(let i=0;i<n;i++)Z.parts.push(newPart(0))}
+function zoomGo(){Z.anim=true}
+function nParts(g){return Math.max(4,Math.min(LITE?12:24,Math.round((LITE?6:12)*g.n/Math.max(.05,Z.q.before.n))))}
+function newPart(he){const a=Math.random()*7;return {x:Math.random()*2-1,y:Math.random()*2-1,dx:Math.cos(a),dy:Math.sin(a),he}}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function zoomGas(){const q=Z.q,t=ease(Z.k),b=q.before,a=q.after;return {P:lerp(b.P,a.P,t),V:lerp(b.V,a.V,t),T:lerp(b.T,a.T,t),n:lerp(b.n,a.n,t)}}
+function zoomTick(dt){if(!Z.on)return;if(Z.anim&&Z.k<1){Z.k=Math.min(1,Z.k+dt/1.6);if(Z.k>=1){S.gas=Object.assign({},Z.q.after);}gauge(true)}
+ const q=Z.q,g=zoomGas(),want=q.station==='mixer'&&q.kind==='predict'?Math.round(nParts(q.before)*(1+(g.n-q.before.n)/q.before.n)):nParts(g);
+ while(Z.parts.length<want)Z.parts.push(newPart(q.station==='mixer'?1:0));while(Z.parts.length>want)Z.parts.pop();
+ const sp=1.15*Math.sqrt(g.T/300)*dt;Z.tc+=dt;
+ for(const p of Z.parts){p.x+=p.dx*sp;p.y+=p.dy*sp*1.6;if(p.x>1){p.x=2-p.x;p.dx*=-1;hit(1,p.y)}if(p.x<-1){p.x=-2-p.x;p.dx*=-1;hit(-1,p.y)}if(p.y>1){p.y=2-p.y;p.dy*=-1;hit(p.x,1,1)}if(p.y<-1){p.y=-2-p.y;p.dy*=-1;hit(p.x,-1,1)}}
+ Z.hits=Z.hits.filter(h=>(h.t-=dt)>0);if(Z.tc>=.5){Z.rate=lerp(Z.rate,Z.cnt/Z.tc,.5);Z.cnt=0;Z.tc=0}}
+function hit(x,y){Z.cnt++;if(Z.hits.length<(LITE?10:30))Z.hits.push({x,y,t:.25})}
+function drawZoom(){const zc=$('zc');if(!zc||!Z.on)return;const cw=zc.clientWidth,chh=zc.clientHeight;if(!cw||!chh)return;const d=LITE?1:Math.min(2,window.devicePixelRatio||1);
+ if(zc.width!==Math.round(cw*d)||zc.height!==Math.round(chh*d)){zc.width=Math.round(cw*d);zc.height=Math.round(chh*d)}
+ const c=zc.getContext('2d'),sc=cw/400,H=chh/sc;c.setTransform(d*sc,0,0,d*sc,0,0);c.clearRect(0,0,400,H);
+ const q=Z.q,g=zoomGas(),b=q.before,shape=q.cont,vr=Math.max(.45,Math.min(1.8,g.V/b.V)),vMax=Math.max(1,Math.min(1.8,q.after.V/b.V));
+ let hw,hh;if(shape==='balloon'){hw=hh=62*Math.pow(vr,.55)}else if(shape==='rigid'){hw=95;hh=62}else{hw=Math.max(40,Math.min(130,80*vr));hh=58}
+ const need=shape==='balloon'?2*62*Math.pow(vMax,.55)+40:2*hh+14,k=Math.min(1,(H-26)/need),cx=shape==='syringe'||shape==='piston'?175:200,cy=(H+14)/2-(shape==='balloon'?14*k:0);
+ c.save();c.translate(cx,cy);c.scale(k,k);
+ const tc=tColor(g.T);c.lineWidth=6;c.fillStyle='#0f1730';c.strokeStyle=shape==='rigid'?'#c9d6ea':shape==='balloon'?'#ff8fc8':'#e9f1ff';
+ if(!LITE){c.shadowColor=tc;c.shadowBlur=18}
+ c.beginPath();if(shape==='balloon')c.arc(0,0,hw,0,7);else roundRect(c,-hw,-hh,hw*2,hh*2,shape==='rigid'?18:6);c.fill();c.stroke();c.shadowBlur=0;
+ let ix=hw-10,iy=hh-10;
+ if(shape==='syringe'||shape==='piston'){c.fillStyle='#e9f1ff';c.fillRect(hw-4,-hh,8,hh*2);c.fillRect(hw+4,-6,40,12);c.fillRect(hw+40,-22,8,44);ix=hw-14}
+ if(shape==='balloon'){ix=iy=hw*.72;c.strokeStyle='#ff8fc8';c.lineWidth=3;c.beginPath();c.moveTo(0,hw);c.quadraticCurveTo(10,hw+14,-4,hw+24);c.stroke()}
+ c.fillStyle='#ffe9a8';for(const h of Z.hits){c.globalAlpha=Math.min(1,h.t*4);c.beginPath();c.arc(h.x*(ix+6),h.y*(iy+6),4,0,7);c.fill()}c.globalAlpha=1;
+ for(const p of Z.parts){c.fillStyle=p.he?'#ffb3e0':tc;c.beginPath();c.arc(p.x*ix,p.y*iy,p.he?4:5.5,0,7);c.fill()}
+ c.restore();
+ c.fillStyle='#e9f1ff';c.font='800 12px system-ui,sans-serif';c.textAlign='left';c.textBaseline='top';c.fillText(`${CONT[q.cont].ic} ${CONT[q.cont].short} · particle view`,8,6);
+ c.textAlign='right';c.fillStyle='#9fb6d8';c.font='700 10px system-ui,sans-serif';c.fillText('wall hits / s',392,7);const bar=Math.min(1,Z.rate/220);c.fillStyle='#2a3858';c.fillRect(322,20,70,7);c.fillStyle='#ffd84a';c.fillRect(322,20,70*bar,7);
+ if(q.station==='mixer'&&q.kind==='predict'){c.textAlign='right';c.fillStyle='#ffb3e0';c.fillText('pink = He',392,32)}}
+function roundRect(c,x,y,w,h,r){c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+/* ---------- the loop (stops when nothing moves) ---------- */
+let RAF=0,last=0,acc=0,perfN=0,perfD=[];
+function wake(){if(!RAF){last=performance.now();RAF=requestAnimationFrame(frame)}}
+function frame(now){RAF=0;let dt=Math.min(.05,(now-last)/1000);last=now;TIME+=dt;
+ perf(dt);if(S.st==='play'||S.st==='lane'){acc+=dt;let n=0;while(acc>=STEP&&n<20){physics(STEP);acc-=STEP;n++}if(n>=20)acc=0}else{acc=0;for(const f of FL){f.prev=f.a}}
+ for(const s of stations)if(s.flash>0)s.flash=Math.max(0,s.flash-dt*4);
+ if(S.st==='play'){S.litT+=dt;if(!S.allLit&&S.litT>12){S.allLit=true;toast('All bumpers lit! Hit any one.')}}
+ zoomTick(dt);draw();if(S.st==='q')drawZoom();
+ if(document.visibilityState!=='hidden'&&(S.st==='play'||S.st==='lane'||S.st==='q'))RAF=requestAnimationFrame(frame)}
+/* slow-device check (same idea as party.v1.js): median frame of a group of 30; slower than ~40 fps → light mode for this visit */
+function perf(dt){if(LITE||S.st!=='play')return;perfD.push(dt);if(perfD.length<30)return;const m=perfD.sort((a,b)=>a-b)[15];perfD=[];if(m>1/40){if(++perfN>=2){LITE=true;try{sessionStorage.setItem('gaspinballLite','1')}catch(e){}size()}}else perfN=0}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+/* ---------- controls ---------- */
+const keys={};
+function flip(side,on){const f=FL[side];if(f.on!==on){f.on=on;if(on)sfx('flip')}$(side?'padR':'padL').classList.toggle('on',on);wake()}
+const ptr=new Map();
+cv.addEventListener('pointerdown',e=>{ac();if(S.st==='lane'){launch();e.preventDefault();return}if(S.st!=='play')return;e.preventDefault();const r=cv.getBoundingClientRect(),side=e.clientX-r.left<r.width/2?0:1;ptr.set(e.pointerId,side);flip(side,true);try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+const up=e=>{if(!ptr.has(e.pointerId))return;const side=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(![...ptr.values()].includes(side))flip(side,false)};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+for(const [id,side] of [['padL',0],['padR',1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();ac();if(S.st==='lane'){launch();return}flip(side,true)});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>flip(side,false)));b.addEventListener('contextmenu',e=>e.preventDefault())}
+$('padGo').onclick=()=>launch();
+function padState(){$('padGo').disabled=S.st!=='lane';const on=S.st==='play'||S.st==='lane';$('padL').disabled=$('padR').disabled=!on}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;
+ if(t==='INPUT'){if(e.key==='Enter'&&e.target.id==='numIn'){e.preventDefault();S.done?closeQ():checkCalc()}return}
+ if(t==='TEXTAREA'||t==='SELECT'||e.target.isContentEditable)return;
+ if(S.st==='q'){if(!S.done&&S.q.kind==='predict'&&/^[123]$/.test(e.key)){const b=$('ov').querySelectorAll('.nopt')[e.key-1];if(b&&!b.disabled)b.click();return}
+  if(e.key==='Enter'&&S.done&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();closeQ()}return}
+ if(S.st!=='play'&&S.st!=='lane')return;
+ const k=e.key;if(k==='z'||k==='Z'||k==='ArrowLeft'||e.code==='ShiftLeft'){e.preventDefault();flip(0,true)}
+ else if(k==='/'||k==='?'||k==='ArrowRight'||e.code==='ShiftRight'){e.preventDefault();flip(1,true)}
+ else if((k===' '||k==='ArrowDown'||k==='Enter')&&S.st==='lane'&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();launch()}
+ else if(k===' '&&e.target===cv)e.preventDefault()});
+document.addEventListener('keyup',e=>{const k=e.key;if(k==='z'||k==='Z'||k==='ArrowLeft'||e.code==='ShiftLeft')flip(0,false);if(k==='/'||k==='?'||k==='ArrowRight'||e.code==='ShiftRight')flip(1,false)});
+addEventListener('blur',()=>{flip(0,false);flip(1,false)});
+
+/* ======================= GAUGE, HUD, OVERLAYS ======================= */
+const fmtG=x=>x>=100?String(Math.round(x)):String(Number(x.toPrecision(3)));   /* gauge readout only (answers use fmtN) */
+function gauge(anim){const q=S.st==='q'?S.q:null,g=q?(Z.anim||S.done?zoomGas():q.before):(S.gas||{P:1.5,V:9,T:300,n:.55});
+ const show=q&&q.show||{},pu=show.P||'atm',vu=show.V||'L';
+ const cells=[['P',fmtG(g.P*PU[pu]),pu],['V',fmtG(vu==='mL'?g.V*1000:g.V),vu],['T',fmtG(g.T),'K'],['n',fmtG(g.n),'mol']];
+ const lock=q?(q.kind==='predict'?q.lock:[]):[],askV=q?(q.kind==='predict'?({P:'P',V:'V',u:'T',Ptot:'P',Pa:'P',chi:'n'}[q.ask]):q.hide):'';
+ const hideIt=q&&!S.done&&!Z.anim;
+ const ct=q?`${CONT[q.cont].ic} ${CONT[q.cont].short}`:'🎱 Your gas';
+ $('gauge').innerHTML=`<span class="ct">${ct}</span>`+cells.map(([v,t,u])=>{let val=t,cls='gv';if(lock.includes(v))cls+=' lock';
+  if(q&&v===askV&&!(q.kind==='predict'&&q.ask==='u')){cls+=' ask';if(hideIt&&q.kind==='calc')val='?'}
+  if(q&&(S.done||Z.anim)&&q.kind==='predict'){const d=dirOf(q.after[v==='T'?'T':v],q.before[v==='T'?'T':v]);if(d!=='same')val+=` <span class="${d==='up'?'up':'dn'}">${d==='up'?'▲':'▼'}</span>`}
+  return `<span class="${cls}"><i>${v}</i><b>${val}</b><small>${val==='?'?'&nbsp;':u}</small></span>`}).join('')}
+function hudScore(){const e=$('hScore');if(e.textContent!==String(S.score)){e.textContent=S.score}}
+function hud(){hudScore();$('hCombo').textContent=S.combo;$('hMult').textContent='×'+S.mult;const d=S.def;
+ $('goal').className='goal'+(S.answered>=d.goal?' done':'');$('goal').innerHTML=`🎯 ${S.mode==='test'?'Answer 10 questions':`Answer ${d.goal} bumper questions`}<span class="gp">${Math.min(S.answered,d.goal)} / ${d.goal}</span>`}
+function ovShow(h,mid){const o=$('ov');o.innerHTML=h;o.classList.toggle('mid',!!mid);o.classList.remove('hidden')}
+function ovHide(){$('ov').classList.add('hidden');$('ov').innerHTML=''}
+const M=id=>window.ddMethod&&ddMethod.has(id)?`<div class="ddm">${ddMethod.html(id)}</div>`:'';
+function legend(){$('legend').innerHTML=[...new Set(S.def.st)].map(t=>`<div><b>${STN[t].ic}</b><span><b style="min-width:0;font-size:14px">${STN[t].name}</b>: ${STN[t].does}</span></div>`).join('')}
+/* ---------- question card ---------- */
+function showQ(){const q=S.q,s=STN[q.station],test=S.mode==='test';let h=`<canvas id="zc" class="zc" aria-hidden="true"></canvas><p class="ovk">${s.ic} ${s.name} · ${esc(q.topic)}</p>`;
+ if(q.kind==='predict'){h+=`<p>${q.prompt}</p>${q.lock.length?`<div>${q.lock.map(v=>`<span class="tag lock">🔒 <i>${v}</i> stays the same</span>`).join('')}</div>`:''}<p class="ask" id="ovT">${q.question}</p>
+  <div class="nopts">${['up','down','same'].map((o,i)=>`<button type="button" class="nopt" data-o="${o}"><span>${o==='up'?'▲':o==='down'?'▼':'＝'}</span>${o==='up'?'Goes up':o==='down'?'Goes down':'Stays the same'}</button>`).join('')}</div>`;
+  h+=`<div id="hintArea"></div>${test?'':'<div class="qrow one" id="qBtns"><button type="button" class="dd-btn-soft hintp" id="pHint">💡 Hint</button></div>'}<div class="nfb" id="nfb" role="status" aria-live="polite"></div>`}
+ else{h+=`<p id="ovT">${q.prompt}</p><div class="numrow"><input id="numIn" class="num" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Your answer" aria-label="Your answer in ${esc(q.unit)}"><span class="unit">${q.unit}</span></div>
+  <p class="tip">Round to <b>${q.sf} significant figures</b>. Scientific notation: 6.02E23.</p><div id="hintArea"></div>
+  <div class="qrow ${test?'two':''}" id="qBtns"><button type="button" class="dd-btn" id="checkBtn">Check</button>${test?'<button type="button" class="dd-btn-soft" id="calcBtn">🧮 Calculator</button>':'<button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button type="button" class="dd-btn-soft dd-show" id="showBtn">👀 Show</button>'}</div><div class="nfb" id="nfb" role="status" aria-live="polite"></div>`}
+ ovShow(h,false);renderHints();
+ $('ov').querySelectorAll('.nopt').forEach(b=>b.onclick=()=>pickPred(b));
+ for(const id of ['hintBtn','pHint'])if($(id))$(id).onclick=()=>{S.hintN=Math.min(S.q.hints.length,S.hintN+1);renderHints()};
+ if($('checkBtn'))$('checkBtn').onclick=checkCalc;if($('calcBtn'))$('calcBtn').onclick=()=>{if(window.ddCalc)ddCalc.open()};if($('showBtn'))$('showBtn').onclick=()=>finishQ(true);
+ video();gauge();wake();
+ if(window.ddView)ddView.reveal($('ov'),{keep:$('gauge')});
+ setTimeout(()=>{const i=$('numIn');if(i&&FINE)i.focus({preventScroll:true});else{const b=$('ov').querySelector('.nopt');if(b&&FINE)b.focus({preventScroll:true})}},60);
+ sr(q.kind==='predict'?q.question:'Calculation question')}
+function renderHints(){const q=S.q,a=$('hintArea');if(!a)return;const n=S.mode==='test'?0:S.hintN;
+ a.innerHTML=q.hints.slice(0,n).map((t,i)=>`<div class="${i===0&&S.mode==='learn'&&q.kind==='predict'?'think':'hintbox'}">${i===0&&S.mode==='learn'?'🧠 Think first: ':'💡 '}${t}</div>`).join('');
+ const hb=$('hintBtn')||$('pHint');if(hb){hb.disabled=n>=q.hints.length||S.done;if(n>=q.hints.length)hb.textContent='💡 No more hints'}}
+function fbk(k,h){$('nfb').innerHTML=`<div class="${k}">${h}</div>`}
+function pickPred(b){if(S.done)return;const q=S.q,o=b.dataset.o;
+ if(o===q.answer){b.classList.add('right');finishQ(false);return}
+ b.classList.add('wrong');b.disabled=true;sfx('bad');
+ if(!S.missed){S.missed=true;track({topic:q.topic,correct:false,slip:'predict-'+o})}S.combo=0;hud();
+ if(S.mode==='test'){finishQ(false,true);return}
+ fbk('bad','🔎 '+q.not[o]+` <br><small>Try again.</small>`);revealFb()}
+function checkCalc(){if(S.done)return;const q=S.q,raw=$('numIn').value,v=parseNum(raw);
+ if(!raw.trim())return fbk('bad','Type your answer first.');
+ if(isNaN(v))return fbk('bad',CP?CP.notNumberMsg(raw,'2.45 or 6.02E23'):'Type a number, like 2.45 or 6.02E23.');
+ const target=Number(q.answer.toPrecision(q.sf)),close=Math.abs(v-q.answer)<=Math.abs(q.answer)*0.01||Math.abs(v-target)<=Math.abs(target)*1e-9;
+ if(!close){const tr=q.traps.find(t=>Math.abs(v-t.v)<=Math.abs(t.v)*0.015);if(!S.missed){S.missed=true;track({topic:q.topic,correct:false,slip:tr?tr.slip:'other'})}S.combo=0;hud();sfx('bad');
+  if(S.mode==='test'){finishQ(false,true);return}
+  fbk('bad','🔎 '+(tr?tr.msg:'Not quite. '+(S.hintN<q.hints.length?'Try a 💡 Hint.':'Check each step against the hints.'))+' <small>Try again.</small>');revealFb();return}
+ if(sfCount(raw)!==q.sf){if(!S.missed){S.missed=true;track({topic:q.topic,correct:false,slip:'sigfigs'})}
+  if(S.mode==='test'){finishQ(false,true,'sf');return}
+  fbk('bad',CP?CP.sfCloseMsg(raw,q.sf,esc(fmtN(q.answer,q.sf))+' '+q.unit):`✏️ Your math is right! Now round to <b>${q.sf} significant figures</b>.`);revealFb();return}
+ finishQ(false)}
+function revealFb(){if(window.ddView)ddView.reveal($('nfb'),{keep:$('ovT')})}
+function workHTML(q){if(q.kind==='predict')return '';const L=q.steps.filter(Boolean).map(s=>typeof s==='string'?`<li>${s}</li>`:`<li class="m">${s.m}</li>`).join('');
+ const g=q.given.filter(x=>x.sym!=='R');return `<p style="margin:6px 0 0"><b>Givens:</b> ${g.map(gtxt).join(' · ')}</p><ol class="work">${L}<li class="m">= <b>${fmtN(q.answer,q.sf)} ${q.unit}</b> <small>(${q.sf} sig figs)</small></li></ol>`}
+function finishQ(shown,wrongFinal,why){const q=S.q;S.done=true;S.shown=shown;
+ $('ov').querySelectorAll('.nopt').forEach(b=>{b.disabled=true;if(b.dataset.o===q.answer)b.classList.add('right')});
+ const qb=$('qBtns');if(qb)qb.remove();const inp=$('numIn');if(inp)inp.disabled=true;
+ const firstTry=!S.missed&&!shown&&!wrongFinal;
+ if(!S.missed&&!shown&&!wrongFinal)track({topic:q.topic,correct:true});else if(shown&&!S.missed)track({topic:q.topic,correct:false,slip:'shown'});
+ S.answered++;if(firstTry){S.first++;S.combo++;J.correct++;J.best=Math.max(J.best,S.combo);if(q.kind==='predict')J.pred++;else J.calc++;if(q.kind==='calc'&&q.given.some(g=>g.temp))J.kelvin++;if(q.law==='dalton')J.dalton++}
+ const pts=firstTry?(200+50*Math.min(S.combo-1,6))*S.mult:wrongFinal||shown?0:60;addScore(pts);
+ xp(firstTry?10:shown?2:wrongFinal?1:4);S.res.push({topic:q.topic,law:q.lawKey,ok:firstTry});
+ S.log.unshift({ok:firstTry,t:`${STN[q.station].ic} ${q.kind==='predict'?esc(q.topic)+': '+DIRW[q.answer]:esc(q.topic)+': '+fmtN(q.answer,q.sf)+' '+q.unit}`});renderLog();
+ let h='';
+ if(firstTry){sfx('right');h=`✅ <b>Right! +${pts}</b>${S.combo>1?` · 🔥 ${S.combo} in a row`:''}<br>${q.kind==='predict'?q.why:''}`}
+ else if(shown)h=`👀 Here’s the answer${q.kind==='calc'?`: <b>${fmtN(q.answer,q.sf)} ${q.unit}</b>`:`: it <b>${DIRW[q.answer]}</b>`}. No points this time.<br>${q.kind==='predict'?q.why:''}`;
+ else if(wrongFinal)h=`${why==='sf'?'✏️ Right math, but it needs <b>'+q.sf+' sig figs</b>.':'❌ Not this time.'} The answer: <b>${q.kind==='calc'?fmtN(q.answer,q.sf)+' '+q.unit:DIRW[q.answer]}</b>.<br>${q.kind==='predict'?q.why:''}`;
+ else h=`✅ <b>Got it! +${pts}</b><br>${q.kind==='predict'?q.why:''}`;
+ h+=workHTML(q)+M(q.method)+(VIDEO_FOR[q.video]?`<p style="margin:6px 0 0"><button type="button" class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button></p>`:'');
+ h+=`<button type="button" class="dd-btn" id="playOn">${S.answered>=S.def.goal?'Finish table ▶':'Play on ▶'}</button>`;
+ fbk(firstTry||(!wrongFinal&&!shown)?'good':'bad',h);$('playOn').onclick=closeQ;
+ zoomGo();gauge(true);hud();badgeCheck();
+ if(firstTry&&window.ddParty&&S.combo>=3&&!RM)confetti();
+ if(window.ddView)ddView.reveal($('playOn'),{keep:$('ovT')});setTimeout(()=>{if(FINE)$('playOn')&&$('playOn').focus({preventScroll:true})},50);sr(h)}
+function closeQ(){if(S.st!=='q')return;const q=S.q;S.gas=Object.assign({},q.after);Z.on=false;ovHide();
+ if(S.answered>=S.def.goal){endTable();return}
+ S.st='play';const s=stations[S.qi];let nx=ball.x-s.x,ny=ball.y-s.y;const d=Math.hypot(nx,ny)||1;ball.vx=nx/d*420;ball.vy=ny/d*420-60;
+ S.lit=S.qi;lightNext();gauge();hud();padState();wake();if(window.ddView)ddView.reveal($('pads'),{block:'nearest',keep:$('gauge'),behavior:'auto'})}
+function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,12).map(l=>`<li class="${l.ok?'':'x'}">${l.ok?'✅':'↩️'} ${l.t}</li>`).join(''):'<li class="empty">Nothing yet. Hit a glowing bumper!</li>'}
+/* ---------- tables, start and end ---------- */
+const levelList=()=>S.mode==='learn'?tablesFor(LEARN,S.course):S.mode==='tables'?tablesFor(TABLES,S.course):null;
+function lvRow(){const L=levelList();if(!L){$('lvRow').innerHTML='';$('lvRow').classList.add('hidden');return}$('lvRow').classList.remove('hidden');
+ $('lvRow').innerHTML=L.map((l,i)=>{const st=S.mode==='tables'?(J.tables[l.id]?'★'.repeat(J.tables[l.id])+'☆'.repeat(3-J.tables[l.id]):'☆☆☆'):(J.learn[l.id]?'✓':'');
+  return `<button type="button" class="lv ${i===S.lv?'on':''}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.t)}">${i+1}<small>${st}</small></button>`}).join('');
+ $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.i;ui.lv[S.mode]=S.lv;saveUI();setup()})}
+function setup(){ovHide();const L=levelList();if(L)S.lv=Math.max(0,Math.min(L.length-1,S.lv));S.def=L?L[S.lv]:tableFor(TEST,S.course);
+ Object.assign(S,{st:'intro',score:0,combo:0,mult:1,answered:0,first:0,drains:0,q:null,lit:-1,litT:0,allLit:false,lanes:[0,0,0,0],log:[],res:[],gas:null,gate:false,done:false});
+ Z.on=false;setStations();BG=null;ball.x=LANE_X;ball.y=LANE_Y;ball.vx=ball.vy=0;
+ const m=MODES.find(x=>x.id===S.mode);$('modeTitle').innerHTML=S.mode==='test'?'Tilt Test<small>10 mixed questions · no hints · one try each</small>':`${S.mode==='learn'?'Table':'Table'} ${S.lv+1}: ${esc(S.def.t)}<small>${m.title}</small>`;
+ lvRow();legend();hud();gauge();renderLog();padState();intro();draw();
+ $('safeBtn').setAttribute('aria-pressed',S.safety);$('sndBtn').setAttribute('aria-pressed',SND)}
+function intro(){const d=S.def;let h=`<p class="ovk">${S.mode==='learn'?'Gas School · Table '+(S.lv+1):S.mode==='tables'?'Pinball Tables · Table '+(S.lv+1):'Test yourself'}</p><h3 id="ovT">${esc(d.t)}</h3>`;
+ if(d.intro)h+=`<p>${d.intro}</p>`;
+ if(S.mode==='test')h+='<p>10 bumper questions from every gas law. <b>No hints and one try each.</b> Drains only cost points. You get a report at the end.</p>';
+ h+=`<div class="ovgoal">🎯 Answer ${d.goal} bumper questions${S.mode==='tables'?' · ⭐ stars for first-try answers':''}</div>`;
+ h+=`<div class="stlist">${[...new Set(d.st)].map(t=>`<span>${STN[t].ic} <b>${STN[t].name}</b>: ${STN[t].does}</span>`).join('')}</div>`;
+ if(S.mode==='learn'&&S.lv===0)h+='<p>Flip the ball into the <b>glowing</b> bumper. The game pauses so you can predict. Tap the left or right half of the table (or the buttons) to flip.</p>';
+ h+=`<button type="button" class="dd-btn" id="goBtn">Start ▶</button>`;ovShow(h,true);
+ $('goBtn').onclick=()=>{ac();ovHide();S.st='lane';S.t0=Date.now();lightNext();padState();wake();if(window.ddView)ddView.reveal($('pads'),{block:'nearest',keep:$('gauge'),behavior:'auto'});cv.focus({preventScroll:true})}}
+function endTable(){const d=S.def;S.st='done';padState();gauge();sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti();
+ const acc=S.first/d.goal,stars=acc>=.85?3:acc>=.6?2:1;J.big=Math.max(J.big,S.score);
+ let h=`<p class="ovk">${S.mode==='test'?'Tilt Test report':'Table cleared!'}</p><h3 id="ovT">${esc(d.t)}</h3>`;
+ if(S.mode==='test'){J.test=Math.max(J.test,S.first);const by={};for(const r of S.res){const k=r.topic;by[k]=by[k]||[0,0];by[k][1]++;if(r.ok)by[k][0]++}
+  h+=`<p style="text-align:center;font-size:30px;font-weight:900;margin:4px 0">${S.first} / ${d.goal}</p><table class="rep">${Object.entries(by).map(([k,[a,b]])=>`<tr><td>${a===b?'✅':'📌'} ${esc(k)}</td><td>${a} / ${b}</td></tr>`).join('')}</table>`;
+  const weak=Object.entries(by).filter(([,[a,b]])=>a<b).map(([k])=>k);h+=weak.length?`<p>📌 Practice next: <b>${weak.map(esc).join(', ')}</b>. The matching Pinball Table or <a href="https://itsdrdan.github.io/gaslaws/" target="_blank" rel="noopener">Under Pressure</a> has worked examples.</p>`:'<p>🏆 Every topic right on the first try!</p>';
+  track({topic:'Tilt Test',correct:S.first>=8,slip:S.first>=8?'':'score-'+S.first})}
+ else{if(S.mode==='tables')J.tables[d.id]=Math.max(J.tables[d.id]||0,stars);else J.learn[d.id]=1;h+=`<div class="stars" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`;
+  h+=`<p style="text-align:center">${S.first} of ${d.goal} right on the first try · ⭐ ${S.score} points</p>`;if(stars<3)h+='<p class="tip" style="text-align:center">3 stars: get at least 85% right on the first try.</p>'}
+ xp(20+(S.mode==='test'?S.first*2:stars*10));badgeCheck();
+ const L=levelList(),more=L&&S.lv<L.length-1;
+ h+=more?`<button type="button" class="dd-btn" id="nextT">Next table ▶</button><div class="row2"><button type="button" class="dd-btn-quiet" id="againT">↻ Play again</button></div>`:`<button type="button" class="dd-btn" id="againT">↻ Play again</button>${S.mode==='learn'?'<div class="row2"><button type="button" class="dd-btn-quiet" id="toTables">On to Pinball Tables ▶</button></div>':S.mode==='tables'?'<div class="row2"><button type="button" class="dd-btn-quiet" id="toTest">Take the Tilt Test ▶</button></div>':''}`;
+ ovShow(h,true);lvRow();
+ if($('nextT'))$('nextT').onclick=()=>{S.lv++;ui.lv[S.mode]=S.lv;saveUI();setup()};$('againT').onclick=setup;
+ if($('toTables'))$('toTables').onclick=()=>setMode('tables');if($('toTest'))$('toTest').onclick=()=>setMode('test');
+ if(window.ddView)ddView.reveal($('ov'),{block:'start'})}
+function setMode(m){S.mode=m;ui.mode=m;saveUI();S.lv=ui.lv[m]||0;buildModes();setup();goTop()}
+/* ---------- modes, course, panels ---------- */
+function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic">${m.icon}</span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')+'</div>').join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.m))}
+function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
+function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">CHEM ${c}</button>`).join('');
+ $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();refPanel();setup()})}
+function refPanel(){const ids=['gas.kmt','gas.relationship','gas.combined','gas.ideal'].concat(S.course==='1A'?['gas.dalton','gas.overWater']:[]);
+ $('refBody').innerHTML=REFERENCE.filter(r=>S.course==='1A'||!/Dalton/.test(r[0])).map(([t,d])=>`<div class="refcard"><b>${esc(t)}</b><div>${d}</div></div>`).join('')+`<p class="tip" style="margin-top:10px"><b>How we solve it in class</b></p>`+ids.map(M).join('')}
+const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function video(){const v=S.q&&VIDEO_FOR[S.q.video];const src=v?`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`:`https://www.youtube.com/embed/videoseries?list=${PLAYLIST}&rel=0`;
+ $('vidCard').innerHTML=v?`<small>🎯 Matched to this question</small><b>${esc(v[2])}</b><div class="tip">Starts at ${mmss(v[1])}</div>`:'<small>📺 Course playlist</small>';
+ $('player').dataset.want=src;if($('videoPanel').open&&$('player').src!==src)$('player').src=src}
+function openVideo(){$('videoPanel').open=true;$('player').src=$('player').dataset.want;if(window.ddView)ddView.reveal($('videoPanel'),{block:'start'})}
+$('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src)$('player').src=$('player').dataset.want||''});
+$('safeBtn').onclick=()=>{S.safety=!S.safety;ui.safety=S.safety;saveUI();$('safeBtn').setAttribute('aria-pressed',S.safety);toast(S.safety?'🛟 Safety bar on: no drains':'Safety bar off: a drain costs 100 points');draw()};
+$('sndBtn').onclick=()=>{SND=!SND;ui.snd=SND;saveUI();$('sndBtn').setAttribute('aria-pressed',SND);if(SND)ac()};
+{let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ();lvRow()}}
+if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true}
+if(!FINE)$('keys').classList.add('hidden');
+/* 📺 Present to class: prediction questions for the Class Game (c[0] right, x[i] why c[i] is wrong) */
+function cgpMake(n){const out=[],seen=new Set(),W={up:'Goes up',down:'Goes down',same:'Stays the same'},defs=tablesFor(LEARN.slice(0,5),S.course).concat(tablesFor(TABLES,S.course).filter(t=>t.calc<1));
+ for(let k=0;k<n*30&&out.length<n;k++){const d=defs[k%defs.length];let q;try{q=makeQ(pick(d.st),Object.assign({},d,{calc:0}),S.course)}catch(e){continue}if(q.kind!=='predict')continue;
+  const key=q.prompt.replace(/\d/g,'')+q.question+q.answer;if(seen.has(key))continue;seen.add(key);
+  const wrong=['up','down','same'].filter(o=>o!==q.answer),strip=h=>String(h).replace(/<br>/g,' ');
+  out.push({t:q.topic,q:`${q.prompt} ${q.lock.length?'('+q.lock.join(' and ')+' stay the same.) ':''}${q.question}`,c:[W[q.answer],...wrong.map(o=>W[o]),'You can’t tell without numbers'],x:['',...wrong.map(o=>strip(q.not[o])),'The 🔒 conditions tell you which variables stay the same, so the change has one answer.'],h:q.hints[1],w:strip(q.why)})}
+ return out}
+/* ---------- boot ---------- */
+{const pc=(params.get('course')||'').toUpperCase();if(COURSES.includes(pc))S.course=pc;const pm=params.get('mode');if(MODES.some(m=>m.id===pm)){S.mode=pm;const lv=parseInt(params.get('level'),10);S.lv=Number.isFinite(lv)?lv-1:(ui.lv[pm]||0)}else S.lv=ui.lv[S.mode]||0}
+buildModes();buildCourses();renderJ();refPanel();size();setup();
+if('ResizeObserver' in window)new ResizeObserver(()=>{const w=$('practice').clientWidth;if(w!==size.w){size.w=w;size()}}).observe($('practice'));
+addEventListener('resize',()=>size());
+if(params.get('mode'))addEventListener('load',()=>setTimeout(goTop,150));
+if(window.ddTour)ddTour.init({id:'gaspinball',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!params.get('mode')});
+addEventListener('DOMContentLoaded',()=>{refPanel();if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return S.course},make:cgpMake,hostIn:'#practice'})});
+addEventListener('load',refPanel);
+</script>
+</body></html>
