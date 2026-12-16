@@ -181,7 +181,12 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 <ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Flip the ball into a lit bumper</span></li><li><i>2</i><span>Predict: <b>up, down or same?</b></span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
 <div class="dd-help"><span id="tourSlot"></span><details class="dd-tips"><summary>More tips</summary><ul>
  <li>New here? Go in order: <b>Gas School → Pinball Tables → Tilt Test</b>.</li>
- <li>Flippers: tap the left or right half of the table, or use the buttons under it. Keys: <b>Z</b>/<b>←</b> and <b>/</b>/<b>→</b>, <b>Space</b> to launch.</li>
+ <li>Flippers: tap the left or right half of the table, or use the buttons under it. Keys: <b>Z</b>/<b>←</b> and <b>/</b>/<b>→</b>.</li>
+ <li><b>Launch:</b> hold the table, the Launch button or <b>Space</b> to pull the plunger, then let go. Land in the blinking lane for a 🎯 <b>skill shot</b>.</li>
+ <li><b>Catch the ball:</b> hold a flipper up and the ball settles in the corner. Then aim your shot.</li>
+ <li><b>Nudge</b> (the middle button, <b>X</b> or <b>↑</b>) bumps the table to free the ball. Too many nudges = <b>TILT</b>.</li>
+ <li>Flipping moves the lit P-V-T-n lanes. Light all four for a bigger answer bonus.</li>
+ <li>3 right answers in a row (first try) starts 💥 <b>multiball</b>: every bumper is a jackpot.</li>
  <li>The ball shows the gas: <b>size = V</b>, <b>color = T</b> (blue cold, red hot), <b>dots = n</b>, <b>rim = P</b>.</li>
  <li>Look at the <b>🔒</b> tags first: they tell you what can't change.</li>
  <li>The 🛟 Safety bar stops the ball from draining. Turn it off for a challenge.</li></ul></details></div>
@@ -197,7 +202,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
    <div class="boardwrap" id="boardwrap"><canvas id="table" tabindex="0" aria-label="Pinball table. Tap the left or right half to flip. The ball is a gas sample."></canvas>
     <div class="ov mid hidden" id="ov" role="region" aria-labelledby="ovT"></div></div>
    <div class="pads" id="pads"><button type="button" class="pad" id="padL" aria-label="Left flipper">◀ Flip</button><button type="button" class="pad launch" id="padGo">Launch ⤒</button><button type="button" class="pad" id="padR" aria-label="Right flipper">Flip ▶</button></div>
-   <p class="keys" id="keys">Keys: Z or ← left · / or → right · Space launch</p>
+   <p class="keys" id="keys">Keys: Z or ← left · / or → right · hold Space to launch · X or ↑ nudge</p>
    <div class="sr" id="sr" role="status" aria-live="polite"></div>
   </div>
   <div class="sidecol"><h3>🎱 Bumpers on this table</h3><div class="legend" id="legend"></div><h3>📓 Lab notebook</h3><ol class="log" id="log"></ol><p class="tip">Every prediction and answer goes here.</p></div>
@@ -551,7 +556,7 @@ const GROUPS=['Learn','Practice','Test yourself'];
 const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Gas School, then Pinball Tables, then the Tilt Test.'],['#lvRow','Tables. Each one has a goal and up to 3 stars.'],
  ['#gauge','This is your ball: a gas sample. It shows P, V, T and n. 🔒 marks what can’t change.'],
  ['#boardwrap','Tap the left or right half of the table to flip. Hit a glowing bumper to get a question. Ball size = V, color = T, dots = n, rim = P.'],
- ['#pads','Or use these buttons. Launch sends the ball up the lane. Keys: Z or ←, / or →, Space.'],
+ ['#pads','Or use these buttons. Hold Launch to pull the plunger, let go to shoot. While you play, the middle button nudges the table (too many = TILT). Keys: Z or ←, / or →, hold Space, X to nudge.'],
  ['#legend','What each bumper does to the gas.'],['#safeBtn','The safety bar stops the ball from draining. Turn it off for a challenge.'],['#journey','Your XP, level and badges.']];
 const REFERENCE=[['Kinetic molecular theory','Gas particles move fast in straight lines and bounce off the walls. Hits on the walls = pressure. Average kinetic energy ∝ <i>T</i> (in K).'],
  ['Boyle’s law (T, n fixed)','<i>P</i><sub>1</sub><i>V</i><sub>1</sub> = <i>P</i><sub>2</sub><i>V</i><sub>2</sub> · inverse'],['Charles’s law (P, n fixed)','<i>V</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>V</i><sub>2</sub>/<i>T</i><sub>2</sub> · direct'],
@@ -604,7 +609,7 @@ function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)
 function track(o){try{if(window.ddTrack)ddTrack(Object.assign({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,sec:Math.round((Date.now()-S.t0)/1000)},o))}catch(e){}S.t0=Date.now()}
 
 /* ======================= PINBALL TABLE (logical 400 × 640) ======================= */
-const TW=400,TH=640,STEP=1/240,LANE_X=384,LANE_Y=606;
+const TW=400,TH=640,STEP=1/480,LANE_X=384,LANE_Y=606;
 const WALLS=[];const wall=(ax,ay,bx,by,e,kick,k)=>WALLS.push({ax,ay,bx,by,e:e==null?.45:e,kick:kick||0,k:k||''});
 {const cx=202,cy=110,rx=194,ry=100,N=30;let px=cx-rx,py=cy;for(let i=1;i<=N;i++){const a=Math.PI+Math.PI*i/N,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a);wall(px,py,x,y,.35,0,'arch');px=x;py=y}}
 wall(8,110,8,470);wall(396,110,396,640);wall(372,150,372,640,.3);wall(372,622,396,622,.05);
@@ -617,7 +622,10 @@ const POSTS=[{x:92,y:300,r:9},{x:308,y:300,r:9}];
 const LANES=[{x:150,l:'P'},{x:184,l:'V'},{x:218,l:'T'},{x:252,l:'n'}],LANE_Y0=60;
 const FL=[{px:118,py:560,s:1,a:.52,prev:.52,L:66,on:false},{px:282,py:560,s:-1,a:.52,prev:.52,L:66,on:false}];
 const REST=.52,UPA=-.45;
-const ball={x:LANE_X,y:LANE_Y,vx:0,vy:0,r:10};
+const ball={x:LANE_X,y:LANE_Y,vx:0,vy:0,r:10,g:false,stuck:0,tr:[]};
+let EX=[];const POP=[];
+function newBall(){return {x:LANE_X,y:LANE_Y,vx:0,vy:-(1080+Math.random()*120),r:10,g:false,stuck:0,tr:[]}}
+function pop(x,y,t,c){if(POP.length<14)POP.push({x,y,t,c:c||'#ffe9a8',k:1})}
 let stations=[];
 function setStations(){stations=S.def.st.map((t,i)=>({t,x:SPOS[i][0],y:SPOS[i][1],r:i===4?21:26,flash:0}))}
 /* ---------- physics ---------- */
@@ -627,27 +635,49 @@ function circHit(b,c,kick,e){let nx=b.x-c.x,ny=b.y-c.y;const d=Math.hypot(nx,ny)
  b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;if(kick){const v2=b.vx*nx+b.vy*ny;if(v2<kick){b.vx+=(kick-v2)*nx;b.vy+=(kick-v2)*ny}}return true}
 function flipHit(b,f,dt){const ca=Math.cos(f.a),sa=Math.sin(f.a),dx=f.L*f.s*ca,dy=f.L*sa;let t=((b.x-f.px)*dx+(b.y-f.py)*dy)/(f.L*f.L);t=t<0?0:t>1?1:t;
  const cx=f.px+t*dx,cy=f.py+t*dy,rad=10-4*t;let nx=b.x-cx,ny=b.y-cy;const d=Math.hypot(nx,ny);if(d>=b.r+rad||d===0)return;nx/=d;ny/=d;b.x=cx+nx*(b.r+rad);b.y=cy+ny*(b.r+rad);
- const w=(f.a-f.prev)/dt,vsx=-w*t*f.L*f.s*sa,vsy=w*t*f.L*ca,rvx=b.vx-vsx,rvy=b.vy-vsy,vn=rvx*nx+rvy*ny;if(vn<0){b.vx-=1.28*vn*nx;b.vy-=1.28*vn*ny}}
+ const w=(f.a-f.prev)/dt,vsx=-w*t*f.L*f.s*sa,vsy=w*t*f.L*ca,rvx=b.vx-vsx,rvy=b.vy-vsy,vn=rvx*nx+rvy*ny;if(vn<0){const e=Math.abs(w)>2?.3:.08;b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny}}
 function grav(){return (S.mode==='learn'?700:860)*(RM?.85:1)}
 function physics(dt){
- for(const f of FL){f.prev=f.a;const tg=f.on?UPA:REST,sp=f.on?22:13;f.a+=Math.max(-sp*dt,Math.min(sp*dt,tg-f.a))}
- if(S.st!=='play'&&S.st!=='lane')return;
- const b=ball;if(S.st==='lane'){b.x=LANE_X;b.y=LANE_Y;b.vx=b.vy=0;return}
+ for(const f of FL){f.prev=f.a;const tg=f.on&&!S.tilted?UPA:REST,sp=f.on&&!S.tilted?40:26;f.a+=Math.max(-sp*dt,Math.min(sp*dt,tg-f.a))}
+ if(S.tilt>0)S.tilt=Math.max(0,S.tilt-dt*.4);if(S.save>0)S.save-=dt;if(S.skillT>0){S.skillT-=dt;if(S.skillT<=0)S.skill=-1}
+ if(S.st==='lane'){if(S.charging)S.pull=Math.min(1,S.pull+dt/.9);ball.x=LANE_X;ball.y=LANE_Y+S.pull*16;ball.vx=ball.vy=0;return}
+ if(S.st!=='play')return;
+ const all=[ball].concat(EX);
+ for(const b of all)if(ballStep(b,dt))return;
+ if(all.length>1)for(let a=0;a<all.length;a++)for(let c=a+1;c<all.length;c++)ballPair(all[a],all[c]);
+ for(let k=EX.length-1;k>=0;k--){const b=EX[k];if(b.y>TH+30||b.lane){EX.splice(k,1);if(!EX.length)mbEnd()}}
+ if(ball.lane){ball.lane=false;if(EX.length){Object.assign(ball,EX.shift());if(!EX.length)mbEnd()}else{S.st='lane';ball.g=false;S.pull=0;padState()}}
+ else if(ball.y>TH+30){if(EX.length){Object.assign(ball,EX.shift());if(!EX.length)mbEnd()}else if(S.save>0&&!S.tilted&&!S.safety){S.save=0;toast('Ball saved! 🛟');sfx('lit');S.st='lane';ball.g=false;S.pull=0;launch(.9,true)}else drain()}}
+function ballStep(b,dt){
  b.vy+=grav()*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
- for(const w of WALLS)if(segHit(b,w)&&w.k==='sling'){sfx('bump');addScore(5)}
- if(S.gate)segHit(b,GATE);else if(b.x<355&&b.y<300)S.gate=true;
+ for(const w of WALLS)if(segHit(b,w)&&w.k==='sling'){sfx('bump');addScore(5);S.shake=Math.max(S.shake,.12)}
+ if(b.g)segHit(b,GATE);else if(b.x<355&&b.y<300)b.g=true;
  if(S.safety&&b.y>SAFE.ay-b.r&&b.vy>0){b.x=200+(Math.random()-.5)*16;b.y=SAFE.ay-b.r-2;b.vx=(Math.random()-.5)*90;b.vy=-780;sfx('bump')}
  for(const p of POSTS)if(circHit(b,p,0,.6))sfx('bump');
- for(let i=0;i<stations.length;i++){const s=stations[i];if(circHit(b,s,430,.5)){s.flash=1;sfx('bump');addScore(10);if(S.allLit||i===S.lit){hitStation(i);return}}}
+ for(let i=0;i<stations.length;i++){const s=stations[i];if(circHit(b,s,430,.5)){s.flash=1;sfx('bump');S.shake=Math.max(S.shake,.18);
+   if(EX.length){addScore(250);pop(s.x,s.y-s.r-8,'JACKPOT +250','#ffd84a')}else{addScore(10);pop(s.x,s.y-s.r-8,'+10')}
+   if(S.allLit||i===S.lit){if(b!==ball){const t=Object.assign({},ball);Object.assign(ball,b);Object.assign(b,t)}hitStation(i);return true}}}
  for(const f of FL)flipHit(b,f,dt);
- for(let i=0;i<4;i++){const L=LANES[i];if(Math.abs(b.x-L.x)<11&&Math.abs(b.y-LANE_Y0)<12&&!S.lanes[i]){S.lanes[i]=1;sfx('lane');addScore(25);if(S.lanes.every(Boolean)){S.lanes=[0,0,0,0];S.mult=Math.min(4,S.mult+1);J.lanes++;badgeCheck();toast(`P-V-T-n! Bonus ×${S.mult} for answers`);hud()}}}
- const sp=Math.hypot(b.vx,b.vy);if(sp>1500){b.vx*=1500/sp;b.vy*=1500/sp}
- if(sp<18)S.stuck+=dt;else S.stuck=0;if(S.stuck>(b.y<530?2:4)&&!FL[0].on&&!FL[1].on){b.vx=(Math.random()-.5)*300;b.vy=-380;S.stuck=0}
- if(b.x>372&&b.y>LANE_Y-6&&sp<40){S.st='lane';S.gate=false;padState()}
- if(b.y>TH+30)drain()}
+ for(let i=0;i<4;i++){const L=LANES[i];if(Math.abs(b.x-L.x)<11&&Math.abs(b.y-LANE_Y0)<12){
+   if(S.skill===i){S.skill=-1;S.skillT=0;addScore(500);pop(L.x,LANE_Y0+26,'SKILL SHOT +500','#7be39a');toast('🎯 Skill shot! +500');sfx('right');S.shake=.25}
+   if(!S.lanes[i]){S.lanes[i]=1;sfx('lane');addScore(25);pop(L.x,LANE_Y0+24,'+25');if(S.lanes.every(Boolean)){S.lanes=[0,0,0,0];S.mult=Math.min(4,S.mult+1);J.lanes++;badgeCheck();toast(`P-V-T-n! Bonus ×${S.mult} for answers`);hud()}}}}
+ const sp=Math.hypot(b.vx,b.vy);if(sp>1900){b.vx*=1900/sp;b.vy*=1900/sp}
+ if(!LITE&&b===ball){b.tr.push(b.x,b.y);if(b.tr.length>12)b.tr.splice(0,2)}
+ if(sp<18)b.stuck+=dt;else b.stuck=0;if(b.stuck>(b.y<530?2:4)&&!FL[0].on&&!FL[1].on){b.vx=(Math.random()-.5)*300;b.vy=-380;b.stuck=0}
+ if(b.x>372&&b.y>LANE_Y-6&&sp<40){if(b===ball)b.lane=true;else{b.vy=-(1080+Math.random()*120);b.g=false}}
+ return false}
+function ballPair(a,c){let nx=c.x-a.x,ny=c.y-a.y;const d=Math.hypot(nx,ny),rr=a.r+c.r;if(d>=rr||d===0)return;nx/=d;ny/=d;const o=(rr-d)/2;a.x-=nx*o;a.y-=ny*o;c.x+=nx*o;c.y+=ny*o;
+ const vn=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(vn<0){const k=-.95*vn;a.vx-=k*nx;a.vy-=k*ny;c.vx+=k*nx;c.vy+=k*ny}}
+function mbStart(){if(S.st!=='play'||EX.length)return;EX=[newBall(),newBall()];EX[1].vy-=80;toast('💥 Gas expansion! Multiball: every bumper is a jackpot');sfx('win');S.shake=.3;S.save=Math.max(S.save,8)}
+function mbEnd(){toast('Multiball over. Nice!')}
+function nudge(){if(S.st!=='play'||S.tilted)return;ac();S.tilt+=1;S.shake=.3;sfx('bump');for(const b of [ball].concat(EX)){b.vy-=170;b.vx+=(Math.random()-.5)*160}
+ if(S.tilt>2.6){S.tilted=true;toast('TILT! Flippers are off until this ball drains.');sfx('bad');for(const f of FL)f.on=false}else if(S.tilt>1.7)toast('⚠️ Careful: one more nudge and you TILT');wake()}
 function addScore(n){S.score=Math.max(0,S.score+n);hudScore()}
-function drain(){sfx('drain');S.drains++;S.combo=0;S.mult=1;addScore(-100);S.st='lane';S.gate=false;ball.x=LANE_X;ball.y=LANE_Y;ball.vx=ball.vy=0;sr('Ball drained. Launch again.');hud();padState()}
-function launch(){if(S.st!=='lane')return;ac();S.st='play';S.gate=false;ball.vx=0;ball.vy=-(1010+Math.random()*110);sfx('launch');padState()}
+function drain(){sfx('drain');S.drains++;S.combo=0;S.mult=1;S.tilted=false;S.tilt=0;addScore(-100);S.st='lane';ball.g=false;S.pull=0;S.charging=false;ball.x=LANE_X;ball.y=LANE_Y;ball.vx=ball.vy=0;ball.tr=[];skillArm();sr('Ball drained. Launch again.');hud();padState()}
+function launch(p,saved){if(S.st!=='lane')return;ac();if(p==null)p=S.pull;S.st='play';S.charging=false;S.pull=0;ball.g=false;ball.lane=false;ball.vx=0;ball.vy=-(860+p*400);ball.tr=[];if(!saved)S.save=S.safety?0:6;sfx('launch');padState();wake()}
+function skillArm(){S.skill=Math.floor(Math.random()*4);S.skillT=7}
+function pullStart(){if(S.st!=='lane'||S.charging)return;ac();S.charging=true;S.pull=0;S.pullT=performance.now();wake()}
+function pullEnd(){if(!S.charging)return;const quick=performance.now()-S.pullT<160;launch(quick?.78+Math.random()*.22:S.pull)}
 /* ---------- lit bumpers ---------- */
 function lightNext(){const n=stations.length;let i;do{i=Math.floor(Math.random()*n)}while(n>1&&i===S.lit);S.lit=i;S.litT=0;S.allLit=false;sfx('lit')}
 function hitStation(i){S.st='q';S.qi=i;const s=stations[i];
@@ -681,10 +711,10 @@ function tColor(T){const t=Math.max(0,Math.min(1,(T-220)/260));const a=[74,163,2
 const REF={P:1.5,V:9,T:300,n:.55};
 function ballLook(){const g=S.gas||{P:1.5,V:9,T:300,n:.55};return {r:Math.max(7.5,Math.min(11.5,9.5*Math.cbrt(g.V/REF.V))),col:tColor(g.T),dots:Math.max(3,Math.min(9,Math.round(5*g.n/REF.n))),rim:Math.max(1.5,Math.min(5,2.5*g.P/REF.P)),sp:Math.sqrt(g.T/300)}}
 let TIME=0;
-function draw(){const w=cv.width,h=cv.height;if(!BG)prerender();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(BG,0,0);ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);
+function draw(){const w=cv.width,h=cv.height;if(!BG)prerender();const sh=S.shake>0&&!RM?S.shake*10:0,ox=sh?(Math.random()-.5)*sh:0,oy=sh?(Math.random()-.5)*sh:0;ctx.setTransform(1,0,0,1,0,0);if(sh){ctx.fillStyle='#141c30';ctx.fillRect(0,0,w,h)}ctx.drawImage(BG,ox*SC*DPR,oy*SC*DPR);ctx.setTransform(SC*DPR,0,0,SC*DPR,ox*SC*DPR,oy*SC*DPR);
  /* lanes */
  ctx.textAlign='center';ctx.textBaseline='middle';
- for(let i=0;i<4;i++){const L=LANES[i];ctx.fillStyle=S.lanes[i]?'#f7c968':'#2a3858';ctx.beginPath();ctx.arc(L.x,LANE_Y0,11,0,7);ctx.fill();ctx.fillStyle=S.lanes[i]?'#1a2438':'#9fb6d8';ctx.font='italic 800 13px Georgia,serif';ctx.fillText(L.l,L.x,LANE_Y0+1)}
+ for(let i=0;i<4;i++){const L=LANES[i];if(S.skill===i&&(S.st==='lane'||S.st==='play')&&Math.sin(TIME*12)>0){ctx.strokeStyle='#7be39a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(L.x,LANE_Y0,15,0,7);ctx.stroke()}ctx.fillStyle=S.lanes[i]?'#f7c968':'#2a3858';ctx.beginPath();ctx.arc(L.x,LANE_Y0,11,0,7);ctx.fill();ctx.fillStyle=S.lanes[i]?'#1a2438':'#9fb6d8';ctx.font='italic 800 13px Georgia,serif';ctx.fillText(L.l,L.x,LANE_Y0+1)}
  /* lit stations */
  const pulse=.5+.5*Math.sin(TIME*6);
  for(let i=0;i<stations.length;i++){const s=stations[i];const lit=(S.allLit||i===S.lit)&&(S.st==='play'||S.st==='lane');
@@ -693,17 +723,23 @@ function draw(){const w=cv.width,h=cv.height;if(!BG)prerender();ctx.setTransform
   if(s.flash>0){ctx.globalAlpha=s.flash;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();ctx.globalAlpha=1}}
  /* safety bar */
  if(S.safety){ctx.strokeStyle='#7be39a';ctx.lineWidth=4;ctx.setLineDash([10,7]);ctx.beginPath();ctx.moveTo(SAFE.ax,SAFE.ay);ctx.lineTo(SAFE.bx,SAFE.by);ctx.stroke();ctx.setLineDash([])}
- if(S.gate){ctx.strokeStyle='#6fd3ff88';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(GATE.ax,GATE.ay);ctx.lineTo(GATE.bx,GATE.by);ctx.stroke()}
+ if(S.save>0&&(S.st==='play')&&(S.save>2||Math.sin(TIME*14)>0)){ctx.fillStyle='#7be39a';ctx.font='900 11px system-ui';ctx.fillText('BALL SAVE',200,612)}
+ if(S.tilted){ctx.fillStyle='#ff5a4a';ctx.font='900 34px system-ui';ctx.fillText('TILT',200,330)}
+ {const py=LANE_Y+12+S.pull*16;ctx.fillStyle='#c9d6ea';ctx.fillRect(LANE_X-6,py,12,6);ctx.strokeStyle='#9fb6d8';ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<=6;k++){const yy=py+6+k*(TH-py-8)/6;ctx.lineTo(LANE_X+(k%2?5:-5),yy)}ctx.stroke()}
+ if(ball.g){ctx.strokeStyle='#6fd3ff88';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(GATE.ax,GATE.ay);ctx.lineTo(GATE.bx,GATE.by);ctx.stroke()}
  /* flippers */
- for(const f of FL){const tx=f.px+f.L*f.s*Math.cos(f.a),ty=f.py+f.L*Math.sin(f.a);ctx.lineCap='round';ctx.strokeStyle='#fff';ctx.lineWidth=17;ctx.beginPath();ctx.moveTo(f.px,f.py);ctx.lineTo(tx,ty);ctx.stroke();
+ for(const f of FL){const tx=f.px+f.L*f.s*Math.cos(f.a),ty=f.py+f.L*Math.sin(f.a);ctx.lineCap='round';ctx.strokeStyle='#fff';ctx.lineWidth=17;if(f.on&&!LITE){ctx.shadowColor='#ffb199';ctx.shadowBlur=12}ctx.beginPath();ctx.moveTo(f.px,f.py);ctx.lineTo(tx,ty);ctx.stroke();ctx.shadowBlur=0;
   ctx.strokeStyle='#ff8a73';ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(f.px,f.py);ctx.lineTo(tx,ty);ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(f.px,f.py,4,0,7);ctx.fill()}
  /* ball: size = V, color = T, dots = n, rim = P */
- const bl=ballLook();ball.r=bl.r;
+ const bl=ballLook();ball.r=bl.r;for(const b of EX)b.r=bl.r;
+ if(!LITE&&S.st==='play'&&ball.tr.length>2){for(let k=0;k<ball.tr.length;k+=2){ctx.globalAlpha=.06+.05*k/2;ctx.fillStyle=bl.col;ctx.beginPath();ctx.arc(ball.tr[k],ball.tr[k+1],bl.r*(.5+.04*k),0,7);ctx.fill()}ctx.globalAlpha=1}
+ for(const b of EX){ctx.fillStyle=bl.col;ctx.beginPath();ctx.arc(b.x,b.y,bl.r,0,7);ctx.fill();ctx.lineWidth=bl.rim;ctx.strokeStyle='#ffe9a8';ctx.beginPath();ctx.arc(b.x,b.y,bl.r-bl.rim/2,0,7);ctx.stroke()}
  if(!LITE&&S.st==='play'){ctx.shadowColor=bl.col;ctx.shadowBlur=12}
  ctx.fillStyle=bl.col;ctx.beginPath();ctx.arc(ball.x,ball.y,bl.r,0,7);ctx.fill();ctx.shadowBlur=0;
  ctx.lineWidth=bl.rim;ctx.strokeStyle='#ffe9a8';ctx.beginPath();ctx.arc(ball.x,ball.y,bl.r-bl.rim/2,0,7);ctx.stroke();
  ctx.fillStyle='#fff';for(let k=0;k<bl.dots;k++){const a=TIME*bl.sp*(2.2+k*.37)+k*2.4,rr=(bl.r-bl.rim-2)*(.35+.6*((k*37)%10)/10);ctx.beginPath();ctx.arc(ball.x+Math.cos(a)*rr,ball.y+Math.sin(a*1.3)*rr,1.6,0,7);ctx.fill()}
- if(S.st==='lane'){ctx.fillStyle='#ffe9a8';ctx.font='800 15px system-ui';ctx.fillText(FINE?'Space or tap to launch':'Tap to launch',200,520);ctx.font='22px system-ui';ctx.fillText('⤒',LANE_X,LANE_Y-30-8*pulse)}
+ for(const q of POP){ctx.globalAlpha=Math.min(1,q.k*2);ctx.fillStyle=q.c;ctx.font='900 13px system-ui';ctx.fillText(q.t,q.x,q.y-(1-q.k)*26)}ctx.globalAlpha=1;
+ if(S.st==='lane'){ctx.fillStyle='#ffe9a8';ctx.font='800 15px system-ui';ctx.fillText(S.charging?'Let go to launch!':FINE?'Hold Space, let go to launch':'Hold, let go to launch',200,520);if(S.skill>=0){ctx.font='800 12px system-ui';ctx.fillStyle='#7be39a';ctx.fillText('🎯 Skill shot: land in the blinking lane',200,542)}ctx.font='22px system-ui';ctx.fillText('⤒',LANE_X,LANE_Y-30-8*pulse)}
  if(S.st==='q'||S.st==='done'||S.st==='intro'){ctx.fillStyle='#0b1120cc';ctx.fillRect(0,0,TW,TH)}
  }
 /* ---------- particle view (the "zoom" into the ball) ---------- */
@@ -745,25 +781,27 @@ function roundRect(c,x,y,w,h,r){c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo
 let RAF=0,last=0,acc=0,perfN=0,perfD=[];
 function wake(){if(!RAF){last=performance.now();RAF=requestAnimationFrame(frame)}}
 function frame(now){RAF=0;let dt=Math.min(.05,(now-last)/1000);last=now;TIME+=dt;
- perf(dt);if(S.st==='play'||S.st==='lane'){acc+=dt;let n=0;while(acc>=STEP&&n<20){physics(STEP);acc-=STEP;n++}if(n>=20)acc=0}else{acc=0;for(const f of FL){f.prev=f.a}}
- for(const s of stations)if(s.flash>0)s.flash=Math.max(0,s.flash-dt*4);
+ perf(dt);if(S.st==='play'||S.st==='lane'){acc+=dt;let n=0;while(acc>=STEP&&n<40){physics(STEP);acc-=STEP;n++}if(n>=40)acc=0}else{acc=0;for(const f of FL){f.prev=f.a}}
+ for(const s of stations)if(s.flash>0)s.flash=Math.max(0,s.flash-dt*4);if(S.shake>0)S.shake=Math.max(0,S.shake-dt);for(let k=POP.length-1;k>=0;k--)if((POP[k].k-=dt*1.1)<=0)POP.splice(k,1);
  if(S.st==='play'){S.litT+=dt;if(!S.allLit&&S.litT>12){S.allLit=true;toast('All bumpers lit! Hit any one.')}}
  zoomTick(dt);draw();if(S.st==='q')drawZoom();
- if(document.visibilityState!=='hidden'&&(S.st==='play'||S.st==='lane'||S.st==='q'))RAF=requestAnimationFrame(frame)}
+ if(document.visibilityState!=='hidden'&&(S.st==='play'||S.st==='lane'||S.st==='q'||S.shake>0||POP.length))RAF=requestAnimationFrame(frame)}
 /* slow-device check (same idea as party.v1.js): median frame of a group of 30; slower than ~40 fps → light mode for this visit */
 function perf(dt){if(LITE||S.st!=='play')return;perfD.push(dt);if(perfD.length<30)return;const m=perfD.sort((a,b)=>a-b)[15];perfD=[];if(m>1/40){if(++perfN>=2){LITE=true;try{sessionStorage.setItem('gaspinballLite','1')}catch(e){}size()}}else perfN=0}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 /* ---------- controls ---------- */
 const keys={};
-function flip(side,on){const f=FL[side];if(f.on!==on){f.on=on;if(on)sfx('flip')}$(side?'padR':'padL').classList.toggle('on',on);wake()}
+function flip(side,on){const f=FL[side];if(f.on!==on){f.on=on;if(on){sfx('flip');if(S.st==='play'&&!S.tilted){if(side)S.lanes.unshift(S.lanes.pop());else S.lanes.push(S.lanes.shift())}}}$(side?'padR':'padL').classList.toggle('on',on);wake()}
 const ptr=new Map();
-cv.addEventListener('pointerdown',e=>{ac();if(S.st==='lane'){launch();e.preventDefault();return}if(S.st!=='play')return;e.preventDefault();const r=cv.getBoundingClientRect(),side=e.clientX-r.left<r.width/2?0:1;ptr.set(e.pointerId,side);flip(side,true);try{cv.setPointerCapture(e.pointerId)}catch(x){}});
-const up=e=>{if(!ptr.has(e.pointerId))return;const side=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(![...ptr.values()].includes(side))flip(side,false)};
+cv.addEventListener('pointerdown',e=>{ac();if(S.st==='lane'){pullStart();ptr.set(e.pointerId,-1);e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}return}if(S.st!=='play')return;e.preventDefault();const r=cv.getBoundingClientRect(),side=e.clientX-r.left<r.width/2?0:1;ptr.set(e.pointerId,side);flip(side,true);try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+const up=e=>{if(!ptr.has(e.pointerId))return;const side=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(side<0){pullEnd();return}if(![...ptr.values()].includes(side))flip(side,false)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
-for(const [id,side] of [['padL',0],['padR',1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();ac();if(S.st==='lane'){launch();return}flip(side,true)});
+for(const [id,side] of [['padL',0],['padR',1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();ac();if(S.st==='lane'){launch(.8+Math.random()*.2);return}flip(side,true)});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>flip(side,false)));b.addEventListener('contextmenu',e=>e.preventDefault())}
-$('padGo').onclick=()=>launch();
-function padState(){$('padGo').disabled=S.st!=='lane';const on=S.st==='play'||S.st==='lane';$('padL').disabled=$('padR').disabled=!on}
+{const g=$('padGo');g.addEventListener('pointerdown',e=>{e.preventDefault();ac();if(S.st==='lane')pullStart();else if(S.st==='play')nudge()});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>g.addEventListener(t,()=>pullEnd()));g.addEventListener('contextmenu',e=>e.preventDefault());
+ g.addEventListener('click',e=>{if(e.detail===0){if(S.st==='lane')launch(.9);else if(S.st==='play')nudge()}})}
+function padState(){const g=$('padGo');g.disabled=!(S.st==='lane'||S.st==='play');g.innerHTML=S.st==='play'?'Nudge ⇡':'Launch ⤒';g.setAttribute('aria-label',S.st==='play'?'Nudge the table':'Launch: hold to pull the plunger, let go to launch');g.classList.toggle('nudge',S.st==='play');const on=S.st==='play'||S.st==='lane';$('padL').disabled=$('padR').disabled=!on}
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;
  if(t==='INPUT'){if(e.key==='Enter'&&e.target.id==='numIn'){e.preventDefault();S.done?closeQ():checkCalc()}return}
  if(t==='TEXTAREA'||t==='SELECT'||e.target.isContentEditable)return;
@@ -772,9 +810,10 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
  if(S.st!=='play'&&S.st!=='lane')return;
  const k=e.key;if(k==='z'||k==='Z'||k==='ArrowLeft'||e.code==='ShiftLeft'){e.preventDefault();flip(0,true)}
  else if(k==='/'||k==='?'||k==='ArrowRight'||e.code==='ShiftRight'){e.preventDefault();flip(1,true)}
- else if((k===' '||k==='ArrowDown'||k==='Enter')&&S.st==='lane'&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();launch()}
+ else if((k===' '||k==='ArrowDown'||k==='Enter')&&S.st==='lane'&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();if(k==='Enter')launch(.9);else if(!e.repeat)pullStart()}
+ else if((k==='x'||k==='X'||k==='.'||k==='ArrowUp')&&S.st==='play'){e.preventDefault();if(!e.repeat)nudge()}
  else if(k===' '&&e.target===cv)e.preventDefault()});
-document.addEventListener('keyup',e=>{const k=e.key;if(k==='z'||k==='Z'||k==='ArrowLeft'||e.code==='ShiftLeft')flip(0,false);if(k==='/'||k==='?'||k==='ArrowRight'||e.code==='ShiftRight')flip(1,false)});
+document.addEventListener('keyup',e=>{const k=e.key;if((k===' '||k==='ArrowDown')&&S.charging){e.preventDefault();pullEnd()}if(k==='z'||k==='Z'||k==='ArrowLeft'||e.code==='ShiftLeft')flip(0,false);if(k==='/'||k==='?'||k==='ArrowRight'||e.code==='ShiftRight')flip(1,false)});
 addEventListener('blur',()=>{flip(0,false);flip(1,false)});
 
 /* ======================= GAUGE, HUD, OVERLAYS ======================= */
@@ -841,7 +880,7 @@ function finishQ(shown,wrongFinal,why){const q=S.q;S.done=true;S.shown=shown;
  const qb=$('qBtns');if(qb)qb.remove();const inp=$('numIn');if(inp)inp.disabled=true;
  const firstTry=!S.missed&&!shown&&!wrongFinal;
  if(!S.missed&&!shown&&!wrongFinal)track({topic:q.topic,correct:true});else if(shown&&!S.missed)track({topic:q.topic,correct:false,slip:'shown'});
- S.answered++;if(firstTry){S.first++;S.combo++;J.correct++;J.best=Math.max(J.best,S.combo);if(q.kind==='predict')J.pred++;else J.calc++;if(q.kind==='calc'&&q.given.some(g=>g.temp))J.kelvin++;if(q.law==='dalton')J.dalton++}
+ S.answered++;if(firstTry){S.first++;S.combo++;if(S.combo%3===0&&S.mode!=='test')S.mbPend=true;J.correct++;J.best=Math.max(J.best,S.combo);if(q.kind==='predict')J.pred++;else J.calc++;if(q.kind==='calc'&&q.given.some(g=>g.temp))J.kelvin++;if(q.law==='dalton')J.dalton++}
  const pts=firstTry?(200+50*Math.min(S.combo-1,6))*S.mult:wrongFinal||shown?0:60;addScore(pts);
  xp(firstTry?10:shown?2:wrongFinal?1:4);S.res.push({topic:q.topic,law:q.lawKey,ok:firstTry});
  S.log.unshift({ok:firstTry,t:`${STN[q.station].ic} ${q.kind==='predict'?esc(q.topic)+': '+DIRW[q.answer]:esc(q.topic)+': '+fmtN(q.answer,q.sf)+' '+q.unit}`});renderLog();
@@ -859,7 +898,7 @@ function finishQ(shown,wrongFinal,why){const q=S.q;S.done=true;S.shown=shown;
 function closeQ(){if(S.st!=='q')return;const q=S.q;S.gas=Object.assign({},q.after);Z.on=false;ovHide();
  if(S.answered>=S.def.goal){endTable();return}
  S.st='play';const s=stations[S.qi];let nx=ball.x-s.x,ny=ball.y-s.y;const d=Math.hypot(nx,ny)||1;ball.vx=nx/d*420;ball.vy=ny/d*420-60;
- S.lit=S.qi;lightNext();gauge();hud();padState();wake();if(window.ddView)ddView.reveal($('pads'),{block:'nearest',keep:$('gauge'),behavior:'auto'})}
+ S.lit=S.qi;lightNext();gauge();hud();padState();if(S.mbPend){S.mbPend=false;mbStart()}wake();if(window.ddView)ddView.reveal($('pads'),{block:'nearest',keep:$('gauge'),behavior:'auto'})}
 function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,12).map(l=>`<li class="${l.ok?'':'x'}">${l.ok?'✅':'↩️'} ${l.t}</li>`).join(''):'<li class="empty">Nothing yet. Hit a glowing bumper!</li>'}
 /* ---------- tables, start and end ---------- */
 const levelList=()=>S.mode==='learn'?tablesFor(LEARN,S.course):S.mode==='tables'?tablesFor(TABLES,S.course):null;
@@ -868,8 +907,8 @@ function lvRow(){const L=levelList();if(!L){$('lvRow').innerHTML='';$('lvRow').c
   return `<button type="button" class="lv ${i===S.lv?'on':''}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.t)}">${i+1}<small>${st}</small></button>`}).join('');
  $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.i;ui.lv[S.mode]=S.lv;saveUI();setup()})}
 function setup(){ovHide();const L=levelList();if(L)S.lv=Math.max(0,Math.min(L.length-1,S.lv));S.def=L?L[S.lv]:tableFor(TEST,S.course);
- Object.assign(S,{st:'intro',score:0,combo:0,mult:1,answered:0,first:0,drains:0,q:null,lit:-1,litT:0,allLit:false,lanes:[0,0,0,0],log:[],res:[],gas:null,gate:false,done:false});
- Z.on=false;setStations();BG=null;ball.x=LANE_X;ball.y=LANE_Y;ball.vx=ball.vy=0;
+ Object.assign(S,{st:'intro',score:0,combo:0,mult:1,answered:0,first:0,drains:0,q:null,lit:-1,litT:0,allLit:false,lanes:[0,0,0,0],log:[],res:[],gas:null,done:false,tilt:0,tilted:false,save:0,pull:0,charging:false,skill:-1,skillT:0,shake:0,mbPend:false});
+ Z.on=false;setStations();BG=null;EX=[];POP.length=0;ball.x=LANE_X;ball.y=LANE_Y;ball.vx=ball.vy=0;ball.g=false;ball.tr=[];
  const m=MODES.find(x=>x.id===S.mode);$('modeTitle').innerHTML=S.mode==='test'?'Tilt Test<small>10 mixed questions · no hints · one try each</small>':`${S.mode==='learn'?'Table':'Table'} ${S.lv+1}: ${esc(S.def.t)}<small>${m.title}</small>`;
  lvRow();legend();hud();gauge();renderLog();padState();intro();draw();
  $('safeBtn').setAttribute('aria-pressed',S.safety);$('sndBtn').setAttribute('aria-pressed',SND)}
@@ -880,7 +919,7 @@ function intro(){const d=S.def;let h=por(S.mode==='test'?'gauge':'gus')+`<p clas
  h+=`<div class="stlist">${[...new Set(d.st)].map(t=>`<span>${STN[t].ic} <b>${STN[t].name}</b>: ${STN[t].does}</span>`).join('')}</div>`;
  if(S.mode==='learn'&&S.lv===0)h+='<p>Flip the ball into the <b>glowing</b> bumper. The game pauses so you can predict. Tap the left or right half of the table (or the buttons) to flip.</p>';
  h+=`<button type="button" class="dd-btn" id="goBtn">Start ▶</button>`;ovShow(h,true);
- $('goBtn').onclick=()=>{ac();ovHide();S.st='lane';S.t0=Date.now();lightNext();padState();wake();if(window.ddView)ddView.reveal($('pads'),{block:'nearest',keep:$('gauge'),behavior:'auto'});cv.focus({preventScroll:true})}}
+ $('goBtn').onclick=()=>{ac();ovHide();skillArm();S.st='lane';S.t0=Date.now();lightNext();padState();wake();if(window.ddView)ddView.reveal($('pads'),{block:'nearest',keep:$('gauge'),behavior:'auto'});cv.focus({preventScroll:true})}}
 function endTable(){const d=S.def;S.st='done';padState();gauge();sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti();
  const acc=S.first/d.goal,stars=acc>=.85?3:acc>=.6?2:1;J.big=Math.max(J.big,S.score);
  let h=por(S.mode!=='test'||S.first>=8?'gauge-cheer':'gauge')+`<p class="ovk">${S.mode==='test'?'Tilt Test report':'Table cleared!'}</p><h3 id="ovT">${esc(d.t)}</h3>`;
