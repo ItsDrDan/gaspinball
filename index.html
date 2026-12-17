@@ -136,6 +136,8 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .pad.launch{padding:0 14px;background:linear-gradient(180deg,#fff7e0,#ffe7a8);border-color:#e0bd55}
 .pad:disabled{opacity:.45}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
+.toprow{position:relative}.setw{position:static}.setpop{position:absolute;right:0;max-width:calc(100% - 4px);top:calc(100% + 6px);z-index:30;background:#fff;border:2px solid #dfe8ef;border-radius:14px;box-shadow:0 10px 24px #1a24381f;padding:10px 12px;display:grid;gap:10px;min-width:240px}.setpop[hidden]{display:none}
+.setrow{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.95rem}.setrow span{white-space:nowrap}.setrow input[type=range]{flex:1;min-width:110px;accent-color:#4b56d2;height:28px}.setrow input[type=checkbox]{width:22px;height:22px;accent-color:#4b56d2}.setrow b{min-width:40px;text-align:right;font-variant-numeric:tabular-nums}
 .keys{font-size:12.5px;color:var(--muted);text-align:center;margin:6px 0 0}
 .sidecol h3{margin:0 0 8px;font-size:18px;font-weight:900}
 .legend{display:grid;gap:6px;margin-bottom:12px}
@@ -204,7 +206,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 <nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
- <div class="toprow"><h2 id="modeTitle">Gas School</h2><div class="opts"><button type="button" class="dd-btn-quiet" id="safeBtn" aria-pressed="true">🛟 Safety bar</button><button type="button" class="dd-btn-quiet" id="sndBtn" aria-pressed="true">🔊 Sound</button></div></div>
+ <div class="toprow"><h2 id="modeTitle">Gas School</h2><div class="opts"><button type="button" class="dd-btn-quiet" id="safeBtn" aria-pressed="true">🛟 Safety bar</button><div class="setw"><button type="button" class="dd-btn-quiet" id="setBtn" aria-expanded="false" aria-controls="setPop">⚙️ Settings</button><div class="setpop" id="setPop" hidden><label class="setrow" for="volIn"><span>🔊 Volume</span><input type="range" id="volIn" min="0" max="100" step="5"><b id="volOut">80%</b></label><label class="setrow"><input type="checkbox" id="musIn"> <span>🎵 Music while you play</span></label></div></div></div></div>
  <div class="lvrow" id="lvRow" role="group" aria-label="Tables"></div>
  <div class="hud" id="hud"><span class="stat s1"><b id="hScore">0</b><small>⭐ Score</small></span><span class="stat s2"><b id="hCombo">0</b><small>🔥 Combo</small></span><span class="stat s3"><b id="hMult">×1</b><small>🎯 Bonus</small></span><div class="goal" id="goal"></div></div>
  <div class="play">
@@ -214,7 +216,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
    <div class="boardwrap" id="boardwrap"><canvas id="table" tabindex="0" aria-label="Pinball table. Tap the left or right half to flip. The ball is a gas sample."></canvas>
     <div class="ov mid hidden" id="ov" role="region" aria-labelledby="ovT"></div></div>
    <div class="pads" id="pads"><button type="button" class="pad" id="padL" aria-label="Left flipper">◀ Flip</button><button type="button" class="pad launch" id="padGo">Launch ⤒</button><button type="button" class="pad" id="padR" aria-label="Right flipper">Flip ▶</button></div>
-   <p class="keys" id="keys">Keys: Z or ← left · / or → right · hold Space to launch · X or ↑ nudge</p>
+   <p class="keys" id="keys">Keys: A or ← left flipper · D or → right flipper · hold S, ↓ or Space to launch · W or ↑ nudge</p>
    <div class="sr" id="sr" role="status" aria-live="polite"></div>
   </div>
   <div class="sidecol"><h3>🎱 Bumpers on this table</h3><div class="legend" id="legend"></div><h3>📓 Lab notebook</h3><ol class="log" id="log"></ol><p class="tip">Every prediction and answer goes here.</p></div>
@@ -569,8 +571,8 @@ const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in orde
  ['#dmd','The score display: your score, questions done (Q), your answer bonus (X) and big moments.'],
  ['#gauge','This is your ball: a gas sample. It shows P, V, T and n. 🔒 marks what can’t change.'],
  ['#boardwrap','Tap the left or right half of the table to flip. Hit the glowing bumper to charge the 🧪 Gas Lab, then shoot the ball into the Lab for a question. The ramp, the P-V-T targets and the top lanes score bonuses. Ball size = V, color = T, dots = n, rim = P. The gas changes how the ball plays: bigger, hotter or heavier.'],
- ['#pads','Or use these buttons. Hold Launch to pull the plunger, let go to shoot. While you play, the middle button nudges the table (too many = TILT). Keys: Z or ←, / or →, hold Space, X to nudge.'],
- ['#legend','What each bumper does to the gas.'],['#safeBtn','The safety bar stops the ball from draining. Turn it off for a challenge.'],['#sndBtn','Sound: tap to go from sound + music, to sound only, to off.'],['#journey','Your XP, level and badges.']];
+ ['#pads','Or use these buttons. Hold Launch to pull the plunger, let go to shoot. While you play, the middle button nudges the table (too many = TILT). Keys: A or ← left, D or → right, hold S, ↓ or Space to launch, W or ↑ to nudge.'],
+ ['#legend','What each bumper does to the gas.'],['#safeBtn','The safety bar stops the ball from draining. Turn it off for a challenge.'],['#setBtn','⚙️ Settings: sound volume and music.'],['#journey','Your XP, level and badges.']];
 const REFERENCE=[['Kinetic molecular theory','Gas particles move fast in straight lines and bounce off the walls. Hits on the walls = pressure. Average kinetic energy ∝ <i>T</i> (in K).'],
  ['Boyle’s law (T, n fixed)','<i>P</i><sub>1</sub><i>V</i><sub>1</sub> = <i>P</i><sub>2</sub><i>V</i><sub>2</sub> · inverse'],['Charles’s law (P, n fixed)','<i>V</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>V</i><sub>2</sub>/<i>T</i><sub>2</sub> · direct'],
  ['Gay-Lussac’s law (V, n fixed)','<i>P</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>P</i><sub>2</sub>/<i>T</i><sub>2</sub> · direct'],['Avogadro’s law (P, T fixed)','<i>V</i><sub>1</sub>/<i>n</i><sub>1</sub> = <i>V</i><sub>2</sub>/<i>n</i><sub>2</sub> · direct'],
@@ -597,9 +599,9 @@ function sr(t){const e=$('sr');e.textContent='';setTimeout(()=>e.textContent=Str
 /* ---------- sound (made in code; ?mute=1 silences it through embed.js) ----------
    v1.6: arcade cabinet sound. Every sound goes through a small reverb "cabinet" and a compressor.
    Music: an original 16-bar synth loop that plays while the ball is in play (Sound button: sound + music → sound only → off). */
-let AC=null,SND=ui.snd!==false,MUSIC=ui.mus!==false,BUS=null,NOISE=null,TGT=null;
+let VOL=typeof ui.vol==='number'?Math.max(0,Math.min(1,ui.vol)):(ui.snd===false?0:.8),SND=VOL>0,MUSIC=ui.mus!==false,AC=null,MASTER=null,BUS=null,NOISE=null,TGT=null;
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'&&!window.ddMuted)AC.resume().catch(()=>{});return AC}
-function bus(){if(BUS)return BUS;const a=AC,m=a.createGain(),cp=a.createDynamicsCompressor(),cv2=a.createConvolver(),wet=a.createGain();m.gain.value=.9;cp.threshold.value=-14;cp.ratio.value=4;
+function bus(){if(BUS)return BUS;const a=AC,m=MASTER=a.createGain(),cp=a.createDynamicsCompressor(),cv2=a.createConvolver(),wet=a.createGain();m.gain.value=VOL*1.1;cp.threshold.value=-14;cp.ratio.value=4;
  const len=Math.round(a.sampleRate*1.3),ir=a.createBuffer(2,len,a.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}cv2.buffer=ir;wet.gain.value=.22;
  BUS=a.createGain();BUS.connect(m);BUS.connect(wet);wet.connect(cv2);cv2.connect(m);m.connect(cp);cp.connect(a.destination);
  NOISE=a.createBuffer(1,a.sampleRate,a.sampleRate);const nd=NOISE.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;return BUS}
@@ -652,7 +654,8 @@ function musStart(){if(MUS.on||quiet()||!MUSIC)return;const a=ac();if(!a||a.stat
 function musStop(){if(!MUS.on)return;MUS.on=false;clearTimeout(MUS.timer);if(AC&&MUS.g){MUS.g.gain.cancelScheduledValues(AC.currentTime);MUS.g.gain.setTargetAtTime(.0001,AC.currentTime,.08)}}
 function audioTick(){if((S.st==='play'||S.st==='lane')&&document.visibilityState!=='hidden')musStart();else musStop();rollSnd()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')musStop()});
-function sndLabel(){const b=$('sndBtn');if(!b)return;b.textContent=!SND?'🔇 Sound off':MUSIC?'🔊 Sound + music':'🔉 Sound, no music';b.setAttribute('aria-pressed',SND)}
+function sndLabel(){const v=$('volIn');if(!v)return;v.value=Math.round(VOL*100);$('volOut').textContent=VOL?Math.round(VOL*100)+'%':'Off';$('musIn').checked=MUSIC;$('setBtn').textContent=VOL?'⚙️ Settings':'⚙️ Settings 🔇'}
+function setVol(v){VOL=v;SND=v>0;ui.vol=v;ui.snd=SND;saveUI();if(MASTER&&AC)MASTER.gain.setTargetAtTime(v*1.1,AC.currentTime,.03);if(!SND)musStop();sndLabel()}
 /* ---------- journey (XP, badges) ---------- */
 const JK=GAME_KEY+'-journey',jBlank=()=>({v:1,xp:0,correct:0,best:0,pred:0,calc:0,kelvin:0,dalton:0,learn:{},tables:{},test:0,lanes:0,big:0,badges:{}});
 let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
@@ -1058,12 +1061,12 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
  if(S.st==='q'){if(!S.done&&S.q.kind==='predict'&&/^[123]$/.test(e.key)){const b=$('ov').querySelectorAll('.nopt')[e.key-1];if(b&&!b.disabled)b.click();return}
   if(e.key==='Enter'&&S.done&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();closeQ()}return}
  if(S.st!=='play'&&S.st!=='lane')return;
- const k=e.key;if(k==='z'||k==='Z'||k==='ArrowLeft'||e.code==='ShiftLeft'){e.preventDefault();flip(0,true)}
- else if(k==='/'||k==='?'||k==='ArrowRight'||e.code==='ShiftRight'){e.preventDefault();flip(1,true)}
- else if((k===' '||k==='ArrowDown'||k==='Enter')&&S.st==='lane'&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();if(k==='Enter')launch(.9);else if(!e.repeat)pullStart()}
- else if((k==='x'||k==='X'||k==='.'||k==='ArrowUp')&&S.st==='play'){e.preventDefault();if(!e.repeat)nudge()}
+ const k=e.key,c=e.code;if(k==='z'||k==='Z'||k==='ArrowLeft'||c==='KeyA'||c==='ShiftLeft'){e.preventDefault();flip(0,true)}
+ else if(k==='/'||k==='?'||k==='ArrowRight'||c==='KeyD'||c==='ShiftRight'){e.preventDefault();flip(1,true)}
+ else if((k===' '||k==='ArrowDown'||c==='KeyS'||k==='Enter')&&S.st==='lane'&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();if(k==='Enter')launch(.9);else if(!e.repeat)pullStart()}
+ else if((k==='x'||k==='X'||k==='.'||k==='ArrowUp'||c==='KeyW')&&S.st==='play'){e.preventDefault();if(!e.repeat)nudge()}
  else if(k===' '&&e.target===cv)e.preventDefault()});
-document.addEventListener('keyup',e=>{const k=e.key;if((k===' '||k==='ArrowDown')&&S.charging){e.preventDefault();pullEnd()}if(k==='z'||k==='Z'||k==='ArrowLeft'||e.code==='ShiftLeft')flip(0,false);if(k==='/'||k==='?'||k==='ArrowRight'||e.code==='ShiftRight')flip(1,false)});
+document.addEventListener('keyup',e=>{const k=e.key,c=e.code;if((k===' '||k==='ArrowDown'||c==='KeyS')&&S.charging){e.preventDefault();pullEnd()}if(k==='z'||k==='Z'||k==='ArrowLeft'||c==='KeyA'||c==='ShiftLeft')flip(0,false);if(k==='/'||k==='?'||k==='ArrowRight'||c==='KeyD'||c==='ShiftRight')flip(1,false)});
 addEventListener('blur',()=>{flip(0,false);flip(1,false)});
 
 /* ======================= GAUGE, HUD, OVERLAYS ======================= */
@@ -1205,7 +1208,11 @@ function video(){const v=S.q&&VIDEO_FOR[S.q.video];const src=v?`https://www.yout
 function openVideo(){$('videoPanel').open=true;$('player').src=$('player').dataset.want;if(window.ddView)ddView.reveal($('videoPanel'),{block:'start'})}
 $('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src)$('player').src=$('player').dataset.want||''});
 $('safeBtn').onclick=()=>{S.safety=!S.safety;ui.safety=S.safety;saveUI();$('safeBtn').setAttribute('aria-pressed',S.safety);toast(S.safety?'🛟 Safety bar on: no drains':'Safety bar off: a drain costs 100 points');draw()};
-$('sndBtn').onclick=()=>{if(SND&&MUSIC)MUSIC=false;else if(SND)SND=false;else{SND=true;MUSIC=true}ui.snd=SND;ui.mus=MUSIC;saveUI();if(!SND||!MUSIC)musStop();sndLabel();if(SND){ac();sfx('lit')}};
+$('setBtn').onclick=()=>{const p=$('setPop'),open=p.hidden;p.hidden=!open;$('setBtn').setAttribute('aria-expanded',open);if(open){ac();$('volIn').focus()}};
+document.addEventListener('pointerdown',e=>{const w=$('setPop');if(!w.hidden&&!e.target.closest('.setw')){w.hidden=true;$('setBtn').setAttribute('aria-expanded','false')}});
+$('setPop').addEventListener('keydown',e=>{if(e.key==='Escape'){$('setPop').hidden=true;$('setBtn').setAttribute('aria-expanded','false');$('setBtn').focus()}});
+$('volIn').oninput=e=>{ac();setVol(+e.target.value/100)};$('volIn').onchange=()=>{if(SND)sfx('lit')};
+$('musIn').onchange=e=>{MUSIC=e.target.checked;ui.mus=MUSIC;saveUI();if(!MUSIC)musStop()};
 {let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ();lvRow()}}
 if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true}
 if(!FINE)$('keys').classList.add('hidden');
