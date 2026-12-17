@@ -30,7 +30,7 @@
     "prediction",
     "particle view"
   ],
-  "version": "1.3",
+  "version": "1.5",
   "status": "working",
   "provides": [
     {
@@ -39,14 +39,19 @@
       "use": "Copy the CORE block for any gas-law practice; tools/check.js loads it in Node and re-checks every answer, its sig figs, PV = nRT for every state and that no trap is within 3% of the answer"
     },
     {
-      "what": "Canvas pinball engine for phones: fixed 1/240 s physics in a 400×640 table (segments, round bumpers, capsule flippers that push with their surface speed, launch lane with one-way gate, ball saver), prerendered static layer, DPR capped at 2, rAF only while playing, slow-device switch to a lite mode (median frame check, like party.v1.js), tap-half-of-table and keyboard flippers",
+      "what": "Canvas pinball engine for phones: fixed 1/480 s physics in a 400×640 table (segments, round bumpers, capsule flippers that push with their surface speed, launch lane with one-way gate, ball saver), prerendered static layer, DPR capped at 2, rAF only while playing, slow-device switch to a lite mode (median frame check, like party.v1.js), tap-half-of-table and keyboard flippers",
       "where": "index.html (WALLS, wall, segHit, circHit, flipHit, physics, prerender, draw, frame, wake, the pointer and key handlers)",
-      "use": "Swap the stations and hitStation() for another topic to make a different pinball review game"
+      "use": "Swap the stations and hitStation() for another topic to make a different pinball review game; table layouts are data (LAYOUTS + applyLayout: bumpers, kickout hole, mirrored wire ramp, drop targets) and missions are MISSIONS (three shots in order)"
     },
     {
       "what": "Particle zoom view: a small canvas that shows a gas in a rigid tank, balloon, syringe or piston, with particle speed ∝ √T, container size from V, particle count from n, wall-hit flashes and a wall-hits-per-second bar, animating from a before state to an after state",
       "where": "index.html (Z, zoomStart, zoomTick, zoomGas, drawZoom)",
       "use": "Call zoomStart({before, after, cont, station, kind}) and zoomGo() to animate any P-V-T-n change"
+    },
+    {
+      "what": "Headless game-physics bot test: Playwright opens a game, seeds Math.random per run (repeatable), serves shared itsdrdan.github.io files from the local clones, then a bot plays every level by calling the physics step directly (minutes of play in seconds) and checks pace, stuck or trapped balls, escapes and that each layout's features are reachable",
+      "where": "gaspinball/tools/sim.js",
+      "use": "Copy it for any canvas arcade game whose physics step can be called directly; change play() and the checks"
     }
   ]
 }

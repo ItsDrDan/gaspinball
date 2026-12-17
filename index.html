@@ -192,7 +192,9 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
  <li><b>Nudge</b> (the middle button, <b>X</b> or <b>↑</b>) bumps the table to free the ball. Too many nudges = <b>TILT</b>.</li>
  <li>Flipping moves the lit P-V-T-n lanes. Light all four for a bigger answer bonus.</li>
  <li>Questions come from the <b>🧪 Gas Lab</b>. Hit the glowing bumper to open it, then shoot the ball in.</li>
- <li>🎢 The <b>ramp</b> on the left: 3 ramps start multiball. Knock down all three <b>P-V-T targets</b> for ×2 on the next Gas Lab answer.</li>
+ <li>🏅 Each Pinball Table has a <b>mission</b>: three shots in order (shown under the top lanes) for +1500. The tables also change layout: the ramp can be on the left or the right.</li>
+ <li>🎱 The gas changes the ball: bigger V = bigger ball (harder to sink in the Gas Lab), hotter = bumpers kick harder, more n = heavier ball.</li>
+ <li>🎢 The <b>ramp</b>: 3 ramps start multiball. Knock down all three <b>P-V-T targets</b> for ×2 on the next Gas Lab answer.</li>
  <li>3 right answers in a row (first try) also starts 💥 <b>multiball</b>: every bumper is a jackpot.</li>
  <li>The ball shows the gas: <b>size = V</b>, <b>color = T</b> (blue cold, red hot), <b>dots = n</b>, <b>rim = P</b>.</li>
  <li>Look at the <b>🔒</b> tags first: they tell you what can't change.</li>
@@ -560,9 +562,9 @@ const MODES=[{id:'learn',title:'Gas School',short:'6 slow tables, one idea at a 
  {id:'tables',title:'Pinball Tables',short:'12 tables with goals and 3 stars',icon:'🎱',mb:'#e6f2ff',ma:'#82afd2',group:'Practice'},
  {id:'test',title:'Tilt Test',short:'10 mixed questions, no hints',icon:'🏆',mb:'#fde8ec',ma:'#d97a8f',group:'Test yourself'}];
 const GROUPS=['Learn','Practice','Test yourself'];
-const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Gas School, then Pinball Tables, then the Tilt Test.'],['#lvRow','Tables. Each one has a goal and up to 3 stars.'],
+const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Gas School, then Pinball Tables, then the Tilt Test.'],['#lvRow','Tables. Each one has a goal, up to 3 stars, its own layout and a 🏅 mission: three shots in order, shown under the top lanes.'],
  ['#gauge','This is your ball: a gas sample. It shows P, V, T and n. 🔒 marks what can’t change.'],
- ['#boardwrap','Tap the left or right half of the table to flip. Hit the glowing bumper to charge the 🧪 Gas Lab, then shoot the ball into the Lab for a question. The ramp, the P-V-T targets and the top lanes score bonuses. Ball size = V, color = T, dots = n, rim = P.'],
+ ['#boardwrap','Tap the left or right half of the table to flip. Hit the glowing bumper to charge the 🧪 Gas Lab, then shoot the ball into the Lab for a question. The ramp, the P-V-T targets and the top lanes score bonuses. Ball size = V, color = T, dots = n, rim = P. The gas changes how the ball plays: bigger, hotter or heavier.'],
  ['#pads','Or use these buttons. Hold Launch to pull the plunger, let go to shoot. While you play, the middle button nudges the table (too many = TILT). Keys: Z or ←, / or →, hold Space, X to nudge.'],
  ['#legend','What each bumper does to the gas.'],['#safeBtn','The safety bar stops the ball from draining. Turn it off for a challenge.'],['#journey','Your XP, level and badges.']];
 const REFERENCE=[['Kinetic molecular theory','Gas particles move fast in straight lines and bounce off the walls. Hits on the walls = pressure. Average kinetic energy ∝ <i>T</i> (in K).'],
@@ -593,7 +595,7 @@ let AC=null,SND=ui.snd!==false;
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'&&!window.ddMuted)AC.resume().catch(()=>{});return AC}
 function tone(f,d,type,v,when){const a=ac();if(!a||!SND)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
 let lastBump=0;
-function sfx(k){if(!SND)return;try{
+function sfx(k){if(!SND||window.ddMuted)return;try{
  if(k==='bump'){const n=performance.now();if(n-lastBump<60)return;lastBump=n;tone(660+Math.random()*120,.09,'triangle',.05)}
  else if(k==='flip')tone(180,.05,'square',.02);else if(k==='lane')tone(990,.08,'sine',.05);
  else if(k==='lit'){tone(784,.12,'triangle',.06);tone(1175,.18,'triangle',.05,.07)}
@@ -628,17 +630,53 @@ const WALLS=[];const wall=(ax,ay,bx,by,e,kick,k)=>WALLS.push({ax,ay,bx,by,e:e==n
 wall(8,110,8,470);wall(396,110,396,640);wall(372,150,372,640,.3);wall(372,622,396,622,.05);
 wall(8,462,124,552,.3);wall(372,463,275,553,.3);wall(118,566,118,700,.2);wall(282,566,282,700,.2);
 wall(58,400,100,498,.5,300,'sling');wall(58,400,58,462,.4);wall(58,462,100,498,.4);
-wall(342,400,300,498,.5,300,'sling');wall(342,400,342,462,.4);wall(342,462,300,498,.4);
+wall(342,400,302,490,.5,300,'sling');wall(342,400,342,452,.4);wall(342,452,302,490,.4);  /* right inlane kept 28 wide so the biggest ball (r 11.5) can't wedge */
 const GATE={ax:372,ay:150,bx:372,by:60,e:.4,kick:0};const SAFE={ax:118,ay:630,bx:282,by:630,e:.2,kick:560};
-const SPOS=[[165,150],[245,150],[205,208],[100,162],[310,186]];
 const POSTS=[];
-/* Gas Lab: the kickout hole. Questions only come from here. */
-const LAB={x:200,y:318,r:15};
-/* left ramp: an entry lane on the left wall, then a wire ramp over the top to the right inlane */
-const RAMP_IN={x0:108,x1:166,y:290};
-const RAMP_PATH=[[137,286],[98,252],[54,200],[40,130],[78,70],[150,38],[230,34],[300,50],[345,100],[358,170],[358,300],[360,452]];
-/* P-V-T drop targets on the right */
-const DROPS=[{x:238,y:290,up:true,l:'P'},{x:264,y:290,up:true,l:'V'},{x:290,y:290,up:true,l:'T'}];
+/* ---------- table layouts (data) ----------
+ Each layout places the bumpers, the 🧪 Gas Lab (the kickout hole: questions only come from here), the wire ramp
+ and the P-V-T drop targets. The base ramp/targets are drawn for a left ramp; mirror:true flips them to the right.
+ Pinball Tables rotate through the layouts (layoutFor); Gas School and the Tilt Test use 'classic'.
+ tools/sim.js plays every table headless and checks each layout (question pace, ramp and targets reachable, no stuck ball). */
+const LAYOUTS={
+ classic:{name:'Classic',mirror:false,lab:[200,318],bump:[[165,150],[245,150],[205,208],[100,162],[310,186]]},
+ mirror:{name:'Mirror',mirror:true,lab:[200,318],bump:[[155,150],[235,150],[195,208],[300,162],[90,186]]},
+ tower:{name:'Tower',mirror:false,lab:[200,270],bump:[[138,138],[262,138],[200,172],[92,200],[318,212]]}};
+const LAYOUT_CYCLE=['classic','mirror','tower'];
+const RAMP_BASE=[[137,286],[98,252],[54,200],[40,130],[78,70],[150,38],[230,34],[300,50],[345,100],[358,170],[358,300],[360,452]];
+const RIN_BASE={x0:108,x1:166,y:290},DROP_BASE=[238,264,290],DROP_Y=290;
+const LAB={x:200,y:318,r:15},RAMP_IN={x0:0,x1:0,y:0},RAMP_PATH=[],DROPS=[];
+let SPOS=[],LAYOUT=LAYOUTS.classic;
+function layoutFor(){if(S.mode!=='tables')return 'classic';return LAYOUT_CYCLE[S.lv%LAYOUT_CYCLE.length]}
+function applyLayout(id){const L=LAYOUTS[id]||LAYOUTS.classic;LAYOUT=L;const mx=x=>L.mirror?TW-x:x;
+ RAMP_PATH.length=0;for(const q of RAMP_BASE)RAMP_PATH.push([mx(q[0]),q[1]]);
+ RAMP_IN.x0=L.mirror?TW-RIN_BASE.x1:RIN_BASE.x0;RAMP_IN.x1=L.mirror?TW-RIN_BASE.x0:RIN_BASE.x1;RAMP_IN.y=RIN_BASE.y;
+ DROPS.length=0;DROP_BASE.map(mx).sort((a,b)=>a-b).forEach((x,i)=>DROPS.push({x,y:DROP_Y,up:true,l:'PVT'[i]}));
+ LAB.x=L.lab[0];LAB.y=L.lab[1];SPOS=L.bump;BG=null}
+/* ---------- missions: three shots in order, one per Pinball Table ---------- */
+const MISSIONS={boyle:['Squeeze Play',['st:squeeze','ramp','lab']],charles:['Warm Balloon',['st:heat','st:heat','ramp']],
+ gay:['Pressure Cooker',['st:heat','drops','lab']],avog:['Fill It Up',['st:pump','st:pump','ramp']],predict:['Fortune Run',['ramp','drops','lab']],
+ kelvin:['Absolute Zero Dash',['st:ice','st:ice','drops']],combined:['Double Change',['st:heat','st:squeeze','lab']],
+ ideal:['Gauge Check',['st:gauge','ramp','drops']],mass:['Weigh Station',['drops','st:gauge','lab']],units:['Unit Shuffle',['st:squeeze','st:heat','ramp']],
+ dalton:['Partial Party',['st:mixer','drops','ramp']],finale:['Grand Tour',['ramp','drops','st:heat','lab']]};
+function missionFor(d){const m=S.mode==='tables'&&MISSIONS[d.id];if(!m)return null;
+ return {name:m[0],steps:m[1].map(k=>k.indexOf('st:')===0&&d.st.indexOf(k.slice(3))<0?'ramp':k),k:0,done:false}}
+const MS_IC={ramp:'🎢',drops:'🎯',lab:'🧪'};
+function msIcon(k){return k.indexOf('st:')===0?STN[k.slice(3)].ic:MS_IC[k]}
+function msWord(k){return k.indexOf('st:')===0?STN[k.slice(3)].name:{ramp:'ramp',drops:'P-V-T targets',lab:'Gas Lab'}[k]}
+function mission(k){const m=S.ms;if(!m||m.done||m.steps[m.k]!==k)return;m.k++;sfx('lane');
+ if(m.k>=m.steps.length){m.done=true;addScore(1500);pop(200,96,'MISSION +1500','#7be39a');toast(`🏅 Mission complete: ${m.name}! +1500`);sfx('win');S.shake=.3;J.missions=J.missions||{};J.missions[S.def.id]=1;saveJ()}
+ else toast(`🏅 ${m.name}: ${m.k} of ${m.steps.length}. Next: ${msIcon(m.steps[m.k])} ${msWord(m.steps[m.k])}`)}
+/* ---------- the gas changes the ball (V → size, T → bounce, n → weight) ---------- */
+let GP={heat:1,mass:1,ks:1};
+function gasPhys(){const g=S.gas||REF,c=(v,a,b)=>Math.max(a,Math.min(b,v));const heat=c(Math.sqrt(g.T/REF.T),.8,1.3),mass=c(Math.sqrt(g.n/REF.n),.8,1.3);GP={heat,mass,ks:heat/mass}}
+function labCap(){return S.labT>20?24:LAB.r+Math.min(5,S.labT*.25)}
+function labPullR(){return Math.min(150,70+S.labT*3)}
+function labPullA(){return Math.min(1500,400+S.labT*45)}
+function labMax(){return Math.max(900,Math.min(2000,1300*Math.pow(10/ball.r,2)))}
+function gasNote(a,b){if(!a||!b)return '';const ch=[['V',b.V/a.V,'Bigger ball: a harder fit in the Gas Lab','Smaller ball: an easier fit in the Gas Lab'],
+ ['T',b.T/a.T,'Hotter gas: bumpers kick it harder','Colder gas: slower bounces'],['n',b.n/a.n,'More gas: a heavier ball','Less gas: a lighter, jumpier ball']]
+ .filter(x=>Math.abs(Math.log(x[1]))>.04).sort((x,y)=>Math.abs(Math.log(y[1]))-Math.abs(Math.log(x[1])));return ch.length?(ch[0][1]>1?ch[0][2]:ch[0][3]):''}
 const LANES=[{x:150,l:'P'},{x:184,l:'V'},{x:218,l:'T'},{x:252,l:'n'}],LANE_Y0=60;
 const FL=[{px:118,py:560,s:1,a:.52,prev:.52,L:66,on:false},{px:282,py:560,s:-1,a:.52,prev:.52,L:66,on:false}];
 const REST=.52,UPA=-.45;
@@ -650,18 +688,23 @@ let stations=[];
 function setStations(){stations=S.def.st.map((t,i)=>({t,x:SPOS[i][0],y:SPOS[i][1],r:i>=3?19:23,flash:0}))}
 /* ---------- physics ---------- */
 function segHit(b,s){const dx=s.bx-s.ax,dy=s.by-s.ay,L2=dx*dx+dy*dy;let t=((b.x-s.ax)*dx+(b.y-s.ay)*dy)/L2;t=t<0?0:t>1?1:t;const cx=s.ax+t*dx,cy=s.ay+t*dy;let nx=b.x-cx,ny=b.y-cy;const d=Math.hypot(nx,ny);
- if(d>=b.r||d===0)return false;nx/=d;ny/=d;b.x=cx+nx*b.r;b.y=cy+ny*b.r;const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=(1+s.e)*vn*nx;b.vy-=(1+s.e)*vn*ny;if(s.kick){b.vx+=nx*s.kick;b.vy+=ny*s.kick;return true}}return false}
+ if(d>=b.r||d===0)return false;nx/=d;ny/=d;b.x=cx+nx*b.r;b.y=cy+ny*b.r;const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=(1+s.e)*vn*nx;b.vy-=(1+s.e)*vn*ny;if(s.kick&&vn<-140){const k=s.kick*GP.ks*(.8+Math.random()*.3);b.vx+=nx*k;b.vy+=ny*k+60;return true}}return false}
 function circHit(b,c,kick,e){let nx=b.x-c.x,ny=b.y-c.y;const d=Math.hypot(nx,ny),rr=b.r+c.r;if(d>=rr||d===0)return false;nx/=d;ny/=d;b.x=c.x+nx*rr;b.y=c.y+ny*rr;const vn=b.vx*nx+b.vy*ny;if(vn>=0)return false;
  b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;if(kick){const v2=b.vx*nx+b.vy*ny;if(v2<kick){b.vx+=(kick-v2)*nx;b.vy+=(kick-v2)*ny}}return true}
 function flipHit(b,f,dt){const ca=Math.cos(f.a),sa=Math.sin(f.a),dx=f.L*f.s*ca,dy=f.L*sa;let t=((b.x-f.px)*dx+(b.y-f.py)*dy)/(f.L*f.L);t=t<0?0:t>1?1:t;
  const cx=f.px+t*dx,cy=f.py+t*dy,rad=10-4*t;let nx=b.x-cx,ny=b.y-cy;const d=Math.hypot(nx,ny);if(d>=b.r+rad||d===0)return;nx/=d;ny/=d;b.x=cx+nx*(b.r+rad);b.y=cy+ny*(b.r+rad);
- const w=(f.a-f.prev)/dt,vsx=-w*t*f.L*f.s*sa,vsy=w*t*f.L*ca,rvx=b.vx-vsx,rvy=b.vy-vsy,vn=rvx*nx+rvy*ny;if(vn<0){const e=Math.abs(w)>2?.3:.08;b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny}}
+ const w=(f.a-f.prev)/dt,vsx=-w*t*f.L*f.s*sa,vsy=w*t*f.L*ca,rvx=b.vx-vsx,rvy=b.vy-vsy,vn=rvx*nx+rvy*ny;if(vn<0){const e=Math.abs(w)>2?.3:.08;b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;
+  /* Lab assist: after the Gas Lab has been open a long time, the next real flipper shot is aimed into it */
+  if(S.labAssist&&b===ball&&Math.abs(w)>2&&S.charged>=0&&b.y>LAB.y+60){S.labAssist=false;S.assistAt=S.labT+6;S.assists=(S.assists||0)+1;const g=grav(),dy=b.y-LAB.y,vy=-Math.sqrt(2*g*(dy+24)),tt=(-vy+Math.sqrt(vy*vy-2*g*dy))/g;b.vy=vy;b.vx=(LAB.x-b.x)/tt;pop(LAB.x,LAB.y-34,'LAB ASSIST','#7be39a')}}}
 function grav(){return (S.mode==='learn'?700:860)*(RM?.85:1)}
 function physics(dt){
  for(const f of FL){f.prev=f.a;const tg=f.on&&!S.tilted?UPA:REST,sp=f.on&&!S.tilted?40:26;f.a+=Math.max(-sp*dt,Math.min(sp*dt,tg-f.a))}
  if(S.tilt>0)S.tilt=Math.max(0,S.tilt-dt*.4);if(S.save>0)S.save-=dt;if(S.skillT>0){S.skillT-=dt;if(S.skillT<=0)S.skill=-1}
  if(S.st==='lane'){if(S.charging)S.pull=Math.min(1,S.pull+dt/.9);ball.x=LANE_X;ball.y=LANE_Y+S.pull*16;ball.vx=ball.vy=0;return}
  if(S.st!=='play')return;
+ /* Gas Lab timers (here, not in frame(), so tools/sim.js runs them too) */
+ if(S.dropT>0){S.dropT-=dt;if(S.dropT<=0)for(const q of DROPS)q.up=true}
+ if(S.cool>0)S.cool-=dt;else if(S.charged<0){S.litT+=dt;if(!S.allLit&&S.litT>14){S.allLit=true;toast('All bumpers lit! Hit any one to charge the Gas Lab.')}else if(S.litT>28&&stations.length){S.charged=S.lit>=0?S.lit:0;S.labT=0;sfx('lit');toast('🧪 The Gas Lab opened on its own. Shoot the ball in!')}}else{S.labT+=dt;if(S.labT>20&&S.labT-dt<=20)toast('🧪 The Gas Lab door is wide open!');if(!S.labAssist&&S.labT>=S.assistAt){S.labAssist=true;if(S.assistAt===35)toast('🧪 Lab assist: your next flipper shot aims at the Gas Lab')}}
  const all=[ball].concat(EX);
  for(const b of all)if(ballStep(b,dt))return;
  if(all.length>1)for(let a=0;a<all.length;a++)for(let c=a+1;c<all.length;c++)ballPair(all[a],all[c]);
@@ -670,19 +713,23 @@ function physics(dt){
  else if(ball.y>TH+30){if(EX.length){Object.assign(ball,EX.shift());if(!EX.length)mbEnd()}else if(S.save>0&&!S.tilted&&!S.safety){S.save=0;toast('Ball saved! 🛟');sfx('lit');S.st='lane';ball.g=false;S.pull=0;launch(.9,true)}else drain()}}
 function ballStep(b,dt){
  if(b.ride){const R=b.ride;R.k+=dt*R.sp/1.05;const n=RAMP_PATH.length-1,f=Math.min(n,R.k*n),i=Math.min(n-1,Math.floor(f)),u=f-i,a=RAMP_PATH[i],c=RAMP_PATH[i+1];b.x=a[0]+(c[0]-a[0])*u;b.y=a[1]+(c[1]-a[1])*u;
-  if(R.k>=1){b.ride=null;b.vx=-70;b.vy=300;rampDone()}return false}
+  if(R.k>=1){b.ride=null;b.vx=LAYOUT.mirror?70:-70;b.vy=300;rampDone()}return false}
  b.vy+=grav()*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
  for(const w of WALLS)if(segHit(b,w)&&w.k==='sling'){sfx('bump');addScore(5);S.shake=Math.max(S.shake,.12)}
  if(b.g)segHit(b,GATE);else if(b.x<355&&b.y<300)b.g=true;
- if(S.safety&&b.y>SAFE.ay-b.r&&b.vy>0){b.x=200+(Math.random()-.5)*16;b.y=SAFE.ay-b.r-2;b.vx=(Math.random()-.5)*90;b.vy=-780;sfx('bump')}
+ if(S.safety&&b.y>SAFE.ay-b.r&&b.vy>0){b.x=200+(Math.random()-.5)*16;b.y=SAFE.ay-b.r-2;b.vx=(Math.random()-.5)*90;b.vy=-780;sfx('bump');
+  /* a Gas Lab left open a while: the safety bar lobs the ball at it */
+  if(S.charged>=0&&S.labT>20&&b===ball){const g=grav(),dy=b.y-LAB.y,vy=-Math.sqrt(2*g*(dy+18)),t=(-vy+Math.sqrt(vy*vy-2*g*dy))/g;b.vy=vy;b.vx=(LAB.x-b.x)/t}}
  for(const p of POSTS)if(circHit(b,p,0,.6))sfx('bump');
- for(let i=0;i<stations.length;i++){const s=stations[i];if(circHit(b,s,430,.5)){s.flash=1;sfx('bump');S.shake=Math.max(S.shake,.18);
+ for(let i=0;i<stations.length;i++){const s=stations[i];if(circHit(b,s,430*GP.ks,.5)){s.flash=1;sfx('bump');S.shake=Math.max(S.shake,.18);mission('st:'+s.t);
    if(EX.length){addScore(250);pop(s.x,s.y-s.r-8,'JACKPOT +250','#ffd84a')}else{addScore(10);pop(s.x,s.y-s.r-8,'+10')}
-   if(S.charged<0&&(S.allLit||i===S.lit)){S.charged=i;S.labT=0;addScore(50);sfx('lit');toast(`${STN[s.t].ic} ${STN[s.t].name} charged! Shoot the ball into the 🧪 Gas Lab.`)}}}
- {const dx=b.x-LAB.x,dy=b.y-LAB.y,d=Math.hypot(dx,dy),cap=S.labT>20?24:LAB.r;
-  if(S.charged>=0&&d<cap&&Math.hypot(b.vx,b.vy)<1300){if(b!==ball){const t=Object.assign({},ball);Object.assign(ball,b);Object.assign(b,t)}ball.x=LAB.x;ball.y=LAB.y;ball.vx=ball.vy=0;ball.tr=[];sfx('lane');hitStation(S.charged);return true}}
+   if(S.charged<0&&S.cool<=0&&(S.allLit||i===S.lit)){S.charged=i;S.labT=0;addScore(50);sfx('lit');toast(`${STN[s.t].ic} ${STN[s.t].name} charged! Shoot the ball into the 🧪 Gas Lab.`)}}}
+ {const dx=b.x-LAB.x,dy=b.y-LAB.y,d=Math.hypot(dx,dy),cap=labCap();
+  /* the open Gas Lab's vacuum pump pulls a nearby ball in, a little harder the longer it has been open */
+  if(S.charged>=0&&!b.ride&&d>1){const R=labPullR();if(d<R){const a=labPullA()*(1-d/R);b.vx-=dx/d*a*dt;b.vy-=dy/d*a*dt}}
+  if(S.charged>=0&&d<cap&&Math.hypot(b.vx,b.vy)<labMax()){mission('lab');if(b!==ball){const t=Object.assign({},ball);Object.assign(ball,b);Object.assign(b,t)}ball.x=LAB.x;ball.y=LAB.y;ball.vx=ball.vy=0;ball.tr=[];sfx('lane');hitStation(S.charged);return true}}
  for(const t of DROPS){if(!t.up)continue;if(Math.abs(b.x-t.x)<11+b.r*.5&&Math.abs(b.y-t.y)<b.r+4){t.up=false;b.vy=b.vy<0?Math.abs(b.vy)*.55+60:b.vy;addScore(75);pop(t.x,t.y+18,'+75');sfx('bump');
-   if(DROPS.every(q=>!q.up)){S.labX2=true;addScore(300);toast('P-V-T targets down! Next Gas Lab answer scores ×2');sfx('right');S.shake=.25;setTimeout(()=>{for(const q of DROPS)q.up=true},1600)}}}
+   if(DROPS.every(q=>!q.up)){mission('drops');S.labX2=true;addScore(300);toast('P-V-T targets down! Next Gas Lab answer scores ×2');sfx('right');S.shake=.25;S.dropT=1.6}}}
  if(b.vy<-250&&b.y<RAMP_IN.y&&b.y>RAMP_IN.y-14&&b.x>RAMP_IN.x0&&b.x<RAMP_IN.x1&&!b.ride){b.ride={k:0,sp:Math.min(1.6,Math.max(.9,-b.vy/900))};sfx('launch');return false}
  for(const f of FL)flipHit(b,f,dt);
  for(let i=0;i<4;i++){const L=LANES[i];if(Math.abs(b.x-L.x)<11&&Math.abs(b.y-LANE_Y0)<12){
@@ -693,13 +740,13 @@ function ballStep(b,dt){
  if(sp<18)b.stuck+=dt;else b.stuck=0;if(b.stuck>(b.y<530?2:4)&&!FL[0].on&&!FL[1].on){b.vx=(Math.random()-.5)*300;b.vy=-380;b.stuck=0}
  if(b.x>372&&b.y>LANE_Y-6&&sp<40){if(b===ball)b.lane=true;else{b.vy=-(1080+Math.random()*120);b.g=false}}
  return false}
-function rampDone(){const now=TIME;S.ramps++;let pts=100,msg='RAMP +100';if(now-S.rampT<6){pts=300;msg='RAMP COMBO +300'}S.rampT=now;addScore(pts);pop(330,150,msg,'#6fd3ff');S.shake=Math.max(S.shake,.15);
+function rampDone(){const now=TIME;S.ramps++;let pts=100,msg='RAMP +100';if(now-S.rampT<6){pts=300;msg='RAMP COMBO +300'}S.rampT=now;addScore(pts);pop(LAYOUT.mirror?70:330,150,msg,'#6fd3ff');mission('ramp');S.shake=Math.max(S.shake,.15);
  if(S.ramps%3===0&&S.mode!=='test'&&!EX.length){toast('🎢 3 ramps! Multiball!');mbStart()}else if(S.ramps%3===2)toast('🎢 One more ramp starts multiball')}
 function ballPair(a,c){if(a.ride||c.ride)return;let nx=c.x-a.x,ny=c.y-a.y;const d=Math.hypot(nx,ny),rr=a.r+c.r;if(d>=rr||d===0)return;nx/=d;ny/=d;const o=(rr-d)/2;a.x-=nx*o;a.y-=ny*o;c.x+=nx*o;c.y+=ny*o;
  const vn=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(vn<0){const k=-.95*vn;a.vx-=k*nx;a.vy-=k*ny;c.vx+=k*nx;c.vy+=k*ny}}
 function mbStart(){if(S.st!=='play'||EX.length)return;EX=[newBall(),newBall()];EX[1].vy-=80;toast('💥 Gas expansion! Multiball: every bumper is a jackpot');sfx('win');S.shake=.3;S.save=Math.max(S.save,8)}
 function mbEnd(){toast('Multiball over. Nice!')}
-function nudge(){if(S.st!=='play'||S.tilted)return;ac();S.tilt+=1;S.shake=.3;sfx('bump');for(const b of [ball].concat(EX)){b.vy-=170;b.vx+=(Math.random()-.5)*160}
+function nudge(){if(S.st!=='play'||S.tilted)return;ac();S.tilt+=1;S.shake=.3;sfx('bump');for(const b of [ball].concat(EX)){b.vy-=170/GP.mass;b.vx+=(Math.random()-.5)*160/GP.mass}
  if(S.tilt>2.6){S.tilted=true;toast('TILT! Flippers are off until this ball drains.');sfx('bad');for(const f of FL)f.on=false}else if(S.tilt>1.7)toast('⚠️ Careful: one more nudge and you TILT');wake()}
 function addScore(n){S.score=Math.max(0,S.score+n);hudScore()}
 function drain(){sfx('drain');S.drains++;S.combo=0;S.mult=1;S.tilted=false;S.tilt=0;addScore(-100);S.st='lane';ball.g=false;S.pull=0;S.charging=false;ball.x=LANE_X;ball.y=LANE_Y;ball.vx=ball.vy=0;ball.tr=[];skillArm();sr('Ball drained. Launch again.');hud();padState()}
@@ -709,7 +756,7 @@ function pullStart(){if(S.st!=='lane'||S.charging)return;ac();S.charging=true;S.
 function pullEnd(){if(!S.charging)return;const quick=performance.now()-S.pullT<160;launch(quick?.78+Math.random()*.22:S.pull)}
 /* ---------- lit bumpers ---------- */
 function lightNext(){const n=stations.length;let i;do{i=Math.floor(Math.random()*n)}while(n>1&&i===S.lit);S.lit=i;S.litT=0;S.allLit=false;sfx('lit')}
-function hitStation(i){S.st='q';S.qi=i;S.charged=-1;const s=stations[i];
+function hitStation(i){S.st='q';S.qi=i;S.charged=-1;S.labAssist=false;S.assistAt=35;const s=stations[i];
  let q;try{q=makeQ(s.t,S.def,S.course)}catch(e){console.error(e);S.st='play';return}
  S.q=q;S.missed=false;S.shown=false;S.hintN=S.mode==='learn'?1:0;S.done=false;S.t0=Date.now();
  zoomStart(q);gauge();showQ();sfx('lit')}
@@ -726,12 +773,12 @@ function prerender(){const c=document.createElement('canvas');c.width=cv.width;c
  g.fillStyle='#0f1526';g.fillRect(372,150,24,490);
  g.lineCap='round';g.strokeStyle='#6fd3ff';g.lineWidth=4;if(!LITE){g.shadowColor='#6fd3ff';g.shadowBlur=8}
  for(const w of WALLS){if(w.k==='sling')continue;g.beginPath();g.moveTo(w.ax,w.ay);g.lineTo(w.bx,w.by);g.stroke()}g.shadowBlur=0;
- for(const s of [[58,400,100,498,58,462],[342,400,300,498,342,462]]){g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3]);g.lineTo(s[4],s[5]);g.closePath();g.fillStyle='#ff8a73';g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}
+ for(const s of [[58,400,100,498,58,462],[342,400,302,490,342,452]]){g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3]);g.lineTo(s[4],s[5]);g.closePath();g.fillStyle='#ff8a73';g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}
  for(const p of POSTS){g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fillStyle='#c9d6ea';g.fill()}
  /* ramp: two wire rails + a glassy band */
  g.lineJoin='round';g.lineCap='round';const rp=()=>{g.beginPath();RAMP_PATH.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]))};
  rp();g.strokeStyle='#9fd3ff22';g.lineWidth=26;g.stroke();rp();g.strokeStyle='#cfe8ff99';g.lineWidth=2;g.setLineDash([2,6]);g.stroke();g.setLineDash([]);
- g.fillStyle='#9fd3ff';g.font='800 10px system-ui,sans-serif';g.textAlign='center';g.fillText('▲ RAMP',137,302);g.strokeStyle='#cfe8ff';g.lineWidth=3;g.beginPath();g.moveTo(RAMP_IN.x0,RAMP_IN.y);g.lineTo(RAMP_IN.x0+8,RAMP_IN.y-10);g.lineTo(RAMP_IN.x1-8,RAMP_IN.y-10);g.lineTo(RAMP_IN.x1,RAMP_IN.y);g.stroke();
+ g.fillStyle='#9fd3ff';g.font='800 10px system-ui,sans-serif';g.textAlign='center';g.fillText('▲ RAMP',(RAMP_IN.x0+RAMP_IN.x1)/2,RAMP_IN.y+12);g.strokeStyle='#cfe8ff';g.lineWidth=3;g.beginPath();g.moveTo(RAMP_IN.x0,RAMP_IN.y);g.lineTo(RAMP_IN.x0+8,RAMP_IN.y-10);g.lineTo(RAMP_IN.x1-8,RAMP_IN.y-10);g.lineTo(RAMP_IN.x1,RAMP_IN.y);g.stroke();
  /* drop-target slots */
  for(const t of DROPS){g.fillStyle='#0f1526';g.fillRect(t.x-12,t.y-3,24,9)}
  /* Gas Lab saucer */
@@ -754,9 +801,13 @@ function draw(){const w=cv.width,h=cv.height;if(!BG)prerender();const sh=S.shake
  /* lanes */
  ctx.textAlign='center';ctx.textBaseline='middle';
  for(let i=0;i<4;i++){const L=LANES[i];if(S.skill===i&&(S.st==='lane'||S.st==='play')&&Math.sin(TIME*12)>0){ctx.strokeStyle='#7be39a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(L.x,LANE_Y0,15,0,7);ctx.stroke()}ctx.fillStyle=S.lanes[i]?'#f7c968':'#2a3858';ctx.beginPath();ctx.arc(L.x,LANE_Y0,11,0,7);ctx.fill();ctx.fillStyle=S.lanes[i]?'#1a2438':'#9fb6d8';ctx.font='italic 800 13px Georgia,serif';ctx.fillText(L.l,L.x,LANE_Y0+1)}
+ /* mission strip */
+ if(S.ms&&(S.st==='play'||S.st==='lane')){const m=S.ms,n=m.steps.length,x0=200-(n-1)*15;ctx.font='12px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
+  for(let i=0;i<n;i++){const x=x0+i*30,done=m.done||i<m.k,next=!m.done&&i===m.k;ctx.fillStyle=done?'#2f8a55':'#1f2b47';ctx.beginPath();ctx.arc(x,94,11,0,7);ctx.fill();
+   if(next){ctx.strokeStyle='#7be39a';ctx.lineWidth=2;ctx.stroke()}ctx.globalAlpha=done||next?1:.7;ctx.fillText(msIcon(m.steps[i]),x,95);ctx.globalAlpha=1}}
  /* lit stations */
  const pulse=.5+.5*Math.sin(TIME*6);
- for(let i=0;i<stations.length;i++){const s=stations[i];const lit=S.charged<0&&(S.allLit||i===S.lit)&&(S.st==='play'||S.st==='lane');
+ for(let i=0;i<stations.length;i++){const s=stations[i];const lit=S.charged<0&&!(S.cool>0)&&(S.allLit||i===S.lit)&&(S.st==='play'||S.st==='lane');
   if(lit){ctx.lineWidth=3+3*pulse;ctx.strokeStyle='#ffd84a';if(!LITE){ctx.shadowColor='#ffd84a';ctx.shadowBlur=14}ctx.beginPath();ctx.arc(s.x,s.y,s.r+5,0,7);ctx.stroke();ctx.shadowBlur=0;
    ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.arc(s.x+s.r*.75,s.y-s.r*.75,9,0,7);ctx.fill();ctx.fillStyle='#1a2438';ctx.font='900 12px system-ui';ctx.fillText('?',s.x+s.r*.75,s.y-s.r*.75+1)}
   if(s.flash>0){ctx.globalAlpha=s.flash;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();ctx.globalAlpha=1}}
@@ -829,7 +880,6 @@ function wake(){if(!RAF){last=performance.now();RAF=requestAnimationFrame(frame)
 function frame(now){RAF=0;let dt=Math.min(.05,(now-last)/1000);last=now;TIME+=dt;
  perf(dt);if(S.st==='play'||S.st==='lane'){acc+=dt;let n=0;while(acc>=STEP&&n<40){physics(STEP);acc-=STEP;n++}if(n>=40)acc=0}else{acc=0;for(const f of FL){f.prev=f.a}}
  for(const s of stations)if(s.flash>0)s.flash=Math.max(0,s.flash-dt*4);if(S.shake>0)S.shake=Math.max(0,S.shake-dt);for(let k=POP.length-1;k>=0;k--)if((POP[k].k-=dt*1.1)<=0)POP.splice(k,1);
- if(S.st==='play'){if(S.charged<0){S.litT+=dt;if(!S.allLit&&S.litT>14){S.allLit=true;toast('All bumpers lit! Hit any one to charge the Gas Lab.')}}else{S.labT+=dt;if(S.labT>20&&S.labT-dt<=20)toast('🧪 The Gas Lab door is wide open!')}}
  zoomTick(dt);draw();if(S.st==='q')drawZoom();
  if(document.visibilityState!=='hidden'&&(S.st==='play'||S.st==='lane'||S.st==='q'||S.shake>0||POP.length))RAF=requestAnimationFrame(frame)}
 /* slow-device check (same idea as party.v1.js): median frame of a group of 30; slower than ~40 fps → light mode for this visit */
@@ -941,10 +991,10 @@ function finishQ(shown,wrongFinal,why){const q=S.q;S.done=true;S.shown=shown;
  zoomGo();gauge(true);hud();badgeCheck();
  if(firstTry&&window.ddParty&&S.combo>=3&&!RM)confetti();
  if(window.ddView)ddView.reveal($('playOn'),{keep:$('ovT')});setTimeout(()=>{if(FINE)$('playOn')&&$('playOn').focus({preventScroll:true})},50);sr(h)}
-function closeQ(){if(S.st!=='q')return;const q=S.q;S.gas=Object.assign({},q.after);Z.on=false;ovHide();
+function closeQ(){if(S.st!=='q')return;const q=S.q;const g0=S.gas||REF;S.gas=Object.assign({},q.after);gasPhys();const gn=gasNote(g0,S.gas);Z.on=false;ovHide();
  if(S.answered>=S.def.goal){endTable();return}
- S.st='play';ball.x=LAB.x;ball.y=LAB.y+LAB.r+ball.r+2;ball.vx=(Math.random()<.5?-1:1)*(120+Math.random()*120);ball.vy=360;S.shake=.2;sfx('bump');
- S.lit=S.qi;lightNext();gauge();hud();padState();if(S.mbPend){S.mbPend=false;mbStart()}wake();if(window.ddView)ddView.reveal($('pads'),{block:'nearest',keep:$('gauge'),behavior:'auto'})}
+ S.st='play';S.cool=8;ball.x=LAB.x;ball.y=LAB.y+LAB.r+ball.r+2;ball.vx=(Math.random()<.5?-1:1)*(120+Math.random()*120);ball.vy=360;S.shake=.2;sfx('bump');
+ S.lit=S.qi;lightNext();gauge();hud();padState();if(S.mbPend){S.mbPend=false;mbStart()}else if(gn)toast('🎱 '+gn);wake();if(window.ddView)ddView.reveal($('pads'),{block:'nearest',keep:$('gauge'),behavior:'auto'})}
 function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,12).map(l=>`<li class="${l.ok?'':'x'}">${l.ok?'✅':'↩️'} ${l.t}</li>`).join(''):'<li class="empty">Nothing yet. Charge a bumper, then sink the Gas Lab!</li>'}
 /* ---------- tables, start and end ---------- */
 const levelList=()=>S.mode==='learn'?tablesFor(LEARN,S.course):S.mode==='tables'?tablesFor(TABLES,S.course):null;
@@ -953,7 +1003,8 @@ function lvRow(){const L=levelList();if(!L){$('lvRow').innerHTML='';$('lvRow').c
   return `<button type="button" class="lv ${i===S.lv?'on':''}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.t)}">${i+1}<small>${st}</small></button>`}).join('');
  $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.i;ui.lv[S.mode]=S.lv;saveUI();setup()})}
 function setup(){ovHide();const L=levelList();if(L)S.lv=Math.max(0,Math.min(L.length-1,S.lv));S.def=L?L[S.lv]:tableFor(TEST,S.course);
- Object.assign(S,{st:'intro',score:0,combo:0,mult:1,answered:0,first:0,drains:0,q:null,lit:-1,litT:0,allLit:false,lanes:[0,0,0,0],log:[],res:[],gas:null,done:false,tilt:0,tilted:false,save:0,pull:0,charging:false,skill:-1,skillT:0,shake:0,mbPend:false,charged:-1,labT:0,labX2:false,x2now:false,ramps:0,rampT:-99});for(const t of DROPS)t.up=true;
+ Object.assign(S,{st:'intro',score:0,combo:0,mult:1,answered:0,first:0,drains:0,q:null,lit:-1,litT:0,allLit:false,lanes:[0,0,0,0],log:[],res:[],gas:null,done:false,tilt:0,tilted:false,save:0,pull:0,charging:false,skill:-1,skillT:0,shake:0,mbPend:false,labAssist:false,assistAt:35,cool:0,dropT:0,charged:-1,labT:0,labX2:false,x2now:false,ramps:0,rampT:-99});for(const t of DROPS)t.up=true;
+ applyLayout(layoutFor());S.ms=missionFor(S.def);gasPhys();
  Z.on=false;setStations();BG=null;EX=[];POP.length=0;ball.x=LANE_X;ball.y=LANE_Y;ball.vx=ball.vy=0;ball.g=false;ball.tr=[];
  const m=MODES.find(x=>x.id===S.mode);$('modeTitle').innerHTML=S.mode==='test'?'Tilt Test<small>10 mixed questions · no hints · one try each</small>':`${S.mode==='learn'?'Table':'Table'} ${S.lv+1}: ${esc(S.def.t)}<small>${m.title}</small>`;
  lvRow();legend();hud();gauge();renderLog();padState();intro();draw();
@@ -963,6 +1014,7 @@ function intro(){const d=S.def;const sc=seenOnce('arcade')?'arcade':S.mode==='le
  if(S.mode==='test')h+='<p>10 bumper questions from every gas law. <b>No hints and one try each.</b> Drains only cost points. You get a report at the end.</p>';
  h+=`<div class="ovgoal">🎯 Answer ${d.goal} Gas Lab questions${S.mode==='tables'?' · ⭐ stars for first-try answers':''}</div>`;
  h+=`<div class="stlist">${[...new Set(d.st)].map(t=>`<span>${STN[t].ic} <b>${STN[t].name}</b>: ${STN[t].does}</span>`).join('')}</div>`;
+ if(S.ms)h+=`<p class="tip">🏅 <b>Mission: ${S.ms.name}</b>: ${S.ms.steps.map(k=>msIcon(k)+' '+msWord(k)).join(' → ')}, in order, for +1500.${J.missions&&J.missions[d.id]?' ✓ Done before.':''} Table layout: <b>${LAYOUT.name}</b>.</p>`;
  if(S.mode==='learn'&&S.lv===0)h+='<p>1. Hit the <b>glowing</b> bumper to charge it. 2. Shoot the ball into the <b>🧪 Gas Lab</b> in the middle. The game pauses so you can predict. Tap the left or right half of the table (or the buttons) to flip.</p>';
  h+=`<button type="button" class="dd-btn" id="goBtn">Start ▶</button>`;ovShow(h,true);
  $('goBtn').onclick=()=>{ac();ovHide();skillArm();S.st='lane';S.t0=Date.now();lightNext();padState();wake();if(window.ddView)ddView.reveal($('pads'),{block:'nearest',keep:$('gauge'),behavior:'auto'});cv.focus({preventScroll:true})}}
