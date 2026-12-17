@@ -1,6 +1,6 @@
 # Gas Law Pinball art brief
 
-**Status (2026-12-16): 28 of 39 done and in the game (v1.3).** Done: A, B, C, D, E and badges 1–4 (ach-first, ach-s5, ach-lanes, ach-kelvin). Still to draw: badges 5–13 (ach-school, ach-pred, ach-calc, ach-s10, ach-stars, ach-dalton, ach-test, ach-big, ach-all) and G (bg-arcade, table-skin). ChatGPT ran out of image credits for the day; same chat, same style. When a badge arrives, add its id to `ART.ach` in index.html. Originals: Study Games/Art source zips/gaspinball-art-23.zip. **Note for the art run (2026-12-16):** the game is at v1.5 now, so the art release is v1.6, not v1.4. Also run `node tools/sim.js` (all tables must pass) after wiring in the table skin.
+**Status (2026-12-16): 28 of 39 done and in the game (v1.3).** Done: A, B, C, D, E and badges 1–4 (ach-first, ach-s5, ach-lanes, ach-kelvin). Still to draw: badges 5–13 (ach-school, ach-pred, ach-calc, ach-s10, ach-stars, ach-dalton, ach-test, ach-big, ach-all) and G (bg-arcade, table-skin). ChatGPT ran out of image credits for the day; same chat, same style. When a badge arrives, add its id to `ART.ach` in index.html. Originals: Study Games/Art source zips/gaspinball-art-23.zip. **Note for the art run (2026-12-16):** the game is at v1.6 now, so the art release is v1.7, not v1.4 (v1.6 was the arcade look and sound). Also run `node tools/sim.js` (all tables must pass) after wiring in the table skin.
 
 The game works without any of them. It draws its own table, ball and bumpers on the canvas and shows emoji on the bumpers, badges and mode tiles. When a picture arrives, I wire it in. A missing picture keeps the current look.
 
@@ -128,6 +128,7 @@ Each one is a round badge, 512 × 512, transparent outside the circle. Use bronz
   - badges go in BADGES
   - bumper icons are drawn into the static layer in `prerender()` in place of the emoji. Load them before the first draw and keep the emoji if one fails.
   - `table-skin` goes under the static layer; skip it in LITE mode if it slows the frame
+  - Since v1.6 the playfield is painted in code (`prerender()`: gas clouds, hex lattice, gauge decal, chrome rails). If `table-skin` arrives, draw it in place of the first fill and the gas-cloud blobs only, keep everything after them, and compare screenshots: if it looks busier or darker than v1.6, leave it out and say so.
   - the portraits go in the table intro, the win screen and the Tilt Test report
   - cutscenes go in the intro overlay the first time a player reaches each part (keep a "seen" list in J)
   - share.jpg goes in a new og:image tag (the page has none yet)
