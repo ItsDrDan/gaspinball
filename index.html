@@ -1206,7 +1206,7 @@ function intro(){const d=S.def;const sc=seenOnce('arcade')?'arcade':S.mode==='le
  if(S.ms)h+=`<p class="tip">🏅 <b>Mission: ${S.ms.name}</b>: ${S.ms.steps.map(k=>msIcon(k)+' '+msWord(k)).join(' → ')}, in order, for +1500.${J.missions&&J.missions[d.id]?' ✓ Done before.':''} Table layout: <b>${LAYOUT.name}</b>.</p>`;
  if(S.mode==='learn'&&S.lv===0)h+='<p>1. Hit the <b>glowing</b> bumper to charge it. 2. Shoot the ball into the <b>🧪 Gas Lab</b> in the middle. The game pauses so you can predict. Tap the left or right half of the table (or the buttons) to flip.</p>';
  h+=`<button type="button" class="dd-btn" id="goBtn">Start ▶</button>`;ovShow(h,true);
- $('goBtn').onclick=()=>{ac();ovHide();skillArm();S.st='lane';S.t0=Date.now();lightNext();padState();wake();if(window.ddView)ddView.reveal($('pads'),{block:'nearest',keep:$('gauge'),behavior:'auto'});cv.focus({preventScroll:true})}}
+ $('goBtn').onclick=()=>{ac();ovHide();skillArm();S.st='lane';S.t0=Date.now();lightNext();padState();wake();if(window.ddView)ddView.reveal(WIDE.matches?$('boardwrap'):$('dmd'),{block:'start',margin:4,behavior:'auto'});cv.focus({preventScroll:true})}}
 function endTable(){const d=S.def;S.st='done';padState();gauge();sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti();
  const acc=S.first/d.goal,stars=acc>=.85?3:acc>=.6?2:1;J.big=Math.max(J.big,S.score);
  if(S.mode==='learn')J.learn[d.id]=1;const sc=S.mode==='learn'&&LEARN.every(l=>J.learn[l.id])&&seenOnce('graduate')?'graduate':S.mode==='tables'&&d.id==='finale'&&seenOnce('finale')?'finale':'';
