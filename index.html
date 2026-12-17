@@ -73,7 +73,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .goal.done{background:#e9f7ee;border-color:#8fcf9f}
 .lvrow{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;margin:6px 0 0;scrollbar-width:thin}
 .lv{flex:0 0 auto;min-width:46px;min-height:46px;border-radius:12px;border:2px solid #d8d1c2;background:#fff;font-weight:900;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:3px 6px}
-.lv small{font-size:10.5px;color:#c9962b;letter-spacing:-.5px}
+.lv small{font-size:10.5px;color:#946300;letter-spacing:-.5px}
 .lv.on{background:#263840;color:#fff;border-color:#263840}.lv.on small{color:#f7c968}
 /* the gas gauge (what the ball is) */
 .gauge{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:4px;align-items:stretch;background:#18233a;color:#e9f1ff;border-radius:14px;padding:5px;margin-bottom:6px;font-variant-numeric:tabular-nums}
@@ -86,7 +86,14 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .gauge .gv .up{color:#ff9f8f}.gauge .gv .dn{color:#8fd0ff}
 /* play area */
 .play{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-@media(min-width:1100px){.play{grid-template-columns:minmax(0,auto) minmax(220px,1fr);align-items:start}}
+@media(min-width:1100px){.play{grid-template-columns:auto minmax(380px,1fr);align-items:start}}
+.sidetop{display:grid;gap:8px;margin-bottom:14px}.sidetop:empty{display:none}
+.sidetop .dmd{width:100%;height:auto;aspect-ratio:128/24;margin:6px 0 4px}.sidetop .gauge{width:100%!important;margin:0}
+.sidetop .ov{align-self:auto;border:2px solid #dfe8ef;box-shadow:0 8px 22px #1a24381f}
+@media(min-width:1600px){.app{max-width:min(1800px,96vw)}.main{grid-template-columns:minmax(0,1fr) 380px}}
+.rotate{display:none}@media(orientation:landscape) and (max-height:480px) and (pointer:coarse){.rotate{display:flex;position:absolute;inset:0;z-index:40;background:#0b1120f2;color:#fff;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:20px;padding:20px;border-radius:22px}}
+.lv.today{border-color:#43b6a8;box-shadow:0 0 0 2px #43b6a855}.mast{display:grid;gap:6px;margin-top:12px}.mast h4{margin:0;font-size:15px}.mrow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;align-items:center;font-size:13px;font-weight:700}.mrow .track{height:10px}.mrow em{font-style:normal;color:var(--muted);white-space:nowrap}
+.learned{list-style:none;padding:0;margin:6px 0;display:grid;gap:5px;font-size:14px}.learned li{background:#f6f9fc;border-radius:10px;padding:5px 9px}.ov .rev{display:inline-block;background:#e6f6f3;color:#1d6b60;border-radius:999px;padding:1px 8px;margin-left:6px;letter-spacing:0}
 .boardcol{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center}
 .boardwrap{position:relative;display:grid;width:var(--bw,360px);max-width:100%;margin:6px 0 10px}
 .dmd{display:block;width:var(--bw,360px);max-width:100%;height:calc(var(--bw,360px)*.1875);border-radius:10px;background:#0a0502;box-shadow:0 0 0 3px #111,0 0 0 6px #6b7385,0 6px 14px rgba(0,0,0,.35);margin:6px 0 12px}
@@ -99,7 +106,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .ov h3{margin:2px 0 6px;font-size:20px;font-weight:900;line-height:1.15}
 .ov p{margin:6px 0;font-size:15px}
 .zc{display:block;width:100%;height:150px;border-radius:12px;background:#121a30;margin:0 0 8px}@media(max-width:700px){.zc{height:118px}}
-.ov .ovk{margin:0;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#a0785a}
+.ov .ovk{margin:0;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#85593a}
 .ov .por{float:right;width:92px;height:92px;object-fit:contain;margin:-6px -6px 6px 8px}.ov .por.sm{float:left;width:58px;height:58px;margin:-4px 8px 0 -4px}#nfb>div{display:flow-root}
 @media(max-width:700px){.ov .por{width:70px;height:70px}}
 .ov .ovgoal{background:#f2f8ff;border:2px solid #cfe2f3;border-radius:12px;padding:8px 12px;font-weight:800}
@@ -164,10 +171,12 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:8px 14px;max-width:min(92vw,420px);text-align:center;font-size:.95rem;font-weight:800;pointer-events:none;transition:.3s;z-index:50}.toast.on{opacity:1;transform:translate(-50%,0)}
 .confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards;z-index:40;pointer-events:none}@keyframes fall{to{transform:translateY(calc(var(--ddVh,1vh)*105)) rotate(720deg)}}
 .linkbtn{border:0;background:none;padding:0;color:#2f7fbf;font-weight:800;cursor:pointer;text-decoration:underline}
-@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
+@media(max-width:1299px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
 @media(max-width:700px){.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}
  #practice{padding:12px 8px}.toprow h2{font-size:21px}.stat{min-width:56px;padding:4px 6px}.stat b{font-size:18px}.hud{gap:6px;margin:8px 0 6px}
  .goal{font-size:14px;min-height:42px}.gauge .gv b{font-size:13px}.gauge .ct{padding:0 4px;font-size:12px}.ov{padding:10px 11px 12px}.ov h3{font-size:18px}.nopt{font-size:14px}}
+@media(max-width:700px){.boardwrap{width:100%;justify-items:center}.ov{min-width:0}}
+@media(max-width:340px){.qrow{grid-template-columns:1fr 1fr}}
 @media(max-width:380px){.gauge{grid-template-columns:repeat(4,minmax(0,1fr))}.gauge .ct{grid-column:1/-1;justify-content:center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -206,7 +215,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 <nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
- <div class="toprow"><h2 id="modeTitle">Gas School</h2><div class="opts"><button type="button" class="dd-btn-quiet" id="safeBtn" aria-pressed="true">🛟 Safety bar</button><div class="setw"><button type="button" class="dd-btn-quiet" id="setBtn" aria-expanded="false" aria-controls="setPop">⚙️ Settings</button><div class="setpop" id="setPop" hidden><label class="setrow" for="volIn"><span>🔊 Volume</span><input type="range" id="volIn" min="0" max="100" step="5"><b id="volOut">80%</b></label><label class="setrow"><input type="checkbox" id="musIn"> <span>🎵 Music while you play</span></label></div></div></div></div>
+ <div class="toprow"><h2 id="modeTitle">Gas School</h2><div class="opts"><button type="button" class="dd-btn-quiet" id="safeBtn" aria-pressed="true">🛟 Safety bar</button><div class="setw"><button type="button" class="dd-btn-quiet" id="setBtn" aria-expanded="false" aria-controls="setPop">⚙️ Settings</button><div class="setpop" id="setPop" hidden><label class="setrow" for="volIn"><span>🔊 Volume</span><input type="range" id="volIn" min="0" max="100" step="5"><b id="volOut">80%</b></label><label class="setrow"><input type="checkbox" id="musIn"> <span>🎵 Music while you play</span></label><label class="setrow"><input type="checkbox" id="liteIn"> <span>🐢 Simple graphics (faster)</span></label></div></div></div></div>
  <div class="lvrow" id="lvRow" role="group" aria-label="Tables"></div>
  <div class="hud" id="hud"><span class="stat s1"><b id="hScore">0</b><small>⭐ Score</small></span><span class="stat s2"><b id="hCombo">0</b><small>🔥 Combo</small></span><span class="stat s3"><b id="hMult">×1</b><small>🎯 Bonus</small></span><div class="goal" id="goal"></div></div>
  <div class="play">
@@ -217,15 +226,15 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
     <div class="ov mid hidden" id="ov" role="region" aria-labelledby="ovT"></div></div>
    <div class="pads" id="pads"><button type="button" class="pad" id="padL" aria-label="Left flipper">◀ Flip</button><button type="button" class="pad launch" id="padGo">Launch ⤒</button><button type="button" class="pad" id="padR" aria-label="Right flipper">Flip ▶</button></div>
    <p class="keys" id="keys">Keys: A or ← left flipper · D or → right flipper · hold S, ↓ or Space to launch · W or ↑ nudge</p>
-   <div class="sr" id="sr" role="status" aria-live="polite"></div>
+   <div class="sr" id="sr" role="status" aria-live="polite"></div><div class="rotate" aria-hidden="true">📱 Turn your phone upright to play.</div>
   </div>
-  <div class="sidecol"><h3>🎱 Bumpers on this table</h3><div class="legend" id="legend"></div><h3>📓 Lab notebook</h3><ol class="log" id="log"></ol><p class="tip">Every prediction and answer goes here.</p></div>
+  <div class="sidecol"><div class="sidetop" id="sideTop"></div><h3>🎱 Bumpers on this table</h3><div class="legend" id="legend"></div><h3>📓 Lab notebook</h3><ol class="log" id="log"></ol><p class="tip">Every prediction and answer goes here.</p></div>
  </div>
 </section>
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
 <details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
  <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
- <div class="badges" id="badges"></div><button class="dd-btn-quiet" id="resetBtn" style="margin-top:10px">Reset progress</button></div></details>
+ <div class="mast" id="mastery"></div><div class="badges" id="badges"></div><button class="dd-btn-quiet" id="resetBtn" style="margin-top:10px">Reset progress</button></div></details>
 <details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
 </div></div>
 <script>
@@ -567,12 +576,12 @@ const MODES=[{id:'learn',title:'Gas School',short:'6 slow tables, one idea at a 
  {id:'tables',title:'Pinball Tables',short:'12 tables with goals and 3 stars',icon:'🎱',mb:'#e6f2ff',ma:'#82afd2',group:'Practice'},
  {id:'test',title:'Tilt Test',short:'10 mixed questions, no hints',icon:'🏆',mb:'#fde8ec',ma:'#d97a8f',group:'Test yourself'}];
 const GROUPS=['Learn','Practice','Test yourself'];
-const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Gas School, then Pinball Tables, then the Tilt Test.'],['#lvRow','Tables. Each one has a goal, up to 3 stars, its own layout and a 🏅 mission: three shots in order, shown under the top lanes.'],
+const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Gas School, then Pinball Tables, then the Tilt Test.'],['#lvRow','Tables. Each one has a goal, up to 3 stars, its own layout and a 🏅 mission: three shots in order, shown under the top lanes. In Pinball Tables, 📅 marks today’s pick: the table for the law you miss most (bonus XP once a day).'],
  ['#dmd','The score display: your score, questions done (Q), your answer bonus (X) and big moments.'],
  ['#gauge','This is your ball: a gas sample. It shows P, V, T and n. 🔒 marks what can’t change.'],
  ['#boardwrap','Tap the left or right half of the table to flip. Hit the glowing bumper to charge the 🧪 Gas Lab, then shoot the ball into the Lab for a question. The ramp, the P-V-T targets and the top lanes score bonuses. Ball size = V, color = T, dots = n, rim = P. The gas changes how the ball plays: bigger, hotter or heavier.'],
  ['#pads','Or use these buttons. Hold Launch to pull the plunger, let go to shoot. While you play, the middle button nudges the table (too many = TILT). Keys: A or ← left, D or → right, hold S, ↓ or Space to launch, W or ↑ to nudge.'],
- ['#legend','What each bumper does to the gas.'],['#safeBtn','The safety bar stops the ball from draining. Turn it off for a challenge.'],['#setBtn','⚙️ Settings: sound volume and music.'],['#journey','Your XP, level and badges.']];
+ ['#legend','What each bumper does to the gas.'],['#safeBtn','The safety bar stops the ball from draining. Turn it off for a challenge.'],['#setBtn','⚙️ Settings: sound volume, music and simple graphics for slow devices.'],['#journey','Your XP, level, day streak, badges and how well you know each gas law. Missed questions come back later for review (🔁).']];
 const REFERENCE=[['Kinetic molecular theory','Gas particles move fast in straight lines and bounce off the walls. Hits on the walls = pressure. Average kinetic energy ∝ <i>T</i> (in K).'],
  ['Boyle’s law (T, n fixed)','<i>P</i><sub>1</sub><i>V</i><sub>1</sub> = <i>P</i><sub>2</sub><i>V</i><sub>2</sub> · inverse'],['Charles’s law (P, n fixed)','<i>V</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>V</i><sub>2</sub>/<i>T</i><sub>2</sub> · direct'],
  ['Gay-Lussac’s law (V, n fixed)','<i>P</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>P</i><sub>2</sub>/<i>T</i><sub>2</sub> · direct'],['Avogadro’s law (P, T fixed)','<i>V</i><sub>1</sub>/<i>n</i><sub>1</sub> = <i>V</i><sub>2</sub>/<i>n</i><sub>2</sub> · direct'],
@@ -586,7 +595,7 @@ const params=new URLSearchParams(location.search);
 if(window.ddMath){ddMath.config({vars:['P','V','n','T','R','χ'],coef:['R','n']});MF.v=ddMath.v;MF.fr=ddMath.fr}
 const CP=window.ChemParse||null;
 const parseNum=t=>CP?CP.parseValue(t):Number(String(t).replace(/[^0-9eE.+-]/g,'')),sfCount=s=>CP?CP.sfCount(s):sfOf(s);
-let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
+let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')||{}}catch(e){}if(typeof ui!=='object')ui={};
 const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
 ui.lv=ui.lv||{};
 const S={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'learn',course:COURSES.includes(ui.course)?ui.course:COURSES[0],lv:0,def:null,st:'intro',
@@ -600,9 +609,9 @@ function sr(t){const e=$('sr');e.textContent='';setTimeout(()=>e.textContent=Str
    v1.6: arcade cabinet sound. Every sound goes through a small reverb "cabinet" and a compressor.
    Music: an original 16-bar synth loop that plays while the ball is in play (Sound button: sound + music → sound only → off). */
 let VOL=typeof ui.vol==='number'?Math.max(0,Math.min(1,ui.vol)):(ui.snd===false?0:.8),SND=VOL>0,MUSIC=ui.mus!==false,AC=null,MASTER=null,BUS=null,NOISE=null,TGT=null;
-function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'&&!window.ddMuted)AC.resume().catch(()=>{});return AC}
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=='running'&&AC.state!=='closed'&&!window.ddMuted)AC.resume().catch(()=>{});return AC}
 function bus(){if(BUS)return BUS;const a=AC,m=MASTER=a.createGain(),cp=a.createDynamicsCompressor(),cv2=a.createConvolver(),wet=a.createGain();m.gain.value=VOL*1.1;cp.threshold.value=-14;cp.ratio.value=4;
- const len=Math.round(a.sampleRate*1.3),ir=a.createBuffer(2,len,a.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}cv2.buffer=ir;wet.gain.value=.22;
+ const len=Math.round(a.sampleRate*1.3),ir=a.createBuffer(2,len,a.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}cv2.buffer=ir;wet.gain.value=LITE?0:.22;
  BUS=a.createGain();BUS.connect(m);BUS.connect(wet);wet.connect(cv2);cv2.connect(m);m.connect(cp);cp.connect(a.destination);
  NOISE=a.createBuffer(1,a.sampleRate,a.sampleRate);const nd=NOISE.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;return BUS}
 function quiet(){return !SND||window.ddMuted}
@@ -653,12 +662,23 @@ function musTick(){if(!MUS.on||!AC)return;TGT=MUS.g;while(MUS.next<AC.currentTim
 function musStart(){if(MUS.on||quiet()||!MUSIC)return;const a=ac();if(!a||a.state!=='running')return;bus();if(!MUS.g){MUS.g=a.createGain();MUS.g.connect(BUS)}MUS.g.gain.cancelScheduledValues(a.currentTime);MUS.g.gain.setValueAtTime(.0001,a.currentTime);MUS.g.gain.exponentialRampToValueAtTime(.8,a.currentTime+.6);MUS.on=true;MUS.next=a.currentTime+.08;musTick()}
 function musStop(){if(!MUS.on)return;MUS.on=false;clearTimeout(MUS.timer);if(AC&&MUS.g){MUS.g.gain.cancelScheduledValues(AC.currentTime);MUS.g.gain.setTargetAtTime(.0001,AC.currentTime,.08)}}
 function audioTick(){if((S.st==='play'||S.st==='lane')&&document.visibilityState!=='hidden')musStart();else musStop();rollSnd()}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')musStop()});
-function sndLabel(){const v=$('volIn');if(!v)return;v.value=Math.round(VOL*100);$('volOut').textContent=VOL?Math.round(VOL*100)+'%':'Off';$('musIn').checked=MUSIC;$('setBtn').textContent=VOL?'⚙️ Settings':'⚙️ Settings 🔇'}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){musStop();if(ROLL&&AC)ROLL.g.gain.setTargetAtTime(0,AC.currentTime,.02);flip(0,false);flip(1,false);if(S.charging){S.charging=false;S.pull=0}if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}});
+function sndLabel(){const v=$('volIn');if(!v)return;v.value=Math.round(VOL*100);$('volOut').textContent=VOL?Math.round(VOL*100)+'%':'Off';$('musIn').checked=MUSIC;if($('liteIn'))$('liteIn').checked=LITE;$('setBtn').textContent=VOL?'⚙️ Settings':'⚙️ Settings 🔇'}
 function setVol(v){VOL=v;SND=v>0;ui.vol=v;ui.snd=SND;saveUI();if(MASTER&&AC)MASTER.gain.setTargetAtTime(v*1.1,AC.currentTime,.03);if(!SND)musStop();sndLabel()}
 /* ---------- journey (XP, badges) ---------- */
-const JK=GAME_KEY+'-journey',jBlank=()=>({v:1,xp:0,correct:0,best:0,pred:0,calc:0,kelvin:0,dalton:0,learn:{},tables:{},test:0,lanes:0,big:0,badges:{}});
-let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
+const JK=GAME_KEY+'-journey',jBlank=()=>({v:1,law:{},miss:{},qn:0,daily:{last:'',streak:0,best:0,pick:''},xp:0,correct:0,best:0,pred:0,calc:0,kelvin:0,dalton:0,learn:{},tables:{},test:0,lanes:0,big:0,badges:{}});
+let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}')||{})}catch(e){}
+for(const k of ['law','miss','daily'])if(!J[k]||typeof J[k]!=='object')J[k]=jBlank()[k];
+/* one line per law for the end-of-table "what you practiced" card */
+const LAWTIP={kmt:'Hotter gas = faster particles = harder, more frequent hits on the walls.',gay:'Rigid tank: <i>P</i> goes with <i>T</i> in kelvin. <i>P</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>P</i><sub>2</sub>/<i>T</i><sub>2</sub>',charles:'Balloon: <i>V</i> goes with <i>T</i> in kelvin. <i>V</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>V</i><sub>2</sub>/<i>T</i><sub>2</sub>',boyle:'Same <i>T</i>: squeeze it and <i>P</i> goes up. <i>P</i><sub>1</sub><i>V</i><sub>1</sub> = <i>P</i><sub>2</sub><i>V</i><sub>2</sub>',avog:'Balloon: more moles, more volume. <i>V</i><sub>1</sub>/<i>n</i><sub>1</sub> = <i>V</i><sub>2</sub>/<i>n</i><sub>2</sub>',pn:'Rigid tank: more moles, more pressure.',combo:'Two changes: think through each one, then put them together.',kelvin:'Change °C to K first: K = °C + 273.15.',combined:'<i>P</i><sub>1</sub><i>V</i><sub>1</sub>/<i>T</i><sub>1</sub> = <i>P</i><sub>2</sub><i>V</i><sub>2</sub>/<i>T</i><sub>2</sub>, with <i>T</i> in kelvin.',ideal:'<i>PV</i> = <i>nRT</i>, R = 0.08206 L·atm/(mol·K).',idealm:'Grams to moles first (÷ molar mass), then <i>PV</i> = <i>nRT</i>.',dalton:'<i>P</i><sub>total</sub> = sum of the partial pressures; <i>P</i><sub>A</sub> = <i>χ</i><sub>A</sub> × <i>P</i><sub>total</sub>'};
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function lawAcc(l){const r=J.law[l];return r&&r[1]?r[0]/r[1]:null}
+/* today's pick (Pinball Tables): a table with the law you miss most; with no misses yet, a table without 3 stars, picked by the date */
+function todayPick(L){if(!L||!L.length)return -1;const key=dayKey()+S.course;if(J.daily.tpk===key&&J.daily.tpi<L.length)return J.daily.tpi;J.daily.tpk=key;J.daily.tpi=pickFor(L);saveJ();return J.daily.tpi}
+function pickFor(L){let h=0;for(const ch of dayKey()+S.course)h=(h*31+ch.charCodeAt(0))>>>0;let weak=null,wa=.8;
+ for(const l in J.law){const a=lawAcc(l);if(J.law[l][1]>=2&&a<wa&&L.some(t=>t.laws.indexOf(l)>=0)){wa=a;weak=l}}
+ let c=L.map((t,i)=>i).filter(i=>weak?L[i].laws.indexOf(weak)>=0&&L[i].id!=='finale':(J.tables[L[i].id]||0)<3);if(!c.length)c=L.map((t,i)=>i);return c[h%c.length]}
+function streakTick(){const d=J.daily,t=dayKey(),y=dayKey(new Date(Date.now()-864e5));if(d.last===t)return false;d.streak=d.last===y?d.streak+1:1;d.best=Math.max(d.best,d.streak);d.last=t;return true}
 /* pictures (ART-BRIEF.md). ach: badges that have art so far */
 const ART={ach:['first','s5','lanes','kelvin']},STIMG={};
 for(const k in STN){const im=new Image();im.onload=()=>{BG=null;if(typeof wake==='function')wake()};im.src='assets/st-'+k+'.webp';STIMG[k]=im}
@@ -671,7 +691,8 @@ const BADGES=[['first','🎱 First Hit','Answer a Gas Lab question right',j=>j.c
  ['stars','⭐ Three Stars','3 stars on a table',j=>Object.values(j.tables).some(s=>s>=3)],['all','🏟️ Arcade Champ','Clear every table',j=>TABLES.filter(t=>!t.c).every(t=>j.tables[t.id])],
  ['dalton','🎈 Mixer Master','5 Dalton’s law questions right (1A)',j=>j.dalton>=5],['test','🏆 Tilt-Proof','8 or more on the Tilt Test',j=>j.test>=8],['big','💥 High Score','5,000 points on one table',j=>j.big>=5000]];
 function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
-function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
+function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100,sk=J.daily.last===dayKey()||J.daily.last===dayKey(new Date(Date.now()-864e5))?J.daily.streak:0;$('jChip').textContent=`Level ${l} • ${J.xp} XP`+(sk>1?` • 🔥 ${sk} days`:'');
+ const ls=Object.keys(LAW).filter(k=>J.law[k]&&J.law[k][1]);$('mastery').innerHTML=ls.length?`<h4>📈 Gas laws you know (first-try answers)</h4>`+ls.map(k=>{const [a,b]=J.law[k],p=Math.round(100*a/b);return `<div class="mrow"><span>${b>=5&&p>=80?'⭐ ':''}${LAW[k].name}${J.miss[k]!=null?' 🔁':''}</span><div class="track"><div class="fill" style="width:${p}%"></div></div><em>${a} / ${b}</em></div>`}).join('')+(J.daily.best>1?`<p class="tip">🔥 Best day streak: ${J.daily.best} days</p>`:''):'<p class="tip">📈 Answer Gas Lab questions to see how well you know each gas law. ⭐ = 5 or more tries, 80% right on the first try. 🔁 = a law you missed; it comes back for review.</p>';$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
  $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}">${ART.ach.indexOf(id)>=0?`<img src="assets/ach-${id}.webp" alt="" width="40" height="40" onerror="this.remove()">`:''}<b>${t}</b>${d}</div>`).join('')}
 function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ()}
 function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
@@ -753,18 +774,19 @@ function flipHit(b,f,dt){const ca=Math.cos(f.a),sa=Math.sin(f.a),dx=f.L*f.s*ca,d
 function grav(){return (S.mode==='learn'?700:860)*(RM?.85:1)}
 function physics(dt){
  for(const f of FL){f.prev=f.a;const tg=f.on&&!S.tilted?UPA:REST,sp=f.on&&!S.tilted?40:26;f.a+=Math.max(-sp*dt,Math.min(sp*dt,tg-f.a))}
- if(S.tilt>0)S.tilt=Math.max(0,S.tilt-dt*.4);if(S.save>0)S.save-=dt;if(S.skillT>0){S.skillT-=dt;if(S.skillT<=0)S.skill=-1}
+ if(S.tilt>0)S.tilt=Math.max(0,S.tilt-dt*.4);if(S.tilted&&(S.tiltT-=dt)<=0&&S.safety)untilt();if(S.save>0)S.save-=dt;if(S.skillT>0){S.skillT-=dt;if(S.skillT<=0)S.skill=-1}
  if(S.st==='lane'){if(S.charging)S.pull=Math.min(1,S.pull+dt/.9);ball.x=LANE_X;ball.y=LANE_Y+S.pull*16;ball.vx=ball.vy=0;return}
  if(S.st!=='play')return;
  /* Gas Lab timers (here, not in frame(), so tools/sim.js runs them too) */
  if(S.dropT>0){S.dropT-=dt;if(S.dropT<=0)for(const q of DROPS)q.up=true}
  if(S.cool>0)S.cool-=dt;else if(S.charged<0){S.litT+=dt;if(!S.allLit&&S.litT>14){S.allLit=true;toast('All bumpers lit! Hit any one to charge the Gas Lab.')}else if(S.litT>28&&stations.length){S.charged=S.lit>=0?S.lit:0;S.labT=0;sfx('lit');toast('🧪 The Gas Lab opened on its own. Shoot the ball in!')}}else{S.labT+=dt;if(S.labT>20&&S.labT-dt<=20)toast('🧪 The Gas Lab door is wide open!');if(!S.labAssist&&S.labT>=S.assistAt){S.labAssist=true;if(S.assistAt===35)toast('🧪 Lab assist: your next flipper shot aims at the Gas Lab')}}
- const all=[ball].concat(EX);
+ const all=ALLB;all.length=0;all.push(ball);for(const b of EX)all.push(b);
  for(const b of all)if(ballStep(b,dt))return;
  if(all.length>1)for(let a=0;a<all.length;a++)for(let c=a+1;c<all.length;c++)ballPair(all[a],all[c]);
  for(let k=EX.length-1;k>=0;k--){const b=EX[k];if(b.y>TH+30||b.lane){EX.splice(k,1);if(!EX.length)mbEnd()}}
- if(ball.lane){ball.lane=false;if(EX.length){Object.assign(ball,EX.shift());if(!EX.length)mbEnd()}else{S.st='lane';ball.g=false;S.pull=0;padState()}}
+ if(ball.lane){ball.lane=false;S.tilted=false;S.tilt=0;if(EX.length){Object.assign(ball,EX.shift());if(!EX.length)mbEnd()}else{S.st='lane';ball.g=false;S.pull=0;padState()}}
  else if(ball.y>TH+30){if(EX.length){Object.assign(ball,EX.shift());if(!EX.length)mbEnd()}else if(S.save>0&&!S.tilted&&!S.safety){S.save=0;toast('Ball saved! 🛟');sfx('lit');S.st='lane';ball.g=false;S.pull=0;launch(.9,true)}else drain()}}
+const ALLB=[];
 function ballStep(b,dt){
  if(b.ride){const R=b.ride;R.k+=dt*R.sp/1.05;const n=RAMP_PATH.length-1,f=Math.min(n,R.k*n),i=Math.min(n-1,Math.floor(f)),u=f-i,a=RAMP_PATH[i],c=RAMP_PATH[i+1];b.x=a[0]+(c[0]-a[0])*u;b.y=a[1]+(c[1]-a[1])*u;
   if(R.k>=1){b.ride=null;b.vx=LAYOUT.mirror?70:-70;b.vy=300;rampDone()}return false}
@@ -790,7 +812,7 @@ function ballStep(b,dt){
    if(S.skill===i){S.skill=-1;S.skillT=0;addScore(500);pop(L.x,LANE_Y0+26,'SKILL SHOT +500','#7be39a');toast('🎯 Skill shot! +500');sfx('right');S.shake=.25}
    if(!S.lanes[i]){S.lanes[i]=1;sfx('lane');addScore(25);pop(L.x,LANE_Y0+24,'+25');if(S.lanes.every(Boolean)){S.lanes=[0,0,0,0];S.mult=Math.min(4,S.mult+1);J.lanes++;badgeCheck();toast(`P-V-T-n! Bonus ×${S.mult} for answers`);hud()}}}}
  const sp=Math.hypot(b.vx,b.vy);if(sp>1900){b.vx*=1900/sp;b.vy*=1900/sp}
- if(!LITE&&b===ball){b.tr.push(b.x,b.y);if(b.tr.length>12)b.tr.splice(0,2)}
+ if(!LITE&&b===ball&&TIME!==b.trT){b.trT=TIME;b.tr.push(b.x,b.y);if(b.tr.length>12)b.tr.splice(0,2)}
  if(sp<18)b.stuck+=dt;else b.stuck=0;if(b.stuck>(b.y<530?2:4)&&!FL[0].on&&!FL[1].on){b.vx=(Math.random()-.5)*300;b.vy=-380;b.stuck=0}
  if(b.x>372&&b.y>LANE_Y-6&&sp<40){if(b===ball)b.lane=true;else{b.vy=-(1080+Math.random()*120);b.g=false}}
  return false}
@@ -801,7 +823,8 @@ function ballPair(a,c){if(a.ride||c.ride)return;let nx=c.x-a.x,ny=c.y-a.y;const 
 function mbStart(){if(S.st!=='play'||EX.length)return;EX=[newBall(),newBall()];EX[1].vy-=80;toast('💥 Gas expansion! Multiball: every bumper is a jackpot');sfx('win');S.shake=.3;S.save=Math.max(S.save,8)}
 function mbEnd(){toast('Multiball over. Nice!')}
 function nudge(){if(S.st!=='play'||S.tilted)return;ac();S.tilt+=1;S.shake=.3;sfx('nudge');for(const b of [ball].concat(EX)){b.vy-=170/GP.mass;b.vx+=(Math.random()-.5)*160/GP.mass}
- if(S.tilt>2.6){S.tilted=true;toast('TILT! Flippers are off until this ball drains.');sfx('bad');for(const f of FL)f.on=false}else if(S.tilt>1.7)toast('⚠️ Careful: one more nudge and you TILT');wake()}
+ if(S.tilt>2.6){S.tilted=true;S.tiltT=6;toast(S.safety?'TILT! Flippers are off for 6 seconds.':'TILT! Flippers are off until this ball drains.');sfx('bad');for(const f of FL)f.on=false}else if(S.tilt>1.7)toast('⚠️ Careful: one more nudge and you TILT');wake()}
+function untilt(){S.tilted=false;S.tilt=0;S.tiltT=0;toast('Flippers back on. Easy on the nudges!')}
 function addScore(n){S.score=Math.max(0,S.score+n);hudScore()}
 function drain(){sfx('drain');S.drains++;S.combo=0;S.mult=1;S.tilted=false;S.tilt=0;addScore(-100);S.st='lane';ball.g=false;S.pull=0;S.charging=false;ball.x=LANE_X;ball.y=LANE_Y;ball.vx=ball.vy=0;ball.tr=[];skillArm();sr('Ball drained. Launch again.');hud();padState()}
 function launch(p,saved){if(S.st!=='lane')return;ac();if(p==null)p=S.pull;S.st='play';S.charging=false;S.pull=0;ball.g=false;ball.lane=false;ball.vx=0;ball.vy=-(860+p*400);ball.tr=[];if(!saved)S.save=S.safety?0:6;sfx('launch');padState();wake()}
@@ -810,17 +833,22 @@ function pullStart(){if(S.st!=='lane'||S.charging)return;ac();S.charging=true;S.
 function pullEnd(){if(!S.charging)return;const quick=performance.now()-S.pullT<160;launch(quick?.78+Math.random()*.22:S.pull)}
 /* ---------- lit bumpers ---------- */
 function lightNext(){const n=stations.length;let i;do{i=Math.floor(Math.random()*n)}while(n>1&&i===S.lit);S.lit=i;S.litT=0;S.allLit=false;sfx('lit')}
-function hitStation(i){S.st='q';S.qi=i;S.charged=-1;S.labAssist=false;S.assistAt=35;const s=stations[i];
- let q;try{q=makeQ(s.t,S.def,S.course)}catch(e){console.error(e);S.st='play';return}
+function hitStation(i){S.st='q';S.qDrawn=false;S.qi=i;S.charged=-1;S.labAssist=false;S.assistAt=35;const s=stations[i];
+ let q,rv=S.mode==='test'?null:S.def.laws.find(l=>J.miss[l]!=null&&J.miss[l]<=J.qn&&LAW[l].st.indexOf(s.t)>=0);
+ try{q=rv?makeQ(s.t,Object.assign({},S.def,{laws:[rv]}),S.course):makeQ(s.t,S.def,S.course);if(rv)q.review=true}catch(e){console.error(e);S.st='play';return}
  S.q=q;S.missed=false;S.shown=false;S.hintN=S.mode==='learn'?1:0;S.done=false;S.t0=Date.now();
  zoomStart(q);gauge();showQ();sfx('lit')}
 /* ---------- rendering ---------- */
 const cv=$('table'),ctx=cv.getContext('2d');let SC=1,DPR=1,LITE=params.get('lite')==='1';
-try{if(sessionStorage.getItem('gaspinballLite'))LITE=true}catch(e){}
+try{if(sessionStorage.getItem('gaspinballLite'))LITE=true}catch(e){}if(ui.lite)LITE=true;
 let BG=null;
-function size(){const pr=$('practice'),cs=getComputedStyle(pr),wrap=(pr.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(innerWidth>=1100?254:0))||360,vh=(window.visualViewport?visualViewport.height:innerHeight)||700;
- let w=Math.min(wrap,520,Math.max(250,(vh-150)/1.79));w=Math.floor(w);const h=Math.round(w*1.6);document.documentElement.style.setProperty('--bw',w+'px');document.documentElement.style.setProperty('--bh',h+'px');
- DPR=LITE?1:Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);SC=w/TW;BG=null;dmdSize(w);draw()}
+const WIDE=matchMedia('(min-width:1100px)');
+/* big screens: the score display, the gauge and the question card sit beside the table, so the table can fill the screen height */
+function arrange(wide){const st=$('sideTop'),d=$('dmd'),g=$('gauge'),bw=$('boardwrap');if(wide){if(d.parentNode!==st){st.appendChild(d);st.appendChild(g)}}else if(d.parentNode===st){bw.parentNode.insertBefore(d,bw);bw.parentNode.insertBefore(g,bw)}placeOv()}
+function placeOv(){const o=$('ov'),host=WIDE.matches&&!o.classList.contains('mid')?$('sideTop'):$('boardwrap');if(o.parentNode!==host)host.appendChild(o)}
+function size(){const pr=$('practice'),cs=getComputedStyle(pr),inner=pr.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),vh=(window.visualViewport?visualViewport.height:innerHeight)||700,wide=WIDE.matches;arrange(wide);
+ let w=wide?Math.min(inner-394,760,Math.max(300,(vh-104)/1.6)):Math.min(inner||360,520,Math.max(250,(vh-(innerWidth<380?196:176))/1.79));w=Math.floor(w);const h=Math.round(w*1.6);document.documentElement.style.setProperty('--bw',w+'px');document.documentElement.style.setProperty('--bh',h+'px');
+ DPR=LITE?1:Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);SC=w/TW;BG=null;dmdSize(wide&&$('sideTop').clientWidth||w);size.vw=innerWidth;size.vh=vh;draw()}
 /* ---------- table art (v1.6 arcade look): static layer drawn once, moving parts every frame ---------- */
 let GLASS=null;const HALOS={};
 function rng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
@@ -848,7 +876,7 @@ function prerender(){const c=document.createElement('canvas');c.width=cv.width;c
  for(const ap of [[[8,462],[124,552],[118,566],[118,640],[8,640]],[[372,463],[275,553],[282,566],[282,640],[372,640]]]){g.beginPath();ap.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();
   gr=g.createLinearGradient(0,470,0,640);gr.addColorStop(0,'#3a4256');gr.addColorStop(1,'#1b2030');g.fillStyle=gr;g.fill()}
  g.font='800 7px system-ui,sans-serif';
- for(const cd of [[16,596,'PV = nRT',92],[16,612,'K = °C + 273',92],[290,596,'R = 0.08206',77],[290,612,'1 atm = 760 mmHg',77]]){g.fillStyle='#f3ead2';g.fillRect(cd[0]-3,cd[1]-6,cd[3],12);g.fillStyle='#2a2f3d';g.textAlign='left';g.fillText(cd[2],cd[0],cd[1]+.5)}g.textAlign='center';
+ for(const cd of [[16,596,'PV = nRT',92],[16,612,'K = °C + 273',92],[290,596,'R = 0.08206',77],[290,612,'1 atm = 760 mmHg',77]]){g.fillStyle='#f3ead2';g.fillRect(cd[0]-3,cd[1]-6,cd[3],12);if(SC>=.8){g.fillStyle='#2a2f3d';g.textAlign='left';g.fillText(cd[2],cd[0],cd[1]+.5)}}g.textAlign='center';
  for(const sx of [[20,580],[106,630],[294,630],[360,580]]){g.fillStyle='#c9d1de';g.beginPath();g.arc(sx[0],sx[1],2.2,0,7);g.fill()}
  /* ramp: clear plastic between two wire rails, chevrons show the way */
  const rp=()=>{g.beginPath();RAMP_PATH.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]))};
@@ -883,11 +911,12 @@ function prerender(){const c=document.createElement('canvas');c.width=cv.width;c
   const im=stImg(s.t);if(im){const z=s.r*1.6;g.drawImage(im,s.x-z/2,s.y-z/2,z,z)}else{g.font=`${Math.round(s.r*.95)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;g.fillStyle='#fff';g.fillText(S0.ic,s.x,s.y+1)}
   capShade(g,s.x,s.y,s.r);
   gr=g.createLinearGradient(s.x,s.y-s.r,s.x,s.y+s.r);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#59627a');g.strokeStyle=gr;g.lineWidth=2.5;g.beginPath();g.arc(s.x,s.y,s.r-1,0,7);g.stroke();
-  g.font='900 9px system-ui,sans-serif';const lw=g.measureText(S0.lab).width+8;g.fillStyle='rgba(8,10,25,.75)';g.fillRect(s.x-lw/2,s.y+s.r+6,lw,11);g.fillStyle='#ffe9a8';g.fillText(S0.lab,s.x,s.y+s.r+12)}
+  }
+ for(const s of stations){const S0=STN[s.t];g.font='900 9px system-ui,sans-serif';const lw=g.measureText(S0.lab).width+8;g.fillStyle='rgba(8,10,25,.8)';g.fillRect(s.x-lw/2,s.y+s.r+6,lw,11);g.fillStyle='#ffe9a8';g.fillText(S0.lab,s.x,s.y+s.r+12)}
  /* logo plate */
  g.save();g.translate(200,452);gr=g.createLinearGradient(0,-12,0,12);gr.addColorStop(0,'#ffe58a');gr.addColorStop(.5,'#f2a93b');gr.addColorStop(1,'#b8641a');
  g.font='italic 900 17px "Arial Black",system-ui,sans-serif';g.lineWidth=4;g.strokeStyle='#1a0f2e';g.strokeText('GAS LAW PINBALL',0,0);g.fillStyle=gr;g.fillText('GAS LAW PINBALL',0,0);g.restore();
- g.font='800 9px system-ui,sans-serif';g.fillStyle='rgba(255,255,255,.5)';g.save();g.translate(386,560);g.rotate(-Math.PI/2);g.fillText('LAUNCH',0,0);g.restore();
+ g.font='800 9px system-ui,sans-serif';g.fillStyle='rgba(255,255,255,.5)';g.save();g.translate(386,515);g.rotate(-Math.PI/2);g.fillText('LAUNCH',0,0);g.restore();
  BG=c;
  /* glass on top: a soft reflection and dark corners */
  if(LITE){GLASS=null;return}
@@ -925,7 +954,7 @@ function drawFlipper(f){const dx=f.s*Math.cos(f.a),dy=Math.sin(f.a),th=Math.atan
  ctx.fillStyle='#4a5162';ctx.beginPath();ctx.arc(f.px,f.py,4.5,0,7);ctx.fill();ctx.fillStyle='#e6ebf4';ctx.beginPath();ctx.arc(f.px-1,f.py-1,2,0,7);ctx.fill()}
 function txt(t,x,y,col,font){ctx.font=font;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)}
 function draw(){const w=cv.width,h=cv.height;if(!BG)prerender();const sh=S.shake>0&&!RM?S.shake*10:0,ox=sh?(Math.random()-.5)*sh:0,oy=sh?(Math.random()-.5)*sh:0;ctx.setTransform(1,0,0,1,0,0);if(sh){ctx.fillStyle='#090c22';ctx.fillRect(0,0,w,h)}ctx.drawImage(BG,ox*SC*DPR,oy*SC*DPR);ctx.setTransform(SC*DPR,0,0,SC*DPR,ox*SC*DPR,oy*SC*DPR);
- ctx.textAlign='center';ctx.textBaseline='middle';const live=S.st==='play'||S.st==='lane',pulse=.5+.5*Math.sin(TIME*6),blink=Math.sin(TIME*10)>0;
+ ctx.textAlign='center';ctx.textBaseline='middle';const live=S.st==='play'||S.st==='lane',pulse=RM?0.7:.5+.5*Math.sin(TIME*6),blink=RM||Math.sin(TIME*10)>0;
  /* top lanes P V T n */
  for(let i=0;i<4;i++){const L=LANES[i];if(S.skill===i&&live&&blink){ctx.strokeStyle='#7be39a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(L.x,LANE_Y0,15,0,7);ctx.stroke()}lamp(L.x,LANE_Y0,10,'#ffc94a',!!S.lanes[i],'c',0,L.l)}
  /* mission lamps */
@@ -944,7 +973,7 @@ function draw(){const w=cv.width,h=cv.height;if(!BG)prerender();const sh=S.shake
  for(const t of DROPS){if(!t.up)continue;ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(t.x-9,t.y-2,22,11);const g=ctx.createLinearGradient(0,t.y-6,0,t.y+6);g.addColorStop(0,'#fff3a8');g.addColorStop(.45,'#ffd84a');g.addColorStop(1,'#c7951a');ctx.fillStyle=g;ctx.fillRect(t.x-11,t.y-6,22,12);ctx.strokeStyle='#5a3d05';ctx.lineWidth=1;ctx.strokeRect(t.x-11,t.y-6,22,12);ctx.fillStyle='#3a2604';ctx.font='italic 900 10px Georgia,serif';ctx.fillText(t.l,t.x,t.y+.5)}
  /* Gas Lab: ring lamps chase while it is open */
  {const open=S.charged>=0&&live,ph=Math.floor(TIME*12)%8;for(let k=0;k<8;k++){const a=k*Math.PI/4-Math.PI/2;lamp(LAB.x+Math.cos(a)*29,LAB.y+Math.sin(a)*29,3.6,S.labX2?'#ffb347':'#5be38a',open?(k===ph||k===(ph+4)%8):S.labX2&&live,'c')}
-  for(let k=0;k<3;k++)lamp(LAB.x,LAB.y+44+k*13,7,'#5be38a',open&&Math.floor(TIME*9)%3===2-k,'a');
+  for(let k=0;k<3;k++)lamp(LAB.x,LAB.y+44+k*13,7,'#5be38a',open&&(RM||Math.floor(TIME*9)%3===2-k),'a');
   if(open){const st=stations[S.charged],pr=S.labT>20?24:LAB.r;ctx.lineWidth=2+2*pulse;ctx.strokeStyle='#7be39a';ctx.beginPath();ctx.arc(LAB.x,LAB.y,pr+4,0,7);ctx.stroke();
    const im=stImg(st.t);if(im)ctx.drawImage(im,LAB.x-12,LAB.y-12,24,24);else{ctx.font='15px "Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.fillText(STN[st.t].ic,LAB.x,LAB.y+1)}
    txt('SHOOT THE LAB',LAB.x,LAB.y+86,'#9cf5b5','900 10px system-ui,sans-serif')}
@@ -964,10 +993,10 @@ function draw(){const w=cv.width,h=cv.height;if(!BG)prerender();const sh=S.shake
  if(!LITE&&S.st==='play'&&ball.tr.length>2){for(let k=0;k<ball.tr.length;k+=2){ctx.globalAlpha=.04+.04*k/2;ctx.fillStyle=bl.col;ctx.beginPath();ctx.arc(ball.tr[k],ball.tr[k+1],bl.r*(.5+.04*k),0,7);ctx.fill()}ctx.globalAlpha=1}
  for(const b of EX)drawBall(b.x,b.y,bl);drawBall(ball.x,ball.y,bl);
  for(const q of POP){ctx.globalAlpha=Math.min(1,q.k*2);txt(q.t,q.x,q.y-(1-q.k)*26,q.c,'900 13px system-ui');}ctx.globalAlpha=1;
- if(S.st==='lane'){txt(S.charging?'Let go to launch!':FINE?'Hold Space, let go to launch':'Hold, let go to launch',200,520,'#ffe9a8','800 15px system-ui');if(S.skill>=0)txt('🎯 Skill shot: land in the blinking lane',200,542,'#7be39a','800 12px system-ui');txt('⤒',LANE_X,LANE_Y-30-8*pulse,'#ffe9a8','22px system-ui')}
+ if(S.st==='lane'){txt(S.charging?'Let go to launch!':FINE?'Hold Space, let go to launch':'Hold, let go to launch',200,506,'#ffe9a8','800 15px system-ui');if(S.skill>=0)txt('🎯 Skill shot: land in the blinking lane',200,526,'#7be39a','800 11px system-ui');txt('⤒',LANE_X,LANE_Y-30-8*pulse,'#ffe9a8','22px system-ui')}
  if(GLASS){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(GLASS,0,0);ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0)}
  if(S.st==='q'||S.st==='done'||S.st==='intro'){ctx.fillStyle='#0b1120cc';ctx.fillRect(0,0,TW,TH)}
- dmdDraw()}
+ dmdTick()}
 /* ---------- dot-matrix score display (128 × 24 dots, 5×7 font) ---------- */
 const DW=128,DH=24,DFB=new Uint8Array(DW*DH),DMSG=[];let DMC=null,DMX=null,DTC=null,DTX=null,DID=null,DMASK=null,DCUR=null;
 const DFONT={"0":"0E11131519110E","1":"040C040404040E","2":"0E11010204081F","3":"1F02040201110E","4":"02060A121F0202","5":"1F101E0101110E","6":"0608101E11110E","7":"1F010204080808","8":"0E11110E11110E","9":"0E11110F01020C","A":"0E11111F111111","B":"1E11111E11111E","C":"0E11101010110E","D":"1C12111111121C","E":"1F10101E10101F","F":"1F10101E101010","G":"0E11101711110F","H":"1111111F111111","I":"0E04040404040E","J":"0702020202120C","K":"11121418141211","L":"1010101010101F","M":"111B1515111111","N":"11111915131111","O":"0E11111111110E","P":"1E11111E101010","Q":"0E11111115120D","R":"1E11111E141211","S":"0F10100E01011E","T":"1F040404040404","U":"1111111111110E","V":"11111111110A04","W":"1111111515150A","X":"11110A040A1111","Y":"1111110A040404","Z":"1F01020408101F"," ":"00000000000000","!":"04040404040004",".":"00000000000C0C",",":"00000000000C04",":":"000C0C000C0C00","-":"0000001F000000","+":"0004041F040400","/":"01010204081010","=":"00001F001F0000","?":"0E110102040004","'":"04040800000000","(":"02040808080402",")":"08040202020408","%":"18190204081303",">":"08040201020408","<":"02040810080402","#":"0A0A1F0A1F0A0A"};
@@ -983,9 +1012,10 @@ function dmdSize(w){DMC=DMC||$('dmd');if(!DMC)return;DMX=DMX||DMC.getContext('2d
  DMASK=document.createElement('canvas');DMASK.width=DMC.width;DMASK.height=DMC.height;const m=DMASK.getContext('2d'),px=DMC.width/DW,py=DMC.height/DH;m.fillStyle='#0a0502';m.fillRect(0,0,DMASK.width,DMASK.height);
  m.globalCompositeOperation='destination-out';const rr=Math.min(px,py)*.4;for(let y=0;y<DH;y++)for(let x=0;x<DW;x++){m.beginPath();m.arc((x+.5)*px,(y+.5)*py,rr,0,7);m.fill()}}
 const DCOL=[[46,18,4],[120,48,8],[215,105,18],[255,178,64]];
+function dmdTick(){if(TIME-(dmdDraw.t||-1)>=1/30||TIME<dmdDraw.t){dmdDraw.t=TIME;dmdDraw()}}
 function dmdDraw(){if(!DMC||!DMASK)return;DFB.fill(0);const now=TIME;let bg=0;
  if(!DCUR&&DMSG.length){DCUR=DMSG.shift();DCUR.t0=now}if(DCUR&&now-DCUR.t0>DCUR.dur)DCUR=null;
- if(DCUR){const s=DCUR.s,e=now-DCUR.t0;if(e<.6&&Math.floor(e/.15)%2===0)bg=1;
+ if(DCUR){const s=DCUR.s,e=now-DCUR.t0;if(!RM&&e<.6&&Math.floor(e/.15)%2===0)bg=1;
   if(dTextW(s,2)<=DW)dCenter(s,5,2,3);else if(dTextW(s,1)<=DW)dCenter(s,8,1,3);else dText(s,DW-e*70,8,1,3)}
  else if(S.st==='play'||S.st==='lane'){const sc=S.score.toLocaleString('en-US');if(dTextW(sc,2)<=DW)dCenter(sc,1,2,3);else dCenter(sc,4,1,3);
   const d=S.def,goal=d?(S.mode==='test'?10:d.goal):0;dText('Q '+Math.min(S.answered,goal)+'/'+goal,1,17,1,2);const m='X'+S.mult;dText(m,DW-1-dTextW(m,1),17,1,2);
@@ -1037,7 +1067,7 @@ function wake(){if(!RAF){last=performance.now();RAF=requestAnimationFrame(frame)
 function frame(now){RAF=0;let dt=Math.min(.05,(now-last)/1000);last=now;TIME+=dt;
  perf(dt);if(S.st==='play'||S.st==='lane'){acc+=dt;let n=0;while(acc>=STEP&&n<40){physics(STEP);acc-=STEP;n++}if(n>=40)acc=0}else{acc=0;for(const f of FL){f.prev=f.a}}
  for(const s of stations)if(s.flash>0)s.flash=Math.max(0,s.flash-dt*4);if(S.shake>0)S.shake=Math.max(0,S.shake-dt);for(let k=POP.length-1;k>=0;k--)if((POP[k].k-=dt*1.1)<=0)POP.splice(k,1);
- zoomTick(dt);draw();audioTick();if(S.st==='q')drawZoom();
+ zoomTick(dt);if(S.st!=='q'||!S.qDrawn||S.shake>0||POP.length){draw();S.qDrawn=S.st==='q'}else dmdTick();audioTick();if(S.st==='q')drawZoom();
  if(document.visibilityState!=='hidden'&&(S.st==='play'||S.st==='lane'||S.st==='q'||S.shake>0||POP.length))RAF=requestAnimationFrame(frame)}
 /* slow-device check (same idea as party.v1.js): median frame of a group of 30; slower than ~40 fps → light mode for this visit */
 function perf(dt){if(LITE||S.st!=='play')return;perfD.push(dt);if(perfD.length<30)return;const m=perfD.sort((a,b)=>a-b)[15];perfD=[];if(m>1/40){if(++perfN>=2){LITE=true;try{sessionStorage.setItem('gaspinballLite','1')}catch(e){}size()}}else perfN=0}
@@ -1056,16 +1086,16 @@ for(const [id,side] of [['padL',0],['padR',1]]){const b=$(id);b.addEventListener
  g.addEventListener('click',e=>{if(e.detail===0){if(S.st==='lane')launch(.9);else if(S.st==='play')nudge()}})}
 function padState(){const g=$('padGo');g.disabled=!(S.st==='lane'||S.st==='play');g.innerHTML=S.st==='play'?'Nudge ⇡':'Launch ⤒';g.setAttribute('aria-label',S.st==='play'?'Nudge the table':'Launch: hold to pull the plunger, let go to launch');g.classList.toggle('nudge',S.st==='play');const on=S.st==='play'||S.st==='lane';$('padL').disabled=$('padR').disabled=!on}
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;
- if(t==='INPUT'){if(e.key==='Enter'&&e.target.id==='numIn'){e.preventDefault();S.done?closeQ():checkCalc()}return}
+ if(t==='INPUT'){if(e.key==='Enter'&&e.target.id==='numIn'){e.preventDefault();if(e.repeat||S.done&&Date.now()-(S.doneAt||0)<400)return;S.done?closeQ():checkCalc()}return}
  if(t==='TEXTAREA'||t==='SELECT'||e.target.isContentEditable)return;
  if(S.st==='q'){if(!S.done&&S.q.kind==='predict'&&/^[123]$/.test(e.key)){const b=$('ov').querySelectorAll('.nopt')[e.key-1];if(b&&!b.disabled)b.click();return}
-  if(e.key==='Enter'&&S.done&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();closeQ()}return}
+  if(e.key==='Enter'&&S.done&&!e.repeat&&Date.now()-(S.doneAt||0)>400&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();closeQ()}return}
  if(S.st!=='play'&&S.st!=='lane')return;
  const k=e.key,c=e.code;if(k==='z'||k==='Z'||k==='ArrowLeft'||c==='KeyA'||c==='ShiftLeft'){e.preventDefault();flip(0,true)}
  else if(k==='/'||k==='?'||k==='ArrowRight'||c==='KeyD'||c==='ShiftRight'){e.preventDefault();flip(1,true)}
- else if((k===' '||k==='ArrowDown'||c==='KeyS'||k==='Enter')&&S.st==='lane'&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();if(k==='Enter')launch(.9);else if(!e.repeat)pullStart()}
+ else if((k===' '||k==='ArrowDown'||c==='KeyS'||k==='Enter')&&S.st==='lane'&&(!/^(BUTTON|SUMMARY|A)$/.test(t)||(k!=='Enter'&&e.target.closest('.pads,.opts')))){e.preventDefault();if(k==='Enter')launch(.9);else if(!e.repeat)pullStart()}
  else if((k==='x'||k==='X'||k==='.'||k==='ArrowUp'||c==='KeyW')&&S.st==='play'){e.preventDefault();if(!e.repeat)nudge()}
- else if(k===' '&&e.target===cv)e.preventDefault()});
+ else if(k===' '&&(e.target===cv||e.target.closest('.pads')))e.preventDefault()});
 document.addEventListener('keyup',e=>{const k=e.key,c=e.code;if((k===' '||k==='ArrowDown'||c==='KeyS')&&S.charging){e.preventDefault();pullEnd()}if(k==='z'||k==='Z'||k==='ArrowLeft'||c==='KeyA'||c==='ShiftLeft')flip(0,false);if(k==='/'||k==='?'||k==='ArrowRight'||c==='KeyD'||c==='ShiftRight')flip(1,false)});
 addEventListener('blur',()=>{flip(0,false);flip(1,false)});
 
@@ -1077,19 +1107,19 @@ function gauge(anim){const q=S.st==='q'?S.q:null,g=q?(Z.anim||S.done?zoomGas():q
  const lock=q?(q.kind==='predict'?q.lock:[]):[],askV=q?(q.kind==='predict'?({P:'P',V:'V',u:'T',Ptot:'P',Pa:'P',chi:'n'}[q.ask]):q.hide):'';
  const hideIt=q&&!S.done&&!Z.anim;
  const ct=q?`${CONT[q.cont].ic} ${CONT[q.cont].short}`:'🎱 Your gas';
- $('gauge').innerHTML=`<span class="ct">${ct}</span>`+cells.map(([v,t,u])=>{let val=t,cls='gv';if(lock.includes(v))cls+=' lock';
+ const gh=`<span class="ct">${ct}</span>`+cells.map(([v,t,u])=>{let val=t,cls='gv';if(lock.includes(v))cls+=' lock';
   if(q&&v===askV&&!(q.kind==='predict'&&q.ask==='u')){cls+=' ask';if(hideIt&&q.kind==='calc')val='?'}
   if(q&&(S.done||Z.anim)&&q.kind==='predict'){const d=dirOf(q.after[v==='T'?'T':v],q.before[v==='T'?'T':v]);if(d!=='same')val+=` <span class="${d==='up'?'up':'dn'}">${d==='up'?'▲':'▼'}</span>`}
-  return `<span class="${cls}"><i>${v}</i><b>${val}</b><small>${val==='?'?'&nbsp;':u}</small></span>`}).join('')}
+  return `<span class="${cls}"><i>${v}</i><b>${val}</b><small>${val==='?'?'&nbsp;':u}</small></span>`}).join('');if(gh!==gauge.h){gauge.h=gh;$('gauge').innerHTML=gh}}
 function hudScore(){const e=$('hScore');if(e.textContent!==String(S.score)){e.textContent=S.score}}
 function hud(){hudScore();$('hCombo').textContent=S.combo;$('hMult').textContent='×'+S.mult;const d=S.def;
  $('goal').className='goal'+(S.answered>=d.goal?' done':'');$('goal').innerHTML=`🎯 ${S.mode==='test'?'Answer 10 questions':`Answer ${d.goal} Gas Lab questions`}<span class="gp">${Math.min(S.answered,d.goal)} / ${d.goal}</span>`}
-function ovShow(h,mid){const o=$('ov');o.innerHTML=h;o.classList.toggle('mid',!!mid);o.classList.remove('hidden')}
+function ovShow(h,mid){const o=$('ov');o.innerHTML=h;o.classList.toggle('mid',!!mid);placeOv();o.classList.remove('hidden')}
 function ovHide(){$('ov').classList.add('hidden');$('ov').innerHTML=''}
 const M=id=>window.ddMethod&&ddMethod.has(id)?`<div class="ddm">${ddMethod.html(id)}</div>`:'';
 function legend(){$('legend').innerHTML=[...new Set(S.def.st)].map(t=>`<div><b>${STN[t].ic}</b><span><b style="min-width:0;font-size:14px">${STN[t].name}</b>: ${STN[t].does}</span></div>`).join('')}
 /* ---------- question card ---------- */
-function showQ(){const q=S.q,s=STN[q.station],test=S.mode==='test';let h=`<canvas id="zc" class="zc" aria-hidden="true"></canvas><p class="ovk">${s.ic} ${s.name} · ${esc(q.topic)}</p>`;
+function showQ(){const q=S.q,s=STN[q.station],test=S.mode==='test';let h=`<canvas id="zc" class="zc" aria-hidden="true"></canvas><p class="ovk">${s.ic} ${s.name} · ${esc(q.topic)}${q.review?'<span class="rev">🔁 Review</span>':''}</p>`;
  if(q.kind==='predict'){h+=`<p>${q.prompt}</p>${q.lock.length?`<div>${q.lock.map(v=>`<span class="tag lock">🔒 <i>${v}</i> stays the same</span>`).join('')}</div>`:''}<p class="ask" id="ovT">${q.question}</p>
   <div class="nopts">${['up','down','same'].map((o,i)=>`<button type="button" class="nopt" data-o="${o}"><span>${o==='up'?'▲':o==='down'?'▼':'＝'}</span>${o==='up'?'Goes up':o==='down'?'Goes down':'Stays the same'}</button>`).join('')}</div>`;
   h+=`<div id="hintArea"></div>${test?'':'<div class="qrow one" id="qBtns"><button type="button" class="dd-btn-soft hintp" id="pHint">💡 Hint</button></div>'}<div class="nfb" id="nfb" role="status" aria-live="polite"></div>`}
@@ -1128,7 +1158,7 @@ function checkCalc(){if(S.done)return;const q=S.q,raw=$('numIn').value,v=parseNu
 function revealFb(){if(window.ddView)ddView.reveal($('nfb'),{keep:$('ovT')})}
 function workHTML(q){if(q.kind==='predict')return '';const L=q.steps.filter(Boolean).map(s=>typeof s==='string'?`<li>${s}</li>`:`<li class="m">${s.m}</li>`).join('');
  const g=q.given.filter(x=>x.sym!=='R');return `<p style="margin:6px 0 0"><b>Givens:</b> ${g.map(gtxt).join(' · ')}</p><ol class="work">${L}<li class="m">= <b>${fmtN(q.answer,q.sf)} ${q.unit}</b> <small>(${q.sf} sig figs)</small></li></ol>`}
-function finishQ(shown,wrongFinal,why){const q=S.q;S.done=true;S.shown=shown;
+function finishQ(shown,wrongFinal,why){const q=S.q;S.done=true;S.shown=shown;S.doneAt=Date.now();
  $('ov').querySelectorAll('.nopt').forEach(b=>{b.disabled=true;if(b.dataset.o===q.answer)b.classList.add('right')});
  const qb=$('qBtns');if(qb)qb.remove();const inp=$('numIn');if(inp)inp.disabled=true;
  const firstTry=!S.missed&&!shown&&!wrongFinal;
@@ -1136,6 +1166,7 @@ function finishQ(shown,wrongFinal,why){const q=S.q;S.done=true;S.shown=shown;
  S.answered++;if(firstTry&&S.labX2){S.labX2=false;S.x2now=true}if(firstTry){S.first++;S.combo++;if(S.combo%3===0&&S.mode!=='test')S.mbPend=true;J.correct++;J.best=Math.max(J.best,S.combo);if(q.kind==='predict')J.pred++;else J.calc++;if(q.kind==='calc'&&q.given.some(g=>g.temp))J.kelvin++;if(q.law==='dalton')J.dalton++}
  const pts=(firstTry?(200+50*Math.min(S.combo-1,6))*S.mult:wrongFinal||shown?0:60)*(S.x2now?2:1);S.x2now=false;addScore(pts);
  xp(firstTry?10:shown?2:wrongFinal?1:4);S.res.push({topic:q.topic,law:q.lawKey,ok:firstTry});
+ {const l=q.lawKey,r=J.law[l]||[0,0];r[1]++;if(firstTry)r[0]++;J.law[l]=r;J.qn++;if(!firstTry)J.miss[l]=J.qn+3;else if(q.review)delete J.miss[l];saveJ()}
  S.log.unshift({ok:firstTry,t:`${STN[q.station].ic} ${q.kind==='predict'?esc(q.topic)+': '+DIRW[q.answer]:esc(q.topic)+': '+fmtN(q.answer,q.sf)+' '+q.unit}`});renderLog();
  let h='';
  if(firstTry){sfx('right');h=(q.station==='heat'?por('gus-hot','sm'):q.station==='ice'?por('gus-cold','sm'):'')+`✅ <b>Right! +${pts}</b>${S.combo>1?` · 🔥 ${S.combo} in a row`:''}<br>${q.kind==='predict'?q.why:''}`}
@@ -1144,11 +1175,11 @@ function finishQ(shown,wrongFinal,why){const q=S.q;S.done=true;S.shown=shown;
  else h=`✅ <b>Got it! +${pts}</b><br>${q.kind==='predict'?q.why:''}`;
  h+=workHTML(q)+M(q.method)+(VIDEO_FOR[q.video]?`<p style="margin:6px 0 0"><button type="button" class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button></p>`:'');
  h+=`<button type="button" class="dd-btn" id="playOn">${S.answered>=S.def.goal?'Finish table ▶':'Play on ▶'}</button>`;
- fbk(firstTry||(!wrongFinal&&!shown)?'good':'bad',h);$('playOn').onclick=closeQ;
+ fbk(firstTry||(!wrongFinal&&!shown)?'good':'bad',h);$('playOn').onclick=e=>{if(e&&e.detail===0&&Date.now()-S.doneAt<500)return;closeQ()};
  zoomGo();gauge(true);hud();badgeCheck();
  if(firstTry&&window.ddParty&&S.combo>=3&&!RM)confetti();
- if(window.ddView)ddView.reveal($('playOn'),{keep:$('ovT')});setTimeout(()=>{if(FINE)$('playOn')&&$('playOn').focus({preventScroll:true})},50);sr(h)}
-function closeQ(){if(S.st!=='q')return;const q=S.q;const g0=S.gas||REF;S.gas=Object.assign({},q.after);gasPhys();const gn=gasNote(g0,S.gas);Z.on=false;ovHide();
+ if(window.ddView)ddView.reveal($('playOn'),{keep:$('ovT')});setTimeout(()=>{if(FINE)$('playOn')&&$('playOn').focus({preventScroll:true})},50)}
+function closeQ(){if(S.st!=='q')return;const q=S.q;S.tilted=false;S.tilt=0;const g0=S.gas||REF;S.gas=Object.assign({},q.after);gasPhys();const gn=gasNote(g0,S.gas);Z.on=false;ovHide();
  if(S.answered>=S.def.goal){endTable();return}
  S.st='play';S.cool=8;ball.x=LAB.x;ball.y=LAB.y+LAB.r+ball.r+2;ball.vx=(Math.random()<.5?-1:1)*(120+Math.random()*120);ball.vy=360;S.shake=.2;sfx('kick');
  S.lit=S.qi;lightNext();gauge();hud();padState();if(S.mbPend){S.mbPend=false;mbStart()}else if(gn)toast('🎱 '+gn);wake();if(window.ddView)ddView.reveal($('pads'),{block:'nearest',keep:$('gauge'),behavior:'auto'})}
@@ -1156,9 +1187,9 @@ function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,12).map(l=>`<
 /* ---------- tables, start and end ---------- */
 const levelList=()=>S.mode==='learn'?tablesFor(LEARN,S.course):S.mode==='tables'?tablesFor(TABLES,S.course):null;
 function lvRow(){const L=levelList();if(!L){$('lvRow').innerHTML='';$('lvRow').classList.add('hidden');return}$('lvRow').classList.remove('hidden');
- $('lvRow').innerHTML=L.map((l,i)=>{const st=S.mode==='tables'?(J.tables[l.id]?'★'.repeat(J.tables[l.id])+'☆'.repeat(3-J.tables[l.id]):'☆☆☆'):(J.learn[l.id]?'✓':'');
-  return `<button type="button" class="lv ${i===S.lv?'on':''}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.t)}">${i+1}<small>${st}</small></button>`}).join('');
- $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.i;ui.lv[S.mode]=S.lv;saveUI();setup()})}
+ const tp=S.mode==='tables'?todayPick(L):-1;$('lvRow').innerHTML=L.map((l,i)=>{const st=S.mode==='tables'?(J.tables[l.id]?'★'.repeat(J.tables[l.id])+'☆'.repeat(3-J.tables[l.id]):'☆☆☆'):(J.learn[l.id]?'✓':'');
+  return `<button type="button" class="lv ${i===S.lv?'on':''}${i===tp?' today':''}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.t)}${i===tp?' · 📅 Today’s pick':''}">${i===tp?'📅':''}${i+1}<small>${st}</small></button>`}).join('');
+ $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{if(!leaveOK(b))return;S.lv=+b.dataset.i;ui.lv[S.mode]=S.lv;saveUI();setup()})}
 function setup(){ovHide();const L=levelList();if(L)S.lv=Math.max(0,Math.min(L.length-1,S.lv));S.def=L?L[S.lv]:tableFor(TEST,S.course);
  Object.assign(S,{st:'intro',score:0,combo:0,mult:1,answered:0,first:0,drains:0,q:null,lit:-1,litT:0,allLit:false,lanes:[0,0,0,0],log:[],res:[],gas:null,done:false,tilt:0,tilted:false,save:0,pull:0,charging:false,skill:-1,skillT:0,shake:0,mbPend:false,labAssist:false,assistAt:35,cool:0,dropT:0,charged:-1,labT:0,labX2:false,x2now:false,ramps:0,rampT:-99});for(const t of DROPS)t.up=true;
  applyLayout(layoutFor());S.ms=missionFor(S.def);gasPhys();
@@ -1171,6 +1202,7 @@ function intro(){const d=S.def;const sc=seenOnce('arcade')?'arcade':S.mode==='le
  if(S.mode==='test')h+='<p>10 bumper questions from every gas law. <b>No hints and one try each.</b> Drains only cost points. You get a report at the end.</p>';
  h+=`<div class="ovgoal">🎯 Answer ${d.goal} Gas Lab questions${S.mode==='tables'?' · ⭐ stars for first-try answers':''}</div>`;
  h+=`<div class="stlist">${[...new Set(d.st)].map(t=>`<span>${STN[t].ic} <b>${STN[t].name}</b>: ${STN[t].does}</span>`).join('')}</div>`;
+ if(S.mode==='tables'&&S.lv===todayPick(levelList()))h+=`<p class="tip">📅 <b>Today’s pick</b>${J.daily.pick===dayKey()?' (done today ✓)':': clear it for +30 XP.'}</p>`;
  if(S.ms)h+=`<p class="tip">🏅 <b>Mission: ${S.ms.name}</b>: ${S.ms.steps.map(k=>msIcon(k)+' '+msWord(k)).join(' → ')}, in order, for +1500.${J.missions&&J.missions[d.id]?' ✓ Done before.':''} Table layout: <b>${LAYOUT.name}</b>.</p>`;
  if(S.mode==='learn'&&S.lv===0)h+='<p>1. Hit the <b>glowing</b> bumper to charge it. 2. Shoot the ball into the <b>🧪 Gas Lab</b> in the middle. The game pauses so you can predict. Tap the left or right half of the table (or the buttons) to flip.</p>';
  h+=`<button type="button" class="dd-btn" id="goBtn">Start ▶</button>`;ovShow(h,true);
@@ -1185,6 +1217,11 @@ function endTable(){const d=S.def;S.st='done';padState();gauge();sfx('win');if(w
   track({topic:'Tilt Test',correct:S.first>=8,slip:S.first>=8?'':'score-'+S.first})}
  else{if(S.mode==='tables')J.tables[d.id]=Math.max(J.tables[d.id]||0,stars);else J.learn[d.id]=1;h+=`<div class="stars" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`;
   h+=`<p style="text-align:center">${S.first} of ${d.goal} right on the first try · ⭐ ${S.score} points</p>`;if(stars<3)h+='<p class="tip" style="text-align:center">3 stars: get at least 85% right on the first try.</p>'}
+ if(S.mode!=='test'){const by={};for(const r of S.res){by[r.law]=by[r.law]||[0,0];by[r.law][1]++;if(r.ok)by[r.law][0]++}
+  h+=`<p style="margin:8px 0 2px"><b>What you practiced</b></p><ul class="learned">${Object.keys(by).map(l=>`<li>${by[l][0]===by[l][1]?'✅':'📌'} <b>${LAW[l].name}</b> (${by[l][0]} / ${by[l][1]}): ${LAWTIP[l]||''}</li>`).join('')}</ul>`;
+  const due=Object.keys(J.miss).filter(l=>S.def.laws.indexOf(l)>=0).length;if(due)h+=`<p class="tip">🔁 ${due===1?'One law you missed comes':'Laws you missed come'} back as review questions next time.</p>`}
+ if(streakTick())h+=`<p class="tip" style="text-align:center">🔥 ${J.daily.streak>1?J.daily.streak+'-day streak!':'Day 1 of your streak.'} Play one table tomorrow to keep it going.</p>`;
+ if(S.mode==='tables'&&S.lv===todayPick(levelList())&&J.daily.pick!==dayKey()){J.daily.pick=dayKey();xp(30);h+='<p class="tip" style="text-align:center">📅 Today’s pick cleared: +30 XP</p>'}
  xp(20+(S.mode==='test'?S.first*2:stars*10));badgeCheck();
  const L=levelList(),more=L&&S.lv<L.length-1;
  h+=more?`<button type="button" class="dd-btn" id="nextT">Next table ▶</button><div class="row2"><button type="button" class="dd-btn-quiet" id="againT">↻ Play again</button></div>`:`<button type="button" class="dd-btn" id="againT">↻ Play again</button>${S.mode==='learn'?'<div class="row2"><button type="button" class="dd-btn-quiet" id="toTables">On to Pinball Tables ▶</button></div>':S.mode==='tables'?'<div class="row2"><button type="button" class="dd-btn-quiet" id="toTest">Take the Tilt Test ▶</button></div>':''}`;
@@ -1192,13 +1229,14 @@ function endTable(){const d=S.def;S.st='done';padState();gauge();sfx('win');if(w
  if($('nextT'))$('nextT').onclick=()=>{S.lv++;ui.lv[S.mode]=S.lv;saveUI();setup()};$('againT').onclick=setup;
  if($('toTables'))$('toTables').onclick=()=>setMode('tables');if($('toTest'))$('toTest').onclick=()=>setMode('test');
  if(window.ddView)ddView.reveal($('ov'),{block:'start'})}
+function leaveOK(b){if(!(S.answered>0&&(S.st==='play'||S.st==='lane'||S.st==='q')))return true;if(b.dataset.arm==='1')return true;b.dataset.arm='1';toast('Tap again to leave this table. Your score here starts over.');setTimeout(()=>{b.dataset.arm=''},3000);return false}
 function setMode(m){S.mode=m;ui.mode=m;saveUI();S.lv=ui.lv[m]||0;buildModes();setup();goTop()}
 /* ---------- modes, course, panels ---------- */
 function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic"><img src="assets/mode-${m.id}.webp" alt="" width="46" height="46" onerror="this.replaceWith('${m.icon}')"></span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')+'</div>').join('');
- $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.m))}
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{if(leaveOK(b))setMode(b.dataset.m)})}
 function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
 function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">CHEM ${c}</button>`).join('');
- $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();refPanel();setup()})}
+ $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.c===S.course||!leaveOK(b))return;S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();refPanel();setup()})}
 function refPanel(){const ids=['gas.kmt','gas.relationship','gas.combined','gas.ideal'].concat(S.course==='1A'?['gas.dalton','gas.overWater']:[]);
  $('refBody').innerHTML=REFERENCE.filter(r=>S.course==='1A'||!/Dalton/.test(r[0])).map(([t,d])=>`<div class="refcard"><b>${esc(t)}</b><div>${d}</div></div>`).join('')+`<p class="tip" style="margin-top:10px"><b>How we solve it in class</b></p>`+ids.map(M).join('')}
 const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
@@ -1213,6 +1251,7 @@ document.addEventListener('pointerdown',e=>{const w=$('setPop');if(!w.hidden&&!e
 $('setPop').addEventListener('keydown',e=>{if(e.key==='Escape'){$('setPop').hidden=true;$('setBtn').setAttribute('aria-expanded','false');$('setBtn').focus()}});
 $('volIn').oninput=e=>{ac();setVol(+e.target.value/100)};$('volIn').onchange=()=>{if(SND)sfx('lit')};
 $('musIn').onchange=e=>{MUSIC=e.target.checked;ui.mus=MUSIC;saveUI();if(!MUSIC)musStop()};
+$('liteIn').onchange=e=>{LITE=e.target.checked;ui.lite=LITE;saveUI();try{if(LITE)sessionStorage.setItem('gaspinballLite','1');else sessionStorage.removeItem('gaspinballLite')}catch(x){}GLASS=null;size()};
 {let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ();lvRow()}}
 if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true}
 if(!FINE)$('keys').classList.add('hidden');
@@ -1226,8 +1265,11 @@ function cgpMake(n){const out=[],seen=new Set(),W={up:'Goes up',down:'Goes down'
 /* ---------- boot ---------- */
 {const pc=(params.get('course')||'').toUpperCase();if(COURSES.includes(pc))S.course=pc;const pm=params.get('mode');if(MODES.some(m=>m.id===pm)){S.mode=pm;const lv=parseInt(params.get('level'),10);S.lv=Number.isFinite(lv)?lv-1:(ui.lv[pm]||0)}else S.lv=ui.lv[S.mode]||0}
 buildModes();buildCourses();renderJ();refPanel();size();setup();
-if('ResizeObserver' in window)new ResizeObserver(()=>{const w=$('practice').clientWidth;if(w!==size.w){size.w=w;size()}}).observe($('practice'));
-addEventListener('resize',()=>size());
+/* resize once things settle; a phone toolbar sliding in or out (height only) does not resize the table mid-ball */
+function onResize(){clearTimeout(onResize.t);onResize.t=setTimeout(()=>{const vh=window.visualViewport?visualViewport.height:innerHeight,live=S.st==='play'||S.st==='lane'||S.st==='q';
+ if(live&&innerWidth===size.vw&&Math.abs(vh-size.vh)<120&&$('practice').clientWidth===size.pw)return;size.pw=$('practice').clientWidth;size()},150)}
+size.pw=$('practice').clientWidth;if('ResizeObserver' in window)new ResizeObserver(()=>{if($('practice').clientWidth!==size.pw)onResize()}).observe($('practice'));
+addEventListener('resize',onResize);
 if(params.get('mode'))addEventListener('load',()=>setTimeout(goTop,150));
 if(window.ddTour)ddTour.init({id:'gaspinball',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!params.get('mode')});
 addEventListener('DOMContentLoaded',()=>{refPanel();if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return S.course},make:cgpMake,hostIn:'#practice'})});
