@@ -30,7 +30,7 @@
     "prediction",
     "particle view"
   ],
-  "version": "1.6.2",
+  "version": "1.7",
   "status": "working",
   "provides": [
     {

@@ -1,6 +1,6 @@
 # Gas Law Pinball art brief
 
-**Status (2026-12-16): 28 of 39 done and in the game (v1.3).** Done: A, B, C, D, E and badges 1–4 (ach-first, ach-s5, ach-lanes, ach-kelvin). Still to draw: badges 5–13 (ach-school, ach-pred, ach-calc, ach-s10, ach-stars, ach-dalton, ach-test, ach-big, ach-all) and G (bg-arcade, table-skin). ChatGPT ran out of image credits for the day; same chat, same style. When a badge arrives, add its id to `ART.ach` in index.html. Originals: Study Games/Art source zips/gaspinball-art-23.zip. **Note for the art run (2026-12-16):** the game is at v1.6 now, so the art release is v1.7, not v1.4 (v1.6 was the arcade look and sound). Also run `node tools/sim.js` (all tables must pass) after wiring in the table skin.
+**Status (2026-12-17): all 39 of 39 done and in the game (v1.7).** v1.3 had A–E and badges 1–4; v1.7 added badges 5–13 and G (bg-arcade, table-skin). Originals: Study Games/Art source zips/gaspinball-art-23.zip (v1.3) and gaspinball-art-11.zip (v1.7). The table skin replaces only the base gradient fill in `prerender()`; the gas-cloud glows still draw on top, because the skin alone looked plainer and a little darker than v1.6.
 
 The game works without any of them. It draws its own table, ball and bumpers on the canvas and shows emoji on the bumpers, badges and mode tiles. When a picture arrives, I wire it in. A missing picture keeps the current look.
 
