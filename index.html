@@ -89,7 +89,8 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 /* play area */
 .play{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media(min-width:1100px){.play{grid-template-columns:auto minmax(380px,1fr);align-items:start}}
-.sidetop{display:grid;gap:8px;margin-bottom:14px}.sidetop:empty{display:none}
+.sidetop{display:grid;gap:8px;margin-bottom:14px;max-width:620px}
+.ov:not(.hidden){animation:ovIn .28s cubic-bezier(.2,.9,.3,1.2)}@keyframes ovIn{from{opacity:0;transform:translateY(18px) scale(.98)}}.nfb>div{animation:fbIn .22s ease-out}@keyframes fbIn{from{opacity:0;transform:translateY(6px)}}.sidetop:empty{display:none}
 .sidetop .dmd{width:100%;height:auto;aspect-ratio:128/24;margin:6px 0 4px}.sidetop .gauge{width:100%!important;margin:0}
 .sidetop .ov{align-self:auto;border:2px solid #dfe8ef;box-shadow:0 8px 22px #1a24381f}
 @media(min-width:1600px){.app{max-width:min(1800px,96vw)}.main{grid-template-columns:minmax(0,1fr) 380px}}
@@ -763,6 +764,10 @@ const REST=.52,UPA=-.45;
 const ball={x:LANE_X,y:LANE_Y,vx:0,vy:0,r:10,g:false,stuck:0,tr:[]};
 let EX=[];const POP=[];
 function newBall(){return {x:LANE_X,y:LANE_Y,vx:0,vy:-(1080+Math.random()*120),r:10,g:false,stuck:0,tr:[]}}
+/* sparks (hits) and the Gas Lab capture ring: small, short, off in lite mode and reduced motion */
+const SPK=[],RINGS=[];
+function spark(x,y,c,n){if(LITE||RM)return;for(let i=0;i<n&&SPK.length<90;i++){const a=Math.random()*6.283,v=90+Math.random()*220;SPK.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.35+Math.random()*.25,c})}}
+function ring(x,y,c){if(RINGS.length<6)RINGS.push({x,y,c,t:0})}
 function pop(x,y,t,c){if(/[A-Z]{3}/.test(t)&&typeof dmdSay==='function')dmdSay(t,1.6);if(POP.length<14)POP.push({x,y,t,c:c||'#ffe9a8',k:1})}
 let stations=[];
 function setStations(){stations=S.def.st.map((t,i)=>({t,x:SPOS[i][0],y:SPOS[i][1],r:i>=3?19:23,flash:0}))}
@@ -796,20 +801,20 @@ function ballStep(b,dt){
  if(b.ride){const R=b.ride;R.k+=dt*R.sp/1.05;const n=RAMP_PATH.length-1,f=Math.min(n,R.k*n),i=Math.min(n-1,Math.floor(f)),u=f-i,a=RAMP_PATH[i],c=RAMP_PATH[i+1];b.x=a[0]+(c[0]-a[0])*u;b.y=a[1]+(c[1]-a[1])*u;
   if(R.k>=1){b.ride=null;b.vx=LAYOUT.mirror?70:-70;b.vy=300;rampDone()}return false}
  b.vy+=grav()*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
- for(const w of WALLS)if(segHit(b,w)&&w.k==='sling'){sfx('sling');addScore(5);S.shake=Math.max(S.shake,.12)}
+ for(const w of WALLS)if(segHit(b,w)&&w.k==='sling'){sfx('sling');spark(b.x,b.y,'#ff8a7a',7);addScore(5);S.shake=Math.max(S.shake,.12)}
  if(b.g)segHit(b,GATE);else if(b.x<355&&b.y<300)b.g=true;
  if(S.safety&&b.y>SAFE.ay-b.r&&b.vy>0){b.x=200+(Math.random()-.5)*16;b.y=SAFE.ay-b.r-2;b.vx=(Math.random()-.5)*90;b.vy=-780;sfx('kick');
   /* a Gas Lab left open a while: the safety bar lobs the ball at it */
   if(S.charged>=0&&S.labT>20&&b===ball){const g=grav(),dy=b.y-LAB.y,vy=-Math.sqrt(2*g*(dy+18)),t=(-vy+Math.sqrt(vy*vy-2*g*dy))/g;b.vy=vy;b.vx=(LAB.x-b.x)/t}}
  for(const p of POSTS)if(circHit(b,p,0,.6))sfx('post');
- for(let i=0;i<stations.length;i++){const s=stations[i];if(circHit(b,s,430*GP.ks,.5)){s.flash=1;sfx('bump');S.shake=Math.max(S.shake,.18);mission('st:'+s.t);
+ for(let i=0;i<stations.length;i++){const s=stations[i];if(circHit(b,s,430*GP.ks,.5)){s.flash=1;sfx('bump');spark(b.x,b.y,STN[s.t].col,10);ring(s.x,s.y,STN[s.t].col);S.shake=Math.max(S.shake,.18);mission('st:'+s.t);
    if(EX.length){addScore(250);pop(s.x,s.y-s.r-8,'JACKPOT +250','#ffd84a')}else{addScore(10);pop(s.x,s.y-s.r-8,'+10')}
    if(S.charged<0&&S.cool<=0&&(S.allLit||i===S.lit)){S.charged=i;S.labT=0;addScore(50);sfx('lit');toast(`${STN[s.t].ic} ${STN[s.t].name} charged! Shoot the ball into the 🧪 Gas Lab.`)}}}
  {const dx=b.x-LAB.x,dy=b.y-LAB.y,d=Math.hypot(dx,dy),cap=labCap();
   /* the open Gas Lab's vacuum pump pulls a nearby ball in, a little harder the longer it has been open */
   if(S.charged>=0&&!b.ride&&d>1){const R=labPullR();if(d<R){const a=labPullA()*(1-d/R);b.vx-=dx/d*a*dt;b.vy-=dy/d*a*dt}}
-  if(S.charged>=0&&d<cap&&Math.hypot(b.vx,b.vy)<labMax()){mission('lab');if(b!==ball){const t=Object.assign({},ball);Object.assign(ball,b);Object.assign(b,t)}ball.x=LAB.x;ball.y=LAB.y;ball.vx=ball.vy=0;ball.tr=[];sfx('hole');hitStation(S.charged);return true}}
- for(const t of DROPS){if(!t.up)continue;if(Math.abs(b.x-t.x)<11+b.r*.5&&Math.abs(b.y-t.y)<b.r+4){t.up=false;b.vy=b.vy<0?Math.abs(b.vy)*.55+60:b.vy;addScore(75);pop(t.x,t.y+18,'+75');sfx('drop');
+  if(S.charged>=0&&d<cap&&Math.hypot(b.vx,b.vy)<labMax()){mission('lab');if(b!==ball){const t=Object.assign({},ball);Object.assign(ball,b);Object.assign(b,t)}ball.x=LAB.x;ball.y=LAB.y;ball.vx=ball.vy=0;ball.tr=[];sfx('hole');ring(LAB.x,LAB.y,'#7be39a');ring(LAB.x,LAB.y,'#ffffff');spark(LAB.x,LAB.y,'#7be39a',16);hitStation(S.charged);return true}}
+ for(const t of DROPS){if(!t.up)continue;if(Math.abs(b.x-t.x)<11+b.r*.5&&Math.abs(b.y-t.y)<b.r+4){t.up=false;b.vy=b.vy<0?Math.abs(b.vy)*.55+60:b.vy;addScore(75);spark(t.x,t.y,'#ffd84a',8);pop(t.x,t.y+18,'+75');sfx('drop');
    if(DROPS.every(q=>!q.up)){mission('drops');S.labX2=true;addScore(300);toast('P-V-T targets down! Next Gas Lab answer scores ×2');sfx('right');S.shake=.25;S.dropT=1.6}}}
  if(b.vy<-250&&b.y<RAMP_IN.y&&b.y>RAMP_IN.y-14&&b.x>RAMP_IN.x0&&b.x<RAMP_IN.x1&&!b.ride){b.ride={k:0,sp:Math.min(1.6,Math.max(.9,-b.vy/900))};sfx('ramp');return false}
  for(const f of FL)flipHit(b,f,dt);
@@ -881,7 +886,7 @@ function prerender(){const c=document.createElement('canvas');c.width=cv.width;c
  for(const ap of [[[8,462],[124,552],[118,566],[118,640],[8,640]],[[372,463],[275,553],[282,566],[282,640],[372,640]]]){g.beginPath();ap.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();
   gr=g.createLinearGradient(0,470,0,640);gr.addColorStop(0,'#3a4256');gr.addColorStop(1,'#1b2030');g.fillStyle=gr;g.fill()}
  g.font='800 7px system-ui,sans-serif';
- for(const cd of [[16,596,'PV = nRT',92],[16,612,'K = °C + 273',92],[290,596,'R = 0.08206',77],[290,612,'1 atm = 760 mmHg',77]]){g.fillStyle='#f3ead2';g.fillRect(cd[0]-3,cd[1]-6,cd[3],12);if(SC>=.8){g.fillStyle='#2a2f3d';g.textAlign='left';g.fillText(cd[2],cd[0],cd[1]+.5)}}g.textAlign='center';
+ if(SC>=.8)for(const cd of [[16,596,'PV = nRT',92],[16,612,'K = °C + 273',92],[290,596,'R = 0.08206',77],[290,612,'1 atm = 760 mmHg',77]]){g.fillStyle='#f3ead2';g.fillRect(cd[0]-3,cd[1]-6,cd[3],12);if(SC>=.8){g.fillStyle='#2a2f3d';g.textAlign='left';g.fillText(cd[2],cd[0],cd[1]+.5)}}g.textAlign='center';
  for(const sx of [[20,580],[106,630],[294,630],[360,580]]){g.fillStyle='#c9d1de';g.beginPath();g.arc(sx[0],sx[1],2.2,0,7);g.fill()}
  /* ramp: clear plastic between two wire rails, chevrons show the way */
  const rp=()=>{g.beginPath();RAMP_PATH.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]))};
@@ -917,7 +922,7 @@ function prerender(){const c=document.createElement('canvas');c.width=cv.width;c
   capShade(g,s.x,s.y,s.r);
   gr=g.createLinearGradient(s.x,s.y-s.r,s.x,s.y+s.r);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#59627a');g.strokeStyle=gr;g.lineWidth=2.5;g.beginPath();g.arc(s.x,s.y,s.r-1,0,7);g.stroke();
   }
- for(const s of stations){const S0=STN[s.t];g.font='900 9px system-ui,sans-serif';const lw=g.measureText(S0.lab).width+8;g.fillStyle='rgba(8,10,25,.8)';g.fillRect(s.x-lw/2,s.y+s.r+6,lw,11);g.fillStyle='#ffe9a8';g.fillText(S0.lab,s.x,s.y+s.r+12)}
+ const lf=Math.round(Math.max(9,7/SC)*10)/10;for(const s of stations){const S0=STN[s.t];g.font='900 '+lf+'px system-ui,sans-serif';const lw=g.measureText(S0.lab).width+8;g.fillStyle='rgba(8,10,25,.82)';g.fillRect(s.x-lw/2,s.y+s.r+5,lw,lf+2);g.fillStyle='#ffe9a8';g.fillText(S0.lab,s.x,s.y+s.r+6+lf/2)}
  /* logo plate */
  g.save();g.translate(200,452);gr=g.createLinearGradient(0,-12,0,12);gr.addColorStop(0,'#ffe58a');gr.addColorStop(.5,'#f2a93b');gr.addColorStop(1,'#b8641a');
  g.font='italic 900 17px "Arial Black",system-ui,sans-serif';g.lineWidth=4;g.strokeStyle='#1a0f2e';g.strokeText('GAS LAW PINBALL',0,0);g.fillStyle=gr;g.fillText('GAS LAW PINBALL',0,0);g.restore();
@@ -997,7 +1002,9 @@ function draw(){const w=cv.width,h=cv.height;if(!BG)prerender();const sh=S.shake
  const bl=ballLook();ball.r=bl.r;for(const b of EX)b.r=bl.r;
  if(!LITE&&S.st==='play'&&ball.tr.length>2){for(let k=0;k<ball.tr.length;k+=2){ctx.globalAlpha=.04+.04*k/2;ctx.fillStyle=bl.col;ctx.beginPath();ctx.arc(ball.tr[k],ball.tr[k+1],bl.r*(.5+.04*k),0,7);ctx.fill()}ctx.globalAlpha=1}
  for(const b of EX)drawBall(b.x,b.y,bl);drawBall(ball.x,ball.y,bl);
- for(const q of POP){ctx.globalAlpha=Math.min(1,q.k*2);txt(q.t,q.x,q.y-(1-q.k)*26,q.c,'900 13px system-ui');}ctx.globalAlpha=1;
+ if(SPK.length||RINGS.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const r of RINGS){ctx.globalAlpha=(1-r.t)*.8;ctx.strokeStyle=r.c;ctx.lineWidth=3*(1-r.t)+1;ctx.beginPath();ctx.arc(r.x,r.y,14+r.t*34,0,7);ctx.stroke()}
+  for(const p of SPK){ctx.globalAlpha=Math.min(1,p.t*3);ctx.fillStyle=p.c;ctx.fillRect(p.x-1.5,p.y-1.5,3,3)}ctx.restore()}
+ for(const q of POP){ctx.globalAlpha=Math.min(1,q.k*2);txt(q.t,q.x,q.y-(1-q.k)*26,q.c,'900 '+Math.round(Math.max(13,9.5/SC))+'px system-ui');}ctx.globalAlpha=1;
  if(S.st==='lane'){txt(S.charging?'Let go to launch!':FINE?'Hold Space, let go to launch':'Hold, let go to launch',200,506,'#ffe9a8','800 15px system-ui');if(S.skill>=0)txt('🎯 Skill shot: land in the blinking lane',200,526,'#7be39a','800 11px system-ui');txt('⤒',LANE_X,LANE_Y-30-8*pulse,'#ffe9a8','22px system-ui')}
  if(GLASS){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(GLASS,0,0);ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0)}
  if(S.st==='q'||S.st==='done'||S.st==='intro'){ctx.fillStyle='#0b1120cc';ctx.fillRect(0,0,TW,TH)}
@@ -1072,8 +1079,9 @@ function wake(){if(!RAF){last=performance.now();RAF=requestAnimationFrame(frame)
 function frame(now){RAF=0;let dt=Math.min(.05,(now-last)/1000);last=now;TIME+=dt;
  perf(dt);if(S.st==='play'||S.st==='lane'){acc+=dt;let n=0;while(acc>=STEP&&n<40){physics(STEP);acc-=STEP;n++}if(n>=40)acc=0}else{acc=0;for(const f of FL){f.prev=f.a}}
  for(const s of stations)if(s.flash>0)s.flash=Math.max(0,s.flash-dt*4);if(S.shake>0)S.shake=Math.max(0,S.shake-dt);for(let k=POP.length-1;k>=0;k--)if((POP[k].k-=dt*1.1)<=0)POP.splice(k,1);
- zoomTick(dt);if(S.st!=='q'||!S.qDrawn||S.shake>0||POP.length){draw();S.qDrawn=S.st==='q'}else dmdTick();audioTick();if(S.st==='q')drawZoom();
- if(document.visibilityState!=='hidden'&&(S.st==='play'||S.st==='lane'||S.st==='q'||S.shake>0||POP.length))RAF=requestAnimationFrame(frame)}
+ for(let k=SPK.length-1;k>=0;k--){const p=SPK[k];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy=p.vy*.9+300*dt;if((p.t-=dt)<=0)SPK.splice(k,1)}for(let k=RINGS.length-1;k>=0;k--)if((RINGS[k].t+=dt*2.2)>=1)RINGS.splice(k,1);
+ zoomTick(dt);if(S.st!=='q'||!S.qDrawn||S.shake>0||POP.length||SPK.length||RINGS.length){draw();S.qDrawn=S.st==='q'}else dmdTick();audioTick();if(S.st==='q')drawZoom();
+ if(document.visibilityState!=='hidden'&&(S.st==='play'||S.st==='lane'||S.st==='q'||S.shake>0||POP.length||SPK.length||RINGS.length))RAF=requestAnimationFrame(frame)}
 /* slow-device check (same idea as party.v1.js): median frame of a group of 30; slower than ~40 fps → light mode for this visit */
 function perf(dt){if(LITE||S.st!=='play')return;perfD.push(dt);if(perfD.length<30)return;const m=perfD.sort((a,b)=>a-b)[15];perfD=[];if(m>1/40){if(++perfN>=2){LITE=true;try{sessionStorage.setItem('gaspinballLite','1')}catch(e){}size()}}else perfN=0}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
