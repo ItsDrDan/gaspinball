@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta property="og:title" content="Gas Law Pinball"><meta property="og:description" content="Pinball with a gas sample for a ball: predict what P, V, T and n do. CHEM 3A and 1A."><meta property="og:image" content="https://itsdrdan.github.io/gaspinball/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <!-- ============================================================================
  GAS LAW PINBALL  ·  ItsDrDan  ·  CHEM 1A • 3A  ·  arcade gas-law game (original design)
@@ -30,14 +30,14 @@
 <style>
 :root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;min-height:100dvh;
  background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#fff3f1);background-attachment:fixed}
 /* v1.7: night-arcade backdrop behind the top of the page, fading into the page color (missing file = old look) */
-body{position:relative}body:before{content:'';position:absolute;z-index:-1;left:0;right:0;top:0;height:min(300px,40vh);pointer-events:none;background:linear-gradient(180deg,rgba(243,250,255,0) 0,rgba(243,250,255,0) 35%,#f5f9fc 100%),url(assets/bg-arcade.webp) center top/cover no-repeat}
+body{position:relative}body:before{content:'';position:absolute;z-index:-1;left:0;right:0;top:0;height:min(300px,40vh);height:min(300px,40dvh);pointer-events:none;background:linear-gradient(180deg,rgba(243,250,255,0) 0,rgba(243,250,255,0) 35%,#f5f9fc 100%),url(assets/bg-arcade.webp) center top/cover no-repeat}
 button,input,select{font:inherit;color:inherit}.hidden{display:none!important}
 html{touch-action:manipulation}
 button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
-.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.app{max-width:1280px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
 .card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
 .badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
@@ -94,7 +94,15 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .sidetop .dmd{width:100%;height:auto;aspect-ratio:128/24;margin:6px 0 4px}.sidetop .gauge{width:100%!important;margin:0}
 .sidetop .ov{align-self:auto;border:2px solid #dfe8ef;box-shadow:0 8px 22px #1a24381f}
 @media(min-width:1600px){.app{max-width:min(1800px,96vw)}.main{grid-template-columns:minmax(0,1fr) 380px}}
-.rotate{display:none}@media(orientation:landscape) and (max-height:480px) and (pointer:coarse){.rotate{display:flex;position:absolute;inset:0;z-index:40;background:#0b1120f2;color:#fff;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:20px;padding:20px;border-radius:22px}}
+/* phone turned sideways (short height): table on the left at full height; score display, gauge, flipper buttons and the question on the right */
+@media(orientation:landscape) and (max-height:500px){
+ .play{grid-template-columns:auto minmax(0,1fr);align-items:start;gap:12px}
+ .boardwrap{margin:4px 0}.keys{display:none}
+ .hero{padding:8px 12px}.subtitle{display:none}#practice{padding:10px 10px 12px}.toprow h2{font-size:19px}
+ .hud{margin:6px 0 4px;gap:6px}.stat{padding:3px 8px}.stat b{font-size:16px}.goal{min-height:0;font-size:13.5px}
+ .sidetop{max-width:none;gap:6px;margin-bottom:10px}.sidetop .dmd{max-width:300px;margin:2px 0}.sidetop .gauge .gv b{font-size:13px}
+ .sidetop .pads{width:100%;margin:0}.sidetop .pad{min-height:54px}
+ .sidetop .ov{max-height:none}.ov .zc{height:92px}.sidetop:has(.ov:not(.hidden)) .pads{display:none}}
 .lv.today{border-color:#43b6a8;box-shadow:0 0 0 2px #43b6a855}.mast{display:grid;gap:6px;margin-top:12px}.mast h4{margin:0;font-size:15px}.mrow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;align-items:center;font-size:13px;font-weight:700}.mrow .track{height:10px}.mrow em{font-style:normal;color:var(--muted);white-space:nowrap}
 .learned{list-style:none;padding:0;margin:6px 0;display:grid;gap:5px;font-size:14px}.learned li{background:#f6f9fc;border-radius:10px;padding:5px 9px}.ov .rev{display:inline-block;background:#e6f6f3;color:#1d6b60;border-radius:999px;padding:1px 8px;margin-left:6px;letter-spacing:0}
 .boardcol{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center}
@@ -175,7 +183,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards;z-index:40;pointer-events:none}@keyframes fall{to{transform:translateY(calc(var(--ddVh,1vh)*105)) rotate(720deg)}}
 .linkbtn{border:0;background:none;padding:0;color:#2f7fbf;font-weight:800;cursor:pointer;text-decoration:underline}
 @media(max-width:1299px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
-@media(max-width:700px){.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}
+@media(max-width:700px){.app{padding:10px max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}
  #practice{padding:12px 8px}.toprow h2{font-size:21px}.stat{min-width:56px;padding:4px 6px}.stat b{font-size:18px}.hud{gap:6px;margin:8px 0 6px}
  .goal{font-size:14px;min-height:42px}.gauge .gv b{font-size:13px}.gauge .ct{padding:0 4px;font-size:12px}.ov{padding:10px 11px 12px}.ov h3{font-size:18px}.nopt{font-size:14px}}
 @media(max-width:700px){.boardwrap{width:100%;justify-items:center}.ov{min-width:0}}
@@ -229,7 +237,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
     <div class="ov mid hidden" id="ov" role="region" aria-labelledby="ovT"></div></div>
    <div class="pads" id="pads"><button type="button" class="pad" id="padL" aria-label="Left flipper">◀ Flip</button><button type="button" class="pad launch" id="padGo">Launch ⤒</button><button type="button" class="pad" id="padR" aria-label="Right flipper">Flip ▶</button></div>
    <p class="keys" id="keys">Keys: A or ← left flipper · D or → right flipper · hold S, ↓ or Space to launch · W or ↑ nudge</p>
-   <div class="sr" id="sr" role="status" aria-live="polite"></div><div class="rotate" aria-hidden="true">📱 Turn your phone upright to play.</div>
+   <div class="sr" id="sr" role="status" aria-live="polite"></div>
   </div>
   <div class="sidecol"><div class="sidetop" id="sideTop"></div><h3>🎱 Bumpers on this table</h3><div class="legend" id="legend"></div><h3>📓 Lab notebook</h3><ol class="log" id="log"></ol><p class="tip">Every prediction and answer goes here.</p></div>
  </div>
@@ -881,12 +889,13 @@ function hitStation(i){S.st='q';S.qDrawn=false;S.qi=i;S.charged=-1;S.labAssist=f
 const cv=$('table'),ctx=cv.getContext('2d');let SC=1,DPR=1,LITE=params.get('lite')==='1';
 try{if(sessionStorage.getItem('gaspinballLite'))LITE=true}catch(e){}if(ui.lite)LITE=true;
 let BG=null;
-const WIDE=matchMedia('(min-width:1100px)');
+const WIDE=matchMedia('(min-width:1100px)'),LAND=matchMedia('(orientation:landscape) and (max-height:500px)'),SIDE=()=>WIDE.matches||LAND.matches;
 /* big screens: the score display, the gauge and the question card sit beside the table, so the table can fill the screen height */
-function arrange(wide){const st=$('sideTop'),d=$('dmd'),g=$('gauge'),bw=$('boardwrap');if(wide){if(d.parentNode!==st){st.appendChild(d);st.appendChild(g)}}else if(d.parentNode===st){bw.parentNode.insertBefore(d,bw);bw.parentNode.insertBefore(g,bw)}placeOv()}
-function placeOv(){const o=$('ov'),host=WIDE.matches&&!o.classList.contains('mid')?$('sideTop'):$('boardwrap');if(o.parentNode!==host)host.appendChild(o)}
-function size(){const pr=$('practice'),cs=getComputedStyle(pr),inner=pr.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),vh=(window.visualViewport?visualViewport.height:innerHeight)||700,wide=WIDE.matches;arrange(wide);
- let w=wide?Math.min(inner-394,760,Math.max(300,(vh-104)/1.6)):Math.min(inner||360,520,Math.max(250,(vh-(innerWidth<380?196:176))/1.79));w=Math.floor(w);const h=Math.round(w*1.6);document.documentElement.style.setProperty('--bw',w+'px');document.documentElement.style.setProperty('--bh',h+'px');
+function arrange(wide){const st=$('sideTop'),d=$('dmd'),g=$('gauge'),bw=$('boardwrap'),pd=$('pads'),land=LAND.matches&&!WIDE.matches;if(wide){if(d.parentNode!==st){st.insertBefore(g,st.firstChild);st.insertBefore(d,g)}}else if(d.parentNode===st){bw.parentNode.insertBefore(d,bw);bw.parentNode.insertBefore(g,bw)}
+ if(land){if(pd.parentNode!==st)g.after(pd)}else if(pd.parentNode===st)bw.after(pd);placeOv()}
+function placeOv(){const o=$('ov'),host=SIDE()&&!o.classList.contains('mid')?$('sideTop'):$('boardwrap');if(o.parentNode!==host)host.appendChild(o)}
+function size(){const pr=$('practice'),cs=getComputedStyle(pr),inner=pr.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),vh=(window.visualViewport?visualViewport.height:innerHeight)||700,wide=SIDE();arrange(wide);
+ let w=LAND.matches&&!WIDE.matches?Math.min(inner-270,Math.max(200,(vh-14)/1.6)):wide?Math.min(inner-394,760,Math.max(300,(vh-104)/1.6)):Math.min(inner||360,520,Math.max(250,(vh-(innerWidth<380?196:176))/1.79));w=Math.floor(w);const h=Math.round(w*1.6);document.documentElement.style.setProperty('--bw',w+'px');document.documentElement.style.setProperty('--bh',h+'px');
  DPR=LITE?1:Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);SC=w/TW;BG=null;dmdSize(wide&&$('sideTop').clientWidth||w);size.vw=innerWidth;size.vh=vh;draw()}
 /* ---------- table art (v1.6 arcade look): static layer drawn once, moving parts every frame ---------- */
 let GLASS=null;const HALOS={};
@@ -1173,7 +1182,7 @@ function showQ(){const q=S.q,s=STN[q.station],test=S.mode==='test';let h=`<canva
  for(const id of ['hintBtn','pHint'])if($(id))$(id).onclick=()=>{S.hintN=Math.min(S.q.hints.length,S.hintN+1);renderHints()};
  if($('checkBtn'))$('checkBtn').onclick=checkCalc;if($('calcBtn'))$('calcBtn').onclick=()=>{if(window.ddCalc)ddCalc.open()};if($('showBtn'))$('showBtn').onclick=()=>finishQ(true);
  video();gauge();wake();
- if(window.ddView)ddView.reveal($('ov'),{keep:$('gauge')});
+ if(window.ddView)ddView.reveal($('ov'),LAND.matches&&!WIDE.matches?{block:'start',margin:4}:{keep:$('gauge')});
  setTimeout(()=>{const i=$('numIn');if(i&&FINE)i.focus({preventScroll:true});else{const b=$('ov').querySelector('.nopt');if(b&&FINE)b.focus({preventScroll:true})}},60);
  sr(q.kind==='predict'?q.question:'Calculation question')}
 function renderHints(){const q=S.q,a=$('hintArea');if(!a)return;const n=S.mode==='test'?0:S.hintN;
@@ -1224,7 +1233,7 @@ function finishQ(shown,wrongFinal,why){const q=S.q;S.done=true;S.shown=shown;S.d
 function closeQ(){if(S.st!=='q')return;const q=S.q;S.tilted=false;S.tilt=0;const g0=S.gas||REF;S.gas=Object.assign({},q.after);gasPhys();const gn=gasNote(g0,S.gas);Z.on=false;ovHide();
  if(S.answered>=S.def.goal){endTable();return}
  S.st='play';S.cool=8;ball.x=LAB.x;ball.y=LAB.y+LAB.r+ball.r+2;ball.vx=(Math.random()<.5?-1:1)*(120+Math.random()*120);ball.vy=360;S.shake=.2;sfx('kick');
- S.lit=S.qi;lightNext();gauge();hud();padState();if(S.mbPend){S.mbPend=false;mbStart()}else if(gn)toast('🎱 '+gn);wake();if(window.ddView)ddView.reveal($('pads'),{block:'nearest',keep:$('gauge'),behavior:'auto'})}
+ S.lit=S.qi;lightNext();gauge();hud();padState();if(S.mbPend){S.mbPend=false;mbStart()}else if(gn)toast('🎱 '+gn);wake();if(window.ddView)ddView.reveal(LAND.matches&&!WIDE.matches?$('boardwrap'):$('pads'),LAND.matches&&!WIDE.matches?{block:'start',margin:4,behavior:'auto'}:{block:'nearest',keep:$('gauge'),behavior:'auto'})}
 function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,12).map(l=>`<li class="${l.ok?'':'x'}">${l.ok?'✅':'↩️'} ${l.t}</li>`).join(''):'<li class="empty">Nothing yet. Charge a bumper, then sink the Gas Lab!</li>'}
 /* ---------- tables, start and end ---------- */
 const levelList=()=>S.mode==='learn'?tablesFor(LEARN,S.course):S.mode==='tables'?tablesFor(TABLES,S.course):null;
@@ -1248,7 +1257,7 @@ function intro(){const d=S.def;const sc=seenOnce('arcade')?'arcade':S.mode==='le
  if(S.ms)h+=`<p class="tip">🏅 <b>Mission: ${S.ms.name}</b>: ${S.ms.steps.map(k=>msIcon(k)+' '+msWord(k)).join(' → ')}, in order, for +1500.${J.missions&&J.missions[d.id]?' ✓ Done before.':''} Table layout: <b>${LAYOUT.name}</b>.</p>`;
  if(S.mode==='learn'&&S.lv===0)h+='<p>1. Hit the <b>glowing</b> bumper to charge it. 2. Shoot the ball into the <b>🧪 Gas Lab</b> in the middle. The game pauses so you can predict. Tap the left or right half of the table (or the buttons) to flip.</p>';
  h+=`<button type="button" class="dd-btn" id="goBtn">Start ▶</button>`;ovShow(h,true);
- $('goBtn').onclick=()=>{ac();ovHide();skillArm();S.st='lane';S.t0=Date.now();lightNext();padState();wake();if(window.ddView)ddView.reveal(WIDE.matches?$('boardwrap'):$('dmd'),{block:'start',margin:4,behavior:'auto'});cv.focus({preventScroll:true})}}
+ $('goBtn').onclick=()=>{ac();ovHide();skillArm();S.st='lane';S.t0=Date.now();lightNext();padState();wake();if(window.ddView)ddView.reveal(SIDE()?$('boardwrap'):$('dmd'),{block:'start',margin:4,behavior:'auto'});cv.focus({preventScroll:true})}}
 function endTable(){const d=S.def;S.st='done';padState();gauge();sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti();
  const acc=S.first/d.goal,stars=acc>=.85?3:acc>=.6?2:1;J.big=Math.max(J.big,S.score);
  if(S.mode==='learn')J.learn[d.id]=1;const sc=S.mode==='learn'&&LEARN.every(l=>J.learn[l.id])&&seenOnce('graduate')?'graduate':S.mode==='tables'&&d.id==='finale'&&seenOnce('finale')?'finale':'';
@@ -1313,11 +1322,12 @@ if(TRY)addEventListener('load',()=>setTimeout(()=>{const g=$('goBtn');if(!g)retu
  S.st="play";ball.x=LAB.x;ball.y=LAB.y;ball.vx=ball.vy=0;ball.tr=[];ball.g=true;ball.lane=false;hitStation(i);toast('🧾 Card check: '+LAW[TRY.law].name+'. Every Gas Lab question here is this kind.')},250));
 /* resize once things settle; a phone toolbar sliding in or out (height only) does not resize the table mid-ball */
 function onResize(){clearTimeout(onResize.t);onResize.t=setTimeout(()=>{const vh=window.visualViewport?visualViewport.height:innerHeight,live=S.st==='play'||S.st==='lane'||S.st==='q';
- if(live&&innerWidth===size.vw&&Math.abs(vh-size.vh)<120&&$('practice').clientWidth===size.pw)return;size.pw=$('practice').clientWidth;size()},150)}
+ if(live&&innerWidth===size.vw&&Math.abs(vh-size.vh)<120&&$('practice').clientWidth===size.pw)return;const turned=innerWidth!==size.vw;size.pw=$('practice').clientWidth;size();
+ if(turned&&live&&window.ddView)setTimeout(()=>ddView.reveal(S.st==='q'?$('ov'):SIDE()?$('boardwrap'):$('dmd'),{block:'start',margin:4,behavior:'auto'}),60)},150)}
 size.pw=$('practice').clientWidth;if('ResizeObserver' in window)new ResizeObserver(()=>{if($('practice').clientWidth!==size.pw)onResize()}).observe($('practice'));
-addEventListener('resize',onResize);
-if(params.get('mode')||TRY)addEventListener('load',()=>setTimeout(goTop,150));
-if(window.ddTour)ddTour.init({id:'gaspinball',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!params.get('mode')});
+addEventListener('resize',onResize);addEventListener('orientationchange',onResize);if(LAND.addEventListener)LAND.addEventListener('change',onResize);
+if(params.get('mode')&&!TRY)addEventListener('load',()=>setTimeout(goTop,150));
+if(window.ddTour)ddTour.init({id:'gaspinball',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!params.get('mode')&&!TRY});
 addEventListener('DOMContentLoaded',()=>{refPanel();if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return S.course},make:cgpMake,hostIn:'#practice'})});
 addEventListener('load',refPanel);
 </script>
