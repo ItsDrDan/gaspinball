@@ -86,7 +86,8 @@ function checkQ(q, where) {
   for (const s of [q.before, q.after]) { if (!s || !['P', 'V', 'T', 'n'].every(k => isFinite(s[k]) && s[k] > 0)) { bad(`${where}: bad gas state ${JSON.stringify(s)}`); return; }
     if (rel(s.P * s.V, s.n * K.R * s.T) > 1e-9) bad(`${where}: a gas state breaks PV = nRT (${q.law})`); }
   if (q.kind === 'predict') {
-    const map = { P: 'P', V: 'V', u: 'T', Ptot: 'P', Pa: 'Pa', chi: 'chi' }, k = map[q.ask];
+    const map = { P: 'P', V: 'V', u: 'T', Ptot: 'P', Pa: 'Pa', chi: 'chi', d: 'd' }, k = map[q.ask];
+    if (q.ask === 'd' && !(rel(q.before.d, q.before.n / q.before.V) < 1e-9 && rel(q.after.d, q.after.n / q.after.V) < 1e-9)) bad(`${where}: density is not n/V`);
     let b = q.before[k], a = q.after[k];
     if (q.ask === 'Pa') { b = q.before.P; a = q.after.Pa; }
     if (q.ask === 'chi') { b = 1; a = q.before.n / q.after.n; }

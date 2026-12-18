@@ -118,7 +118,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .ov .tag{display:inline-block;background:#eef2f8;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:800;margin:2px 2px 0 0}
 .ov .tag.lock{background:#e7ecf7;color:#33415e}
 .ov .ask{font-size:17px;font-weight:900;margin:8px 0 6px}
-.ov .think{background:#fff8e1;border-left:6px solid #efc94c;border-radius:10px;padding:6px 10px;font-size:14.5px;margin:6px 0}
+.ov .like{color:#5c6a75;font-style:italic}.ov .think{background:#fff8e1;border-left:6px solid #efc94c;border-radius:10px;padding:6px 10px;font-size:14.5px;margin:6px 0}
 .stlist{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px;margin:6px 0}
 .nopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 4px}
 .nopt{min-height:56px;border:2px solid #dcd6c8;border-bottom-width:4px;border-radius:14px;background:#fff;font-weight:800;font-size:15.5px;cursor:pointer;padding:6px 6px;line-height:1.15}
@@ -283,6 +283,12 @@ const mtxt=g=>'<b>'+neg(g.s)+' '+g.u+'</b>';
 const Kof=g=>g.v+KOFF,Ks=g=>(g.v+KOFF).toFixed(2);
 const sfK=g=>String(Math.round(g.v+KOFF)).length;            /* °C + 273.15: adding keeps the ones place, so 25 °C → 298 K (3 sig figs) */
 const sfMul=gs=>Math.min(...gs.map(g=>g.temp?sfK(g):g.exact?99:sfOf(g.s)));
+/* real-life framings for predict questions, by change and container; [when the bumper raises it, when it lowers it] */
+const LIKE={'T.rigid':[['a spray-paint can left in a hot car','a scuba tank lying in the sun','a propane tank on a summer afternoon'],['an oxygen tank moved into a cold storage room','a steel CO₂ cylinder left outside on a frosty night','a steel gas cylinder loaded into a refrigerated truck']],
+ 'T.balloon':[['a party balloon carried from a cold car into a warm house','a balloon left in a sunny window','the burner of a hot-air balloon firing'],['a balloon dipped in liquid nitrogen','a party balloon put in the freezer','balloons left in the car on a cold night']],
+ 'V.syringe':[['pulling out the plunger of a capped syringe','opening a bellows with its nozzle blocked','pulling the piston of a sealed bike pump back'],['pushing in the plunger of a capped syringe','squeezing a sealed bag of chips','pushing down a sealed bike pump with a finger over the hole']],
+ 'n.rigid':[['filling a steel scuba tank at the dive shop','pumping more gas into a steel cylinder','adding air to a stiff, already-full tire'],['using some propane from a grill tank','a slow leak from a steel gas cylinder','letting a little gas out of a steel tank']],
+ 'n.balloon':[['blowing up a party balloon','inflating a beach ball','filling a balloon at the helium tank'],['a balloon slowly leaking overnight','letting air out of a pool float','air escaping from a balloon as you untie it']]};
 const toAtm=(v,u)=>v/PU[u];
 const STN={heat:{ic:'🔥',name:'Heat lamp',lab:'HEAT',col:'#ff7a59',does:'T goes up',dir:1,v:'T'},ice:{ic:'🧊',name:'Ice bath',lab:'ICE',col:'#6ec6ff',does:'T goes down',dir:-1,v:'T'},
  squeeze:{ic:'🗜️',name:'Compressor',lab:'SQUEEZE',col:'#b48cff',does:'V goes down',dir:-1,v:'V'},expand:{ic:'📦',name:'Expansion chamber',lab:'EXPAND',col:'#56d6a0',does:'V goes up',dir:1,v:'V'},
@@ -290,7 +296,7 @@ const STN={heat:{ic:'🔥',name:'Heat lamp',lab:'HEAT',col:'#ff7a59',does:'T goe
  mixer:{ic:'🎈',name:'Gas mixer',lab:'MIX',col:'#ff8fc8',does:'adds a 2nd gas',dir:1,v:'n'},gauge:{ic:'🎯',name:'Gauge',lab:'GAUGE',col:'#f7d36b',does:'PV = nRT: find the missing one',dir:0,v:''}};
 const CONT={rigid:{ic:'🔒',name:'rigid steel tank',short:'Rigid tank',fixed:'V'},balloon:{ic:'🎈',name:'stretchy balloon',short:'Balloon',fixed:'P'},
  syringe:{ic:'💉',name:'sealed syringe in a water bath',short:'Syringe',fixed:'T'},piston:{ic:'🧰',name:'sealed cylinder with a piston',short:'Piston',fixed:''}};
-const ASKW={P:'the pressure '+'<i>P</i>',V:'the volume <i>V</i>',u:'the average speed of the particles',Ptot:'the total pressure',Pa:'the partial pressure of N₂',chi:'the mole fraction of N₂'};
+const ASKW={P:'the pressure '+'<i>P</i>',V:'the volume <i>V</i>',u:'the average speed of the particles',Ptot:'the total pressure',Pa:'the partial pressure of N₂',chi:'the mole fraction of N₂',d:'the density of the gas (grams per liter)'};
 const DIRW={up:'goes up',down:'goes down',same:'stays the same'};
 /* a gas sample with P (atm), V (L), T (K), n (mol) that obeys PV = nRT */
 function randState(){const P=0.8+rand()*1.7,V=1+rand()*19,T=250+rand()*130;return {P,V,T,n:P*V/(R*T)}}
@@ -304,7 +310,7 @@ const CUE={'T.rigid.P':'Think of a spray-paint can in a hot car: <i>P</i> and <i
  'V.syringe.u':'The water bath holds <i>T</i> steady. What sets the particles’ speed?','n.balloon.V':'Think of blowing up a balloon: <i>V</i> and <i>n</i> are <b>direct</b>.',
  'n.balloon.P':'A balloon grows or shrinks until its pressure matches the air outside.','n.rigid.P':'Same space, same temperature, more or fewer particles hitting the walls.',
  'mix.Ptot':'Helium particles hit the walls too.','mix.Pa':'Did anything change for the N₂ particles themselves?','mix.chi':'Mole fraction = <i>n</i><sub>N₂</sub> / <i>n</i><sub>total</sub>.',
- 'combo':'Do the two changes one at a time, then multiply.'};
+ 'combo':'Do the two changes one at a time, then multiply.','d':'Density = mass ÷ volume. Ask two things: do particles (mass) come or go? Does the volume change?'};
 /* why it happens (right answer) and why each wrong answer is wrong, by scenario and direction d (+1 up / −1 down) */
 function story(key,d){const hot=d>0,f=hot?'faster':'slower',m=hot?'more':'fewer',bg=hot?'bigger':'smaller',up=hot?'up':'down';
  const T={
@@ -339,7 +345,20 @@ function story(key,d){const hot=d>0,f=hot?'faster':'slower',m=hot?'more':'fewer'
  'mix.Pa':{why:'The N₂ particles still have the same space and the same temperature, so they hit the walls just as often as before. The partial pressure of N₂ <b>stays the same</b>; the helium adds its own pressure on top.',
   any:'Gas particles don’t interact (KMT): the helium doesn’t make the N₂ particles hit harder or softer. Same N₂ particles, same space, same <i>T</i>: same partial pressure.'},
  'mix.chi':{why:'Mole fraction = <i>n</i><sub>N₂</sub> / <i>n</i><sub>total</sub>. The total moles grew and the N₂ moles didn’t, so N₂’s share <b>goes down</b>.',
-  opp:'N₂’s moles stayed the same while the total went up, so its share went <b>down</b>, not up.',same:'The moles of N₂ stayed the same, but the total moles grew, so N₂’s share of the total changed.'}}[key];
+  opp:'N₂’s moles stayed the same while the total went up, so its share went <b>down</b>, not up.',same:'The moles of N₂ stayed the same, but the total moles grew, so N₂’s share of the total changed.'},
+ 'T.rigid.d':{why:`Density = mass ÷ volume. The steel tank holds the same particles (same mass) in the same space, so the density <b>stays the same</b>. The particles move ${f}, but there are just as many in each liter.`,
+  any:'Temperature changes how fast the particles move, not how many are in each liter. Same mass, same volume (🔒 <i>V</i> and <i>n</i>): same density.'},
+ 'T.balloon.d':{why:`${hot?'Heating':'Cooling'} makes the balloon ${hot?'grow':'shrink'}. The same particles (same mass) now fill ${hot?'more':'less'} space, so the density goes <b>${hot?'down':'up'}</b>. ${hot?'That’s why a hot-air balloon rises: its hot air is less dense than the air around it.':'Cold air is denser: it sinks.'}`,
+  opp:hot?'The mass stays the same while the volume grows, so mass ÷ volume goes <b>down</b>, not up.':'The mass stays the same while the volume shrinks, so mass ÷ volume goes <b>up</b>, not down.',
+  same:'The balloon’s volume changes and its mass doesn’t, so mass ÷ volume changes too.'},
+ 'V.syringe.d':{why:`${hot?'More':'Less'} space for the same particles (same mass), so the density goes <b>${hot?'down':'up'}</b>.`,
+  opp:hot?'The same mass spread over more space: the density goes <b>down</b>.':'The same mass squeezed into less space: the density goes <b>up</b>.',
+  same:'The volume changed and the mass didn’t (🔒 <i>n</i>), so mass ÷ volume changed.'},
+ 'n.rigid.d':{why:`${hot?'Adding':'Letting out'} particles ${hot?'adds':'removes'} mass, and the steel tank can’t change size, so the density goes <b>${hot?'up':'down'}</b>.`,
+  opp:hot?'More particles in the same space means more mass in each liter: the density goes <b>up</b>.':'Fewer particles in the same space means less mass in each liter: the density goes <b>down</b>.',
+  same:'The tank can’t stretch (🔒 <i>V</i>), so changing the mass changes mass ÷ volume.'},
+ 'n.balloon.d':{why:`The balloon ${hot?'grows':'shrinks'} in step with the number of particles (Avogadro: <i>V</i> ∝ <i>n</i> at the same <i>P</i> and <i>T</i>). Mass and volume change by the same factor, so the density <b>stays the same</b>.`,
+  any:`Mass and volume both ${hot?'grow':'shrink'} by the same factor (<i>V</i> ∝ <i>n</i> when <i>P</i> and <i>T</i> are 🔒), so mass ÷ volume doesn’t change.`}}[key];
  return T}
 const FR={'2/1':'×2','3/1':'×3','3/2':'×1.5','1/2':'×½','1/3':'×⅓','2/3':'×⅔','1/1':'×1'};
 const gcd=(a,b)=>b?gcd(b,a%b):a;
@@ -351,15 +370,15 @@ function predictQ(st,cont,ask){const s=STN[st],d=s.dir,b=randState(),a={...b};le
   else if(s.v==='V'){a.V=b.V*f;a.P=a.n*R*a.T/a.V;lock=['T','n']}
   else{a.n=b.n*f;if(cont==='rigid'){a.P=a.n*R*a.T/a.V;lock=['V','T']}else{a.V=a.n*R*a.T/a.P;lock=['P','T']}}
   key=ask==='u'?s.v+'.u':s.v+'.'+cont+'.'+ask;if(key==='V.u')key='V.syringe.u'}
- b.u=Math.sqrt(b.T);a.u=Math.sqrt(a.T);
- const ans=dirOf(a[ask],b[ask]),sty=story(key,d),not={};
+ b.u=Math.sqrt(b.T);a.u=Math.sqrt(a.T);b.d=b.n/b.V;a.d=a.n/a.V;
+ const ans=dirOf(a[ask],b[ask]),sty=story(key,d),not={},lk=LIKE[s.v+'.'+cont],like=st!=='mixer'&&lk&&rand()<.6?pick(lk[d>0?0:1]):'';
  for(const o of ['up','down','same'])if(o!==ans)not[o]=sty.any||(o==='same'?sty.same:sty.opp);
  const LM={T:{rigid:'gay',balloon:'charles'},V:{syringe:'boyle'},n:{balloon:'avog',rigid:'pn'}},law=st==='mixer'?'dalton':ask==='u'?'kmt':(LM[s.v]&&LM[s.v][cont])||'kmt';
- const topic=ask==='u'?'Kinetic molecular theory':st==='mixer'?'Dalton’s law':{gay:'Gay-Lussac’s law',charles:'Charles’s law',boyle:'Boyle’s law',avog:'Avogadro’s law',pn:'Pressure and moles'}[law]||'Kinetic molecular theory';
+ const topic=ask==='d'?'Gas density':ask==='u'?'Kinetic molecular theory':st==='mixer'?'Dalton’s law':{gay:'Gay-Lussac’s law',charles:'Charles’s law',boyle:'Boyle’s law',avog:'Avogadro’s law',pn:'Pressure and moles'}[law]||'Kinetic molecular theory';
  const C=CONT[cont];
  return {kind:'predict',law,topic,station:st,cont,ask,answer:ans,lock,before:b,after:a,
-  prompt:`${CHANGE[st]} The gas is in a <b>${C.ic} ${C.name}</b>.`,question:`What happens to ${ASKW[ask]}?`,
-  hints:[`🔒 Stays the same: <b>${lock.map(x=>'<i>'+x+'</i>').join(' and ')}</b>. The ${s.name.toLowerCase()} changes <i>${s.v==='n'?'n':s.v}</i>. Ask: what do the particles do?`,CUE[key]||CUE[s.v+'.u']],
+  prompt:`${CHANGE[st]} The gas is in a <b>${C.ic} ${C.name}</b>.${like?` <span class="like">Like ${like}.</span>`:''}`,question:`What happens to ${ASKW[ask]}?`,
+  hints:[`🔒 Stays the same: <b>${lock.map(x=>'<i>'+x+'</i>').join(' and ')}</b>. The ${s.name.toLowerCase()} changes <i>${s.v==='n'?'n':s.v}</i>. Ask: what do the particles do?`,(ask==='d'?CUE.d:CUE[key])||CUE[s.v+'.u']],
   why:sty.why,not,method:st==='mixer'?'gas.dalton':ask==='u'?'gas.kmt':'gas.relationship',
   video:ask==='u'?'kmt':st==='mixer'?'dalton':{gay:'temp',charles:'temp',boyle:'boyle',avog:'avog',pn:'avog'}[law]||'kmt'}}
 /* two changes at once (combined gas law, with friendly factors) */
@@ -521,13 +540,14 @@ function gDalton(st,o){const ty=pick(['sum','chi','chi','water']);
   traps:[{v:+b/nt*+Pt,slip:'other',msg:'That’s the partial pressure of <b>N₂</b>. Use the moles of He on top.'},{v:+a*+Pt,slip:'chi',msg:'Divide by the <b>total</b> moles first to get the mole fraction.'},{v:+a/+b*+Pt,slip:'chi',msg:'The mole fraction uses the <b>total</b> moles on the bottom, not the moles of N₂.'}],method:'gas.dalton',video:'dalton'})}
 /* the laws: which stations each one fits, and how it makes a predict and/or a calculation question */
 const ofSt=(st,map)=>map[st]||null;
+const hd=o=>o&&o.hard&&rand()<.22?'d':null; /* density: Pinball Tables and the Tilt Test only */
 const LAW={
  kmt:{name:'Kinetic molecular theory',st:['heat','ice'],pred:st=>predictQ(st,pick(['rigid','balloon']),'u')},
- gay:{name:'Gay-Lussac’s law',st:['heat','ice'],pred:st=>predictQ(st,'rigid',rand()<.75?'P':'V'),calc:(st,o)=>gTemp(st,o,'gay',false)},
- charles:{name:'Charles’s law',st:['heat','ice'],pred:st=>predictQ(st,'balloon',rand()<.75?'V':'P'),calc:(st,o)=>gTemp(st,o,'charles',false)},
- boyle:{name:'Boyle’s law',st:['squeeze','expand'],pred:st=>predictQ(st,'syringe',rand()<.8?'P':'u'),calc:gBoyle},
- avog:{name:'Avogadro’s law',st:['pump','valve'],pred:st=>predictQ(st,'balloon',rand()<.8?'V':'P'),calc:gAvog},
- pn:{name:'Pressure and moles',st:['pump','valve'],pred:st=>predictQ(st,'rigid','P')},
+ gay:{name:'Gay-Lussac’s law',st:['heat','ice'],pred:(st,o)=>predictQ(st,'rigid',hd(o)||(rand()<.75?'P':'V')),calc:(st,o)=>gTemp(st,o,'gay',false)},
+ charles:{name:'Charles’s law',st:['heat','ice'],pred:(st,o)=>predictQ(st,'balloon',hd(o)||(rand()<.75?'V':'P')),calc:(st,o)=>gTemp(st,o,'charles',false)},
+ boyle:{name:'Boyle’s law',st:['squeeze','expand'],pred:(st,o)=>predictQ(st,'syringe',hd(o)||(rand()<.8?'P':'u')),calc:gBoyle},
+ avog:{name:'Avogadro’s law',st:['pump','valve'],pred:(st,o)=>predictQ(st,'balloon',hd(o)||(rand()<.8?'V':'P')),calc:gAvog},
+ pn:{name:'Pressure and moles',st:['pump','valve'],pred:(st,o)=>predictQ(st,'rigid',hd(o)||'P')},
  combo:{name:'Two changes at once',st:['heat','ice','squeeze','expand'],pred:comboQ},
  kelvin:{name:'Find the temperature',st:['heat','ice'],calc:(st,o)=>gTemp(st,o,pick(['charles','gay']),true)},
  combined:{name:'Combined gas law',st:['heat','ice','squeeze','expand'],calc:gCombined},
@@ -557,17 +577,17 @@ const TABLES=[
  {id:'finale',t:'Grand Finale',st:['heat','squeeze','pump','gauge','mixer'],laws:['gay','charles','boyle','avog','pn','combo','kelvin','combined','ideal','idealm','dalton'],calc:.6,goal:10,units:true}];
 const TEST={id:'test',t:'Tilt Test',st:['heat','squeeze','pump','gauge','mixer'],laws:['gay','charles','boyle','avog','pn','kmt','combo','kelvin','combined','ideal','idealm','dalton'],calc:.6,goal:10};
 /* a table as a course sees it (the mixer is CHEM 1A only: CHEM 3A gets a valve there) */
-function tableFor(def,course){const laws=def.laws.filter(l=>!LAW[l].c||LAW[l].c===course);return Object.assign({},def,{laws,st:def.st.map(s=>s==='mixer'&&course!=='1A'?'valve':s)})}
+function tableFor(def,course){const laws=def.laws.filter(l=>!LAW[l].c||LAW[l].c===course);return Object.assign({},def,{laws,hard:LEARN.indexOf(def)<0,st:def.st.map(s=>s==='mixer'&&course!=='1A'?'valve':s)})}
 const tablesFor=(list,course)=>list.filter(t=>!t.c||t.c===course).map(t=>tableFor(t,course));
 /* one question for a hit on station st */
-function makeQ(st,def,course){const o={course,units:!!def.units};
+function makeQ(st,def,course){const o={course,units:!!def.units,hard:!!def.hard};
  const fits=def.laws.filter(l=>LAW[l].st.includes(st));const pool=[];
  for(const l of fits){if(LAW[l].calc)pool.push([l,'calc']);if(LAW[l].pred)pool.push([l,'pred'])}
  let want=rand()<def.calc?'calc':'pred';let opts=pool.filter(p=>p[1]===want);if(!opts.length)opts=pool;
  if(!opts.length){/* this station fits none of the table's laws: any law that fits the station */
   for(const l of Object.keys(LAW))if(LAW[l].st.includes(st)&&(!LAW[l].c||LAW[l].c===course))opts.push([l,LAW[l].pred?'pred':'calc'])}
  const [l,k]=pick(opts);
- for(let t=0;t<200;t++){const q=k==='calc'?LAW[l].calc(st,Object.assign({law:l},o)):LAW[l].pred(st);if(q){q.lawKey=l;return q}}
+ for(let t=0;t<200;t++){const q=k==='calc'?LAW[l].calc(st,Object.assign({law:l},o)):LAW[l].pred(st,o);if(q){q.lawKey=l;return q}}
  throw new Error('no question for '+st+' '+l)}
 /*CORE-END*/
 
@@ -751,7 +771,7 @@ function mission(k){const m=S.ms;if(!m||m.done||m.steps[m.k]!==k)return;m.k++;sf
 /* ---------- the gas changes the ball (V → size, T → bounce, n → weight) ---------- */
 let GP={heat:1,mass:1,ks:1};
 function gasPhys(){const g=S.gas||REF,c=(v,a,b)=>Math.max(a,Math.min(b,v));const heat=c(Math.sqrt(g.T/REF.T),.8,1.3),mass=c(Math.sqrt(g.n/REF.n),.8,1.3);GP={heat,mass,ks:heat/mass}}
-function labCap(){return S.labT>20?24:LAB.r+Math.min(5,S.labT*.25)}
+function labCap(){return S.labT>15?24:LAB.r+Math.min(5,S.labT*.25)}
 function labPullR(){return Math.min(150,70+S.labT*3)}
 function labPullA(){return Math.min(1500,400+S.labT*45)}
 function labMax(){return Math.max(900,Math.min(2000,1300*Math.pow(10/ball.r,2)))}
@@ -789,7 +809,7 @@ function physics(dt){
  if(S.st!=='play')return;
  /* Gas Lab timers (here, not in frame(), so tools/sim.js runs them too) */
  if(S.dropT>0){S.dropT-=dt;if(S.dropT<=0)for(const q of DROPS)q.up=true}
- if(S.cool>0)S.cool-=dt;else if(S.charged<0){S.litT+=dt;if(!S.allLit&&S.litT>14){S.allLit=true;toast('All bumpers lit! Hit any one to charge the Gas Lab.')}else if(S.litT>28&&stations.length){S.charged=S.lit>=0?S.lit:0;S.labT=0;sfx('lit');toast('🧪 The Gas Lab opened on its own. Shoot the ball in!')}}else{S.labT+=dt;if(S.labT>20&&S.labT-dt<=20)toast('🧪 The Gas Lab door is wide open!');if(!S.labAssist&&S.labT>=S.assistAt){S.labAssist=true;if(S.assistAt===35)toast('🧪 Lab assist: your next flipper shot aims at the Gas Lab')}}
+ if(S.cool>0)S.cool-=dt;else if(S.charged<0){S.litT+=dt;if(!S.allLit&&S.litT>14){S.allLit=true;toast('All bumpers lit! Hit any one to charge the Gas Lab.')}else if(S.litT>22&&stations.length){S.charged=S.lit>=0?S.lit:0;S.labT=0;sfx('lit');toast('🧪 The Gas Lab opened on its own. Shoot the ball in!')}}else{S.labT+=dt;if(S.labT>15&&S.labT-dt<=15)toast('🧪 The Gas Lab door is wide open!');if(!S.labAssist&&S.labT>=S.assistAt){S.labAssist=true;if(S.assistAt===25)toast('🧪 Lab assist: your next flipper shot aims at the Gas Lab')}}
  const all=ALLB;all.length=0;all.push(ball);for(const b of EX)all.push(b);
  for(const b of all)if(ballStep(b,dt))return;
  if(all.length>1)for(let a=0;a<all.length;a++)for(let c=a+1;c<all.length;c++)ballPair(all[a],all[c]);
@@ -843,9 +863,14 @@ function pullStart(){if(S.st!=='lane'||S.charging)return;ac();S.charging=true;S.
 function pullEnd(){if(!S.charging)return;const quick=performance.now()-S.pullT<160;launch(quick?.78+Math.random()*.22:S.pull)}
 /* ---------- lit bumpers ---------- */
 function lightNext(){const n=stations.length;let i;do{i=Math.floor(Math.random()*n)}while(n>1&&i===S.lit);S.lit=i;S.litT=0;S.allLit=false;sfx('lit')}
-function hitStation(i){S.st='q';S.qDrawn=false;S.qi=i;S.charged=-1;S.labAssist=false;S.assistAt=35;const s=stations[i];
+const SEENQ={n:0};
+function qKey(q){return q.kind==='predict'?q.station+'|'+q.cont+'|'+q.ask:q.lawKey+'|'+(q.solve||'')}
+/* a few candidates, keep the kind seen longest ago (new kinds first) */
+function freshQ(st,def){let best=null,bt=1e9;for(let i=0;i<10;i++){let q;try{q=makeQ(st,def,S.course)}catch(e){continue}const t=SEENQ[qKey(q)];const v=t==null?-1:t;if(v<bt){bt=v;best=q}if(v<0)break}
+ if(!best)throw new Error('no question for '+st);SEENQ[qKey(best)]=++SEENQ.n;return best}
+function hitStation(i){S.st='q';S.qDrawn=false;S.qi=i;S.charged=-1;S.labAssist=false;S.assistAt=25;const s=stations[i];
  let q,rv=S.mode==='test'?null:S.def.laws.find(l=>J.miss[l]!=null&&J.miss[l]<=J.qn&&LAW[l].st.indexOf(s.t)>=0);
- try{q=rv?makeQ(s.t,Object.assign({},S.def,{laws:[rv]}),S.course):makeQ(s.t,S.def,S.course);if(rv)q.review=true}catch(e){console.error(e);S.st='play';return}
+ try{q=freshQ(s.t,rv?Object.assign({},S.def,{laws:[rv]}):S.def);if(rv)q.review=true}catch(e){console.error(e);S.st='play';return}
  S.q=q;S.missed=false;S.shown=false;S.hintN=S.mode==='learn'?1:0;S.done=false;S.t0=Date.now();
  zoomStart(q);gauge();showQ();sfx('lit')}
 /* ---------- rendering ---------- */
@@ -984,7 +1009,7 @@ function draw(){const w=cv.width,h=cv.height;if(!BG)prerender();const sh=S.shake
  /* Gas Lab: ring lamps chase while it is open */
  {const open=S.charged>=0&&live,ph=Math.floor(TIME*12)%8;for(let k=0;k<8;k++){const a=k*Math.PI/4-Math.PI/2;lamp(LAB.x+Math.cos(a)*29,LAB.y+Math.sin(a)*29,3.6,S.labX2?'#ffb347':'#5be38a',open?(k===ph||k===(ph+4)%8):S.labX2&&live,'c')}
   for(let k=0;k<3;k++)lamp(LAB.x,LAB.y+44+k*13,7,'#5be38a',open&&(RM||Math.floor(TIME*9)%3===2-k),'a');
-  if(open){const st=stations[S.charged],pr=S.labT>20?24:LAB.r;ctx.lineWidth=2+2*pulse;ctx.strokeStyle='#7be39a';ctx.beginPath();ctx.arc(LAB.x,LAB.y,pr+4,0,7);ctx.stroke();
+  if(open){const st=stations[S.charged],pr=S.labT>15?24:LAB.r;ctx.lineWidth=2+2*pulse;ctx.strokeStyle='#7be39a';ctx.beginPath();ctx.arc(LAB.x,LAB.y,pr+4,0,7);ctx.stroke();
    const im=stImg(st.t);if(im)ctx.drawImage(im,LAB.x-12,LAB.y-12,24,24);else{ctx.font='15px "Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.fillText(STN[st.t].ic,LAB.x,LAB.y+1)}
    txt('SHOOT THE LAB',LAB.x,LAB.y+86,'#9cf5b5','900 10px system-ui,sans-serif')}
   else if(live){ctx.font='12px system-ui';ctx.fillText('🔒',LAB.x,LAB.y+1)}
@@ -1204,7 +1229,7 @@ function lvRow(){const L=levelList();if(!L){$('lvRow').innerHTML='';$('lvRow').c
   return `<button type="button" class="lv ${i===S.lv?'on':''}${i===tp?' today':''}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.t)}${i===tp?' · 📅 Today’s pick':''}">${i===tp?'📅':''}${i+1}<small>${st}</small></button>`}).join('');
  $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{if(!leaveOK(b))return;S.lv=+b.dataset.i;ui.lv[S.mode]=S.lv;saveUI();setup()})}
 function setup(){ovHide();const L=levelList();if(L)S.lv=Math.max(0,Math.min(L.length-1,S.lv));S.def=L?L[S.lv]:tableFor(TEST,S.course);
- Object.assign(S,{st:'intro',score:0,combo:0,mult:1,answered:0,first:0,drains:0,q:null,lit:-1,litT:0,allLit:false,lanes:[0,0,0,0],log:[],res:[],gas:null,done:false,tilt:0,tilted:false,save:0,pull:0,charging:false,skill:-1,skillT:0,shake:0,mbPend:false,labAssist:false,assistAt:35,cool:0,dropT:0,charged:-1,labT:0,labX2:false,x2now:false,ramps:0,rampT:-99});for(const t of DROPS)t.up=true;
+ Object.assign(S,{st:'intro',score:0,combo:0,mult:1,answered:0,first:0,drains:0,q:null,lit:-1,litT:0,allLit:false,lanes:[0,0,0,0],log:[],res:[],gas:null,done:false,tilt:0,tilted:false,save:0,pull:0,charging:false,skill:-1,skillT:0,shake:0,mbPend:false,labAssist:false,assistAt:25,cool:0,dropT:0,charged:-1,labT:0,labX2:false,x2now:false,ramps:0,rampT:-99});for(const t of DROPS)t.up=true;
  applyLayout(layoutFor());S.ms=missionFor(S.def);gasPhys();
  Z.on=false;setStations();BG=null;EX=[];POP.length=0;ball.x=LANE_X;ball.y=LANE_Y;ball.vx=ball.vy=0;ball.g=false;ball.tr=[];
  const m=MODES.find(x=>x.id===S.mode);$('modeTitle').innerHTML=S.mode==='test'?'Tilt Test<small>10 mixed questions · no hints · one try each</small>':`${S.mode==='learn'?'Table':'Table'} ${S.lv+1}: ${esc(S.def.t)}<small>${m.title}</small>`;
