@@ -1233,7 +1233,7 @@ function finishQ(shown,wrongFinal,why){const q=S.q;S.done=true;S.shown=shown;S.d
 function closeQ(){if(S.st!=='q')return;const q=S.q;S.tilted=false;S.tilt=0;const g0=S.gas||REF;S.gas=Object.assign({},q.after);gasPhys();const gn=gasNote(g0,S.gas);Z.on=false;ovHide();
  if(S.answered>=S.def.goal){endTable();return}
  S.st='play';S.cool=8;ball.x=LAB.x;ball.y=LAB.y+LAB.r+ball.r+2;ball.vx=(Math.random()<.5?-1:1)*(120+Math.random()*120);ball.vy=360;S.shake=.2;sfx('kick');
- S.lit=S.qi;lightNext();gauge();hud();padState();if(S.mbPend){S.mbPend=false;mbStart()}else if(gn)toast('🎱 '+gn);wake();if(window.ddView)ddView.reveal(LAND.matches&&!WIDE.matches?$('boardwrap'):$('pads'),LAND.matches&&!WIDE.matches?{block:'start',margin:4,behavior:'auto'}:{block:'nearest',keep:$('gauge'),behavior:'auto'})}
+ S.lit=S.qi;lightNext();gauge();hud();padState();if(S.mbPend){S.mbPend=false;mbStart()}else if(gn)toast('🎱 '+gn);wake();if(window.ddView)ddView.reveal(WIDE.matches?$('pads'):LAND.matches?$('boardwrap'):$('dmd'),WIDE.matches?{block:'nearest',keep:$('gauge'),behavior:'auto'}:{block:'start',margin:4,behavior:'auto'})}
 function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,12).map(l=>`<li class="${l.ok?'':'x'}">${l.ok?'✅':'↩️'} ${l.t}</li>`).join(''):'<li class="empty">Nothing yet. Charge a bumper, then sink the Gas Lab!</li>'}
 /* ---------- tables, start and end ---------- */
 const levelList=()=>S.mode==='learn'?tablesFor(LEARN,S.course):S.mode==='tables'?tablesFor(TABLES,S.course):null;
