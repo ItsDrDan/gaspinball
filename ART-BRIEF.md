@@ -134,3 +134,11 @@ Each one is a round badge, 512 × 512, transparent outside the circle. Use bronz
   - share.jpg goes in a new og:image tag (the page has none yet)
 - Copy the logo to `games/assets/games/gaspinball.webp`, add `"logo"` to the gaspinball entry in `games/data/hub.js` (once the tile exists), and rebuild `games/data/offline.json`.
 - Test in the browser at desktop and 375 px, and with real taps in the iPhone simulator, and check that the frame time on a phone is still under 16 ms with the table skin on.
+
+## Ideas for a later round (v1.8, 2026-12-17; not made yet, no ChatGPT this round)
+
+All 39 pictures above are in. These would add polish if there's time later. Same style as the rest: night arcade, chrome and neon, flat-shaded, no text in the pictures.
+
+1. `spark-sheet.png`: 8 small spark and star shapes on a transparent background, in a 4 × 2 grid, 64 px each, white-hot centers with soft glow. Prompt: "Sprite sheet, 4 columns by 2 rows on a transparent background, 8 tiny arcade pinball spark bursts and four-point stars, white-hot centers fading to a soft glow, no color (they will be tinted in code), flat, crisp edges, no text." Today the sparks are drawn in code as 3 px squares; this would replace them.
+2. `lab-door.png`: the Gas Lab hole's door seen from above, 256 × 256, transparent background, a round chrome hatch with a green glowing seam, open (iris segments pulled back). Prompt: "Top-down view of a round sci-fi chrome hatch on a pinball playfield, iris-style segments pulled open, green neon glow inside, transparent background, flat-shaded arcade style, no text."
+3. `density-card.png`: a small 256 × 160 card for the new density question, two identical balloons, one large and pale, one small and packed with dots. Prompt: "Two party balloons side by side on a transparent background, left one large with a few spread-out dots inside, right one small with the same dots packed close, simple flat arcade style, no text."
