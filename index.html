@@ -866,10 +866,14 @@ function lightNext(){const n=stations.length;let i;do{i=Math.floor(Math.random()
 const SEENQ={n:0};
 function qKey(q){return q.kind==='predict'?q.station+'|'+q.cont+'|'+q.ask:q.lawKey+'|'+(q.solve||'')}
 /* a few candidates, keep the kind seen longest ago (new kinds first) */
-function freshQ(st,def){let best=null,bt=1e9;for(let i=0;i<10;i++){let q;try{q=makeQ(st,def,S.course)}catch(e){continue}const t=SEENQ[qKey(q)];const v=t==null?-1:t;if(v<bt){bt=v;best=q}if(v<0)break}
+/* ?try=law[&kind=pred|calc][&ask=d]: vetting link (vet.html). Every Gas Lab question on this table is that kind of card */
+let TRY=null;
+function tryQ(st){const d=Object.assign({},S.def,{laws:[TRY.law],calc:TRY.kind==='calc'?1:TRY.kind==='pred'?0:S.def.calc,hard:TRY.ask==='d'||S.def.hard});
+ for(let i=0;i<120;i++){const q=makeQ(st,d,S.course);if((!TRY.kind||(TRY.kind==='calc')===(q.kind!=='predict'))&&(!TRY.ask||q.ask===TRY.ask))return q}return makeQ(st,d,S.course)}
+function freshQ(st,def){if(TRY)return tryQ(st);let best=null,bt=1e9;for(let i=0;i<10;i++){let q;try{q=makeQ(st,def,S.course)}catch(e){continue}const t=SEENQ[qKey(q)];const v=t==null?-1:t;if(v<bt){bt=v;best=q}if(v<0)break}
  if(!best)throw new Error('no question for '+st);SEENQ[qKey(best)]=++SEENQ.n;return best}
 function hitStation(i){S.st='q';S.qDrawn=false;S.qi=i;S.charged=-1;S.labAssist=false;S.assistAt=25;const s=stations[i];
- let q,rv=S.mode==='test'?null:S.def.laws.find(l=>J.miss[l]!=null&&J.miss[l]<=J.qn&&LAW[l].st.indexOf(s.t)>=0);
+ let q,rv=S.mode==='test'||TRY?null:S.def.laws.find(l=>J.miss[l]!=null&&J.miss[l]<=J.qn&&LAW[l].st.indexOf(s.t)>=0);
  try{q=freshQ(s.t,rv?Object.assign({},S.def,{laws:[rv]}):S.def);if(rv)q.review=true}catch(e){console.error(e);S.st='play';return}
  S.q=q;S.missed=false;S.shown=false;S.hintN=S.mode==='learn'?1:0;S.done=false;S.t0=Date.now();
  zoomStart(q);gauge();showQ();sfx('lit')}
@@ -1302,13 +1306,17 @@ function cgpMake(n){const out=[],seen=new Set(),W={up:'Goes up',down:'Goes down'
  return out}
 /* ---------- boot ---------- */
 {const pc=(params.get('course')||'').toUpperCase();if(COURSES.includes(pc))S.course=pc;const pm=params.get('mode');if(MODES.some(m=>m.id===pm)){S.mode=pm;const lv=parseInt(params.get('level'),10);S.lv=Number.isFinite(lv)?lv-1:(ui.lv[pm]||0)}else S.lv=ui.lv[S.mode]||0}
+{const tl=params.get('try');if(tl&&LAW[tl]&&(!LAW[tl].c||LAW[tl].c===S.course)){const k=params.get('kind'),a=params.get('ask');TRY={law:tl,kind:k==='calc'||k==='pred'?k:'',ask:a==='d'?'d':''};
+ const L=tablesFor(TABLES,S.course),i=L.findIndex(t=>t.laws.indexOf(tl)>=0);if(i>=0){S.mode='tables';S.lv=i}else{S.mode='test';S.lv=0}}}
 buildModes();buildCourses();renderJ();refPanel();size();setup();
+if(TRY)addEventListener('load',()=>setTimeout(()=>{const g=$('goBtn');if(!g)return;g.click();const i=stations.findIndex(x=>LAW[TRY.law].st.indexOf(x.t)>=0);if(i<0)return;
+ S.st="play";ball.x=LAB.x;ball.y=LAB.y;ball.vx=ball.vy=0;ball.tr=[];ball.g=true;ball.lane=false;hitStation(i);toast('🧾 Card check: '+LAW[TRY.law].name+'. Every Gas Lab question here is this kind.')},250));
 /* resize once things settle; a phone toolbar sliding in or out (height only) does not resize the table mid-ball */
 function onResize(){clearTimeout(onResize.t);onResize.t=setTimeout(()=>{const vh=window.visualViewport?visualViewport.height:innerHeight,live=S.st==='play'||S.st==='lane'||S.st==='q';
  if(live&&innerWidth===size.vw&&Math.abs(vh-size.vh)<120&&$('practice').clientWidth===size.pw)return;size.pw=$('practice').clientWidth;size()},150)}
 size.pw=$('practice').clientWidth;if('ResizeObserver' in window)new ResizeObserver(()=>{if($('practice').clientWidth!==size.pw)onResize()}).observe($('practice'));
 addEventListener('resize',onResize);
-if(params.get('mode'))addEventListener('load',()=>setTimeout(goTop,150));
+if(params.get('mode')||TRY)addEventListener('load',()=>setTimeout(goTop,150));
 if(window.ddTour)ddTour.init({id:'gaspinball',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!params.get('mode')});
 addEventListener('DOMContentLoaded',()=>{refPanel();if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return S.course},make:cgpMake,hostIn:'#practice'})});
 addEventListener('load',refPanel);
