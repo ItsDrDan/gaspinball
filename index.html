@@ -235,7 +235,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
    <div class="gauge" id="gauge" aria-live="off" style="width:var(--bw,360px);max-width:100%"></div>
    <div class="boardwrap" id="boardwrap"><canvas id="table" tabindex="0" aria-label="Pinball table. Tap the left or right half to flip. The ball is a gas sample."></canvas>
     <div class="ov mid hidden" id="ov" role="region" aria-labelledby="ovT"></div></div>
-   <div class="pads" id="pads"><button type="button" class="pad" id="padL" aria-label="Left flipper">◀ Flip</button><button type="button" class="pad launch" id="padGo">Launch ⤒</button><button type="button" class="pad" id="padR" aria-label="Right flipper">Flip ▶</button></div>
+   <div class="pads" id="pads"><button type="button" class="pad" id="padL" aria-label="Flip left">◀ Flip</button><button type="button" class="pad launch" id="padGo">Launch ⤒</button><button type="button" class="pad" id="padR" aria-label="Flip right">Flip ▶</button></div>
    <p class="keys" id="keys">Keys: A or ← left flipper · D or → right flipper · hold S, ↓ or Space to launch · W or ↑ nudge</p>
    <div class="sr" id="sr" role="status" aria-live="polite"></div>
   </div>
@@ -293,7 +293,7 @@ const sfK=g=>String(Math.round(g.v+KOFF)).length;            /* °C + 273.15: ad
 const sfMul=gs=>Math.min(...gs.map(g=>g.temp?sfK(g):g.exact?99:sfOf(g.s)));
 /* real-life framings for predict questions, by change and container; [when the bumper raises it, when it lowers it] */
 const LIKE={'T.rigid':[['a spray-paint can left in a hot car','a scuba tank lying in the sun','a propane tank on a summer afternoon'],['an oxygen tank moved into a cold storage room','a steel CO₂ cylinder left outside on a frosty night','a steel gas cylinder loaded into a refrigerated truck']],
- 'T.balloon':[['a party balloon carried from a cold car into a warm house','a balloon left in a sunny window','the burner of a hot-air balloon firing'],['a balloon dipped in liquid nitrogen','a party balloon put in the freezer','balloons left in the car on a cold night']],
+ 'T.balloon':[['a party balloon carried from a cold car into a warm house','a balloon left in a sunny window','a balloon held near a space heater'],['a balloon dipped in liquid nitrogen','a party balloon put in the freezer','balloons left in the car on a cold night']],
  'V.syringe':[['pulling out the plunger of a capped syringe','opening a bellows with its nozzle blocked','pulling the piston of a sealed bike pump back'],['pushing in the plunger of a capped syringe','squeezing a sealed bag of chips','pushing down a sealed bike pump with a finger over the hole']],
  'n.rigid':[['filling a steel scuba tank at the dive shop','pumping more gas into a steel cylinder','adding air to a stiff, already-full tire'],['using some propane from a grill tank','a slow leak from a steel gas cylinder','letting a little gas out of a steel tank']],
  'n.balloon':[['blowing up a party balloon','inflating a beach ball','filling a balloon at the helium tank'],['a balloon slowly leaking overnight','letting air out of a pool float','air escaping from a balloon as you untie it']]};
@@ -493,29 +493,29 @@ function gAvog(st,o){const d=STN[st].dir,gas=pick(['He','Ar','N2','Ne']),nm=GASE
 function gIdeal(st,o){const c=o.course,mass=o.law==='idealm';const unk=mass?pick(['m','m','Tm','Pm']):pick(['P','V','n','T']);
  const gf=pick(GASES),f=gf[0],M=molarMass(f),pu=o.units?pickPU(o):(c==='3A'?pick(['atm','atm','mmHg']):pick(['atm','mmHg','kPa'])),vu=o.units&&rand()<.4?'mL':'L';
  let n0=0.150+rand()*4.35,V0=vu==='mL'?0.150+rand()*0.80:1+rand()*40;const t=nz(rint(-30,150));if(t===0)return null;if(vu==='mL')n0=0.003+rand()*0.035;
- const P0=n0*R*(t+KOFF)/V0;if(P0<0.3||P0>12)return null;
+ const P0=n0*R*(t+KOFF)/V0;if(P0<0.3||P0>12)return null;if(['Cl2','NH3','C3H8'].indexOf(f)>=0&&(P0>2||t<0))return null;/* these liquefy under pressure: keep them real gases */
  const Ps=s3(P0*PU[pu]),Vs=s3(vu==='mL'?V0*1000:V0),ns=s3(n0),ms=s3(n0*M);if(!Ps||!Vs||!ns||!ms)return null;
  const Tg=gt('',t),Pg=gv('P','',Ps,pu),Vg=gv('V','',Vs,vu),ng=gv('n','',ns,'mol'),mg=gv('m','',ms,'g'),P=+Ps/PU[pu],V=toL(+Vs,vu),K=t+KOFF;
- const RS='0.08206 L·atm/(mol·K)',RR={v:R,s:'0.08206'};const steps=[],traps=[];let given,ans,unit,ask,prompt,solve,hide,law='ideal',topic='Ideal gas law';
+ const RS='0.08206 L·atm/(mol·K)',RR={v:R,s:'0.08206'};const Pd=pu==='atm'?Ps:fmtN(P,4),Vd=vu==='L'?Vs:fmtN(V,4);const steps=[],traps=[];let given,ans,unit,ask,prompt,solve,hide,law='ideal',topic='Ideal gas law';
  const conv=gs=>gs.forEach(g=>{const l=unitLine(g,'atm');if(l)steps.push(l)});const nm=`${gf[1]} (${f.replace(/(\d+)/g,'<sub>$1</sub>')})`;
  const nOfM=()=>{steps.push(`Moles from grams: <i>n</i> = ${ms} g × ${MF.fr('1 mol',M+' g')} = ${fmtN(+ms/M,4)} mol`)};
  if(unk==='P'||unk==='Pm'){const n=unk==='Pm'?+ms/M:+ns,au=c==='1A'&&pu!=='atm'&&rand()<.5?pu:'atm';given=unk==='Pm'?[mg,Vg,Tg]:[ng,Vg,Tg];ans=n*R*K/V*PU[au];unit=au;ask=['P',''];solve='P';hide='P';
   steps.push(`Rearrange: <i>P</i> = <i>nRT</i> / <i>V</i>`);conv([Vg,Tg]);if(unk==='Pm')nOfM();
-  steps.push({m:`<i>P</i> = ${MF.fr(`(${fmtN(n,4)} mol)(${RS})(${Ks(Tg)} K)`,`${fmtN(V,4)} L`)}`+(au!=='atm'?` = ${fmtN(n*R*K/V,4)} atm`:'')});if(au!=='atm')steps.push(`Convert: ${fmtN(n*R*K/V,4)} atm × ${MF.fr(PU[au]+' '+au,'1 atm')}`);
+  steps.push({m:`<i>P</i> = ${MF.fr(`(${unk==='Pm'?fmtN(n,4):ns} mol)(${RS})(${Ks(Tg)} K)`,`${Vd} L`)}`+(au!=='atm'?` = ${fmtN(n*R*K/V,4)} atm`:'')});if(au!=='atm')steps.push(`Convert: ${fmtN(n*R*K/V,4)} atm × ${MF.fr(PU[au]+' '+au,'1 atm')}`);
   prompt=`The gauge reads a ${mtxt(Vg)} tank holding ${unk==='Pm'?mtxt(mg)+' of '+nm:mtxt(ng)+' of '+nm} at ${mtxt(Tg)}. What is the pressure in <b>${au}</b>?`;
   traps.push({v:n*R*t/V*PU[au],slip:'273',msg:'You used °C. <i>T</i> must be in <b>kelvins</b>.'},{v:n*8.314*K/V*PU[au],slip:'R',msg:'Use <i>R</i> = 0.08206 L·atm/(mol·K) for liters and atm (8.314 is for joules and pascals).'});
   if(vu==='mL')traps.push({v:n*R*K/+Vs*PU[au],slip:'mL',msg:'<i>R</i> uses <b>liters</b>: convert mL to L first.'});if(unk==='Pm')traps.push({v:+ms*R*K/V*PU[au],slip:'grams',msg:'Use <b>moles</b> in PV = nRT, not grams. Divide by the molar mass first.'})}
  else if(unk==='V'){given=[ng,Pg,Tg];ans=+ns*R*K/P;unit='L';ask=['V',''];solve='V';hide='V';steps.push('Rearrange: <i>V</i> = <i>nRT</i> / <i>P</i>');conv([Pg,Tg]);
-  steps.push({m:`<i>V</i> = ${MF.fr(`(${ns} mol)(${RS})(${Ks(Tg)} K)`,`${fmtN(P,4)} atm`)}`});prompt=`What volume does ${mtxt(ng)} of ${nm} take up at ${mtxt(Pg)} and ${mtxt(Tg)}? (The gauge shows the conditions.)`;
+  steps.push({m:`<i>V</i> = ${MF.fr(`(${ns} mol)(${RS})(${Ks(Tg)} K)`,`${Pd} atm`)}`});prompt=`What volume does ${mtxt(ng)} of ${nm} take up at ${mtxt(Pg)} and ${mtxt(Tg)}? (The gauge shows the conditions.)`;
   traps.push({v:+ns*R*t/P,slip:'273',msg:'You used °C. <i>T</i> must be in <b>kelvins</b>.'},{v:+ns*8.314*K/P,slip:'R',msg:'Use <i>R</i> = 0.08206 L·atm/(mol·K) for liters and atm.'});if(pu!=='atm')traps.push({v:+ns*R*K/+Ps,slip:'units',msg:`Convert ${pu} to <b>atm</b> first, so the units match <i>R</i>.`})}
- else if(unk==='n'||unk==='m'){given=[Pg,Vg,Tg];const nA=P*V/(R*K);steps.push('Rearrange: <i>n</i> = <i>PV</i> / <i>RT</i>');conv([Pg,Vg,Tg]);steps.push({m:`<i>n</i> = ${MF.fr(`(${fmtN(P,4)} atm)(${fmtN(V,4)} L)`,`(${RS})(${Ks(Tg)} K)`)}`+(unk==='m'?` = ${fmtN(nA,4)} mol`:'')});
+ else if(unk==='n'||unk==='m'){given=[Pg,Vg,Tg];const nA=P*V/(R*K);steps.push('Rearrange: <i>n</i> = <i>PV</i> / <i>RT</i>');conv([Pg,Vg,Tg]);steps.push({m:`<i>n</i> = ${MF.fr(`(${Pd} atm)(${Vd} L)`,`(${RS})(${Ks(Tg)} K)`)}`+(unk==='m'?` = ${fmtN(nA,4)} mol`:'')});
   traps.push({v:P*V/(R*t)*(unk==='m'?M:1),slip:'273',msg:'You used °C. <i>T</i> must be in <b>kelvins</b>.'},{v:P*V/(8.314*K)*(unk==='m'?M:1),slip:'R',msg:'Use <i>R</i> = 0.08206 L·atm/(mol·K) for liters and atm.'});
   if(pu!=='atm')traps.push({v:+Ps*V/(R*K)*(unk==='m'?M:1),slip:'units',msg:`Convert ${pu} to <b>atm</b> first.`});if(vu==='mL')traps.push({v:P*+Vs/(R*K)*(unk==='m'?M:1),slip:'mL',msg:'<i>R</i> uses <b>liters</b>: convert mL to L first.'});
   if(unk==='m'){steps.push(`Grams: ${fmtN(nA,4)} mol × ${MF.fr(M+' g','1 mol')} (molar mass of ${f.replace(/(\d+)/g,'<sub>$1</sub>')})`);ans=nA*M;unit='g';ask=['m',''];solve='m';hide='n';topic='Ideal gas law (mass)';traps.push({v:nA,slip:'moles',msg:'That is the number of <b>moles</b>. Multiply by the molar mass to get grams.'});
    prompt=`The gauge reads a ${mtxt(Vg)} cylinder of ${nm} at ${mtxt(Pg)} and ${mtxt(Tg)}. What is the mass of gas in the cylinder?`}
   else{ans=nA;unit='mol';ask=['n',''];solve='n';hide='n';prompt=`How many moles of gas are in a ${mtxt(Vg)} tank at ${mtxt(Pg)} and ${mtxt(Tg)}?`}}
  else{const n=unk==='Tm'?+ms/M:+ns;given=unk==='Tm'?[Pg,Vg,mg]:[Pg,Vg,ng];ans=P*V/(n*R);unit='K';ask=['T',''];solve='T';hide='T';if(unk==='Tm')topic='Ideal gas law (mass)';
-  steps.push('Rearrange: <i>T</i> = <i>PV</i> / <i>nR</i>');conv([Pg,Vg]);if(unk==='Tm')nOfM();steps.push({m:`<i>T</i> = ${MF.fr(`(${fmtN(P,4)} atm)(${fmtN(V,4)} L)`,`(${fmtN(n,4)} mol)(${RS})`)}`});
+  steps.push('Rearrange: <i>T</i> = <i>PV</i> / <i>nR</i>');conv([Pg,Vg]);if(unk==='Tm')nOfM();steps.push({m:`<i>T</i> = ${MF.fr(`(${Pd} atm)(${Vd} L)`,`(${unk==='Tm'?fmtN(n,4):ns} mol)(${RS})`)}`});
   prompt=`At what temperature, in <b>kelvins</b>, will ${unk==='Tm'?mtxt(mg):mtxt(ng)} of ${nm} read ${mtxt(Pg)} in a ${mtxt(Vg)} tank?`;
   traps.push({v:ans-KOFF,slip:'unitsK',msg:'That’s °C. The question asks for <b>kelvins</b>.'},{v:P*V/(n*8.314),slip:'R',msg:'Use <i>R</i> = 0.08206 L·atm/(mol·K) for liters and atm.'});if(pu!=='atm')traps.push({v:+Ps*V/(n*R),slip:'units',msg:`Convert ${pu} to <b>atm</b> first.`});
   if(unk==='Tm')traps.push({v:P*V/(+ms*R),slip:'grams',msg:'Use <b>moles</b>, not grams: divide by the molar mass first.'})}
@@ -540,7 +540,7 @@ function gDalton(st,o){const ty=pick(['sum','chi','chi','water']);
    traps:[{v:+Pt+vp,slip:'sign',msg:'Subtract the water vapor: the dry gas has <b>less</b> pressure than the total.'}],method:'gas.overWater',video:'dalton'})}
  const a=mv(0.100,0.900),b=mv(0.100,0.900),Pt=mv(1.00,4.00);if(!a||!b||!Pt||a.split('.')[1].length!==3||b.split('.')[1].length!==3)return null;
  const nt=+a+ +b,ntS=nt.toFixed(3),ans=+a/nt*+Pt,sf=Math.min(sfOf(a),sfOf(ntS),sfOf(Pt));const g=[gv('n','He',a,'mol'),gv('n','N₂',b,'mol'),gv('P','total',Pt,'atm')];
- const s0=stOf(+Pt,10,null,nt);
+ const s0=stOf(+Pt,null,298.15,nt);
  return cq({law:'dalton',solve:'Pa',topic:'Dalton’s law (mole fraction)',station:st,cont:'rigid',given:g,ask:['P','He'],unit:'atm',answer:ans,sf,before:s0,after:s0,show:{},hide:'P',
   prompt:`The mixer puts ${mtxt(g[0])} of He and ${mtxt(g[1])} of N₂ in one tank. The total pressure is ${mtxt(g[2])}. What is the partial pressure of He?`,
   hints:['A gas’s share of the pressure matches its share of the particles: <i>χ</i><sub>He</sub> = <i>n</i><sub>He</sub> / <i>n</i><sub>total</sub>.','<i>P</i><sub>He</sub> = <i>χ</i><sub>He</sub> × <i>P</i><sub>total</sub>'],
@@ -877,7 +877,7 @@ function qKey(q){return q.kind==='predict'?q.station+'|'+q.cont+'|'+q.ask:q.lawK
 /* ?try=law[&kind=pred|calc][&ask=d]: vetting link (vet.html). Every Gas Lab question on this table is that kind of card */
 let TRY=null;
 function tryQ(st){const d=Object.assign({},S.def,{laws:[TRY.law],calc:TRY.kind==='calc'?1:TRY.kind==='pred'?0:S.def.calc,hard:TRY.ask==='d'||S.def.hard});
- for(let i=0;i<120;i++){const q=makeQ(st,d,S.course);if((!TRY.kind||(TRY.kind==='calc')===(q.kind!=='predict'))&&(!TRY.ask||q.ask===TRY.ask))return q}return makeQ(st,d,S.course)}
+ for(let i=0;i<120;i++){const q=makeQ(st,d,S.course);if((!TRY.kind||(TRY.kind==='calc')===(q.kind!=='predict'))&&(TRY.ask?q.ask===TRY.ask:!(TRY.kind==='pred'&&q.ask==='d')))return q}return makeQ(st,d,S.course)}
 function freshQ(st,def){if(TRY)return tryQ(st);let best=null,bt=1e9;for(let i=0;i<10;i++){let q;try{q=makeQ(st,def,S.course)}catch(e){continue}const t=SEENQ[qKey(q)];const v=t==null?-1:t;if(v<bt){bt=v;best=q}if(v<0)break}
  if(!best)throw new Error('no question for '+st);SEENQ[qKey(best)]=++SEENQ.n;return best}
 function hitStation(i){S.st='q';S.qDrawn=false;S.qi=i;S.charged=-1;S.labAssist=false;S.assistAt=25;const s=stations[i];
@@ -924,7 +924,7 @@ function prerender(){const c=document.createElement('canvas');c.width=cv.width;c
  for(const ap of [[[8,462],[124,552],[118,566],[118,640],[8,640]],[[372,463],[275,553],[282,566],[282,640],[372,640]]]){g.beginPath();ap.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();
   gr=g.createLinearGradient(0,470,0,640);gr.addColorStop(0,'#3a4256');gr.addColorStop(1,'#1b2030');g.fillStyle=gr;g.fill()}
  g.font='800 7px system-ui,sans-serif';
- if(SC>=.8)for(const cd of [[16,596,'PV = nRT',92],[16,612,'K = °C + 273',92],[290,596,'R = 0.08206',77],[290,612,'1 atm = 760 mmHg',77]]){g.fillStyle='#f3ead2';g.fillRect(cd[0]-3,cd[1]-6,cd[3],12);if(SC>=.8){g.fillStyle='#2a2f3d';g.textAlign='left';g.fillText(cd[2],cd[0],cd[1]+.5)}}g.textAlign='center';
+ if(SC>=.8)for(const cd of [[16,596,'PV = nRT',92],[16,612,'K = °C + 273.15',92],[290,596,'R = 0.08206',77],[290,612,'1 atm = 760 mmHg',77]]){g.fillStyle='#f3ead2';g.fillRect(cd[0]-3,cd[1]-6,cd[3],12);if(SC>=.8){g.fillStyle='#2a2f3d';g.textAlign='left';g.fillText(cd[2],cd[0],cd[1]+.5)}}g.textAlign='center';
  for(const sx of [[20,580],[106,630],[294,630],[360,580]]){g.fillStyle='#c9d1de';g.beginPath();g.arc(sx[0],sx[1],2.2,0,7);g.fill()}
  /* ramp: clear plastic between two wire rails, chevrons show the way */
  const rp=()=>{g.beginPath();RAMP_PATH.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]))};
